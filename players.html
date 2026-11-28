@@ -268,6 +268,8 @@
         ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`
         : `<img src="${esc(autoPhotoPath)}" alt="${esc(p.name)}" loading="lazy" onerror="this.outerHTML='<div class=\\'placeholder\\'>#${esc(p.number)}</div>'">`;
         
+      const posHTML = p.position ? `<div class="tm" style="margin-top:4px; font-weight:700; color:var(--blue); font-size:11px; text-transform:uppercase; letter-spacing:0.5px;">${esc(p.position)}</div>` : '';
+
       return `<div class="pcard" onclick="showStats('${esc(p.id)}')">
         <div class="head">
           ${photo}
@@ -277,6 +279,7 @@
           <div class="num">#${esc(p.number)}</div>
           <div class="nm">${esc(p.name)}</div>
           <div class="tm">${esc(p.team)}</div>
+          ${posHTML}
         </div>
       </div>`;
     }).join('');
