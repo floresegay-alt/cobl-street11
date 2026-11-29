@@ -155,6 +155,7 @@
   "team-9-16": { "team": "Team 9 - Teal", "number": 16, "name": "Eric Garbo", "position": "Point Guard", "photo": "", "rookie": false },
   "team-9-22": { "team": "Team 9 - Teal", "number": 22, "name": "Gershom Polistico", "position": "Shooting Guard", "photo": "", "rookie": true },
   "team-9-0": { "team": "Team 9 - Teal", "number": 0, "name": "Maccrae Ongy", "position": "Shooting Guard", "photo": "", "rookie": true },
+  "team-9-1": { "team": "Team 9 - Teal", "number": 1, "name": "Raymark Tamayo", "position": "Point Guard", "photo": "", "rookie": true },
   "team-9-9": { "team": "Team 9 - Teal", "number": 9, "name": "Sy Mark Joseph", "position": "Shooting Guard", "photo": "", "rookie": true },
   "team-9-25-2": { "team": "Team 9 - Teal", "number": 25, "name": "John Fritz Emmanuel V. Concepcion", "position": "Small Forward", "photo": "", "rookie": false },
   "team-9-20": { "team": "Team 9 - Teal", "number": 20, "name": "Mc Muriel Valmores", "position": "Forward", "photo": "", "rookie": false },
