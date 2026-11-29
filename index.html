@@ -198,7 +198,8 @@ footer{margin-top:20px}
 .streams-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
 #livestreams h2,#livestreams .streams-head .lead{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 12px rgba(0,0,0,.65)}
 .streams-head .lead{margin-bottom:0}
-.stream-manage-btn{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s}
+.stream-manage-btn{display:none;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s}
+.stream-manage-btn.owner-visible{display:inline-block}
 .stream-manage-btn:hover{border-color:var(--yellow)}
 .stream-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:26px}
 .stream-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
@@ -565,6 +566,25 @@ loadAll(function(){
   var resetBtn=document.getElementById("streamResetBtn");
   var statusEl=document.getElementById("streamStatus");
   if(!grid||!editor||!inputsWrap||!manageBtn)return;
+
+  var isOwner=false;
+  try{
+    var params=new URLSearchParams(window.location.search);
+    if(params.get("edit")==="streams"||params.get("admin")==="1"||window.location.hash==="#edit-streams"){
+      isOwner=true;
+    }
+  }catch(e){}
+  if(isOwner)manageBtn.classList.add("owner-visible");
+  document.addEventListener("keydown",function(e){
+    if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.key==="E"||e.key==="e")){
+      e.preventDefault();
+      var shown=manageBtn.classList.toggle("owner-visible");
+      if(!shown){
+        editor.classList.remove("open");
+        manageBtn.setAttribute("aria-expanded","false");
+      }
+    }
+  });
 
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function parseId(val){
