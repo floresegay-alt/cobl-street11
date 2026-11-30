@@ -1,7 +1,7 @@
 /* js/season.js — season MVP + Rookie races */
 (function (global) {
   'use strict';
-  function blank(){ return { gp:0, min:0, pts:0, reb:0, ast:0, stl:0, blk:0, eff:0 }; }
+  function blank(){ return { gp:0, min:0, pts:0, reb:0, ast:0, stl:0, blk:0, to:0, fgm2:0, fga2:0, fgm3:0, fga3:0, ftm:0, fta:0, eff:0 }; }
 
   function tallyPlayers(games){
     const map = new Map();
@@ -31,7 +31,7 @@
         row.ast += p.ast || 0;
         row.stl += p.stl || 0; 
         row.blk += p.blk || 0;
-        row.eff += p.eff || 0;
+        row.to += p.to || 0; row.fgm2 += p.fgm2 || 0; row.fga2 += p.fga2 || 0; row.fgm3 += p.fgm3 || 0; row.fga3 += p.fga3 || 0; row.ftm += p.ftm || 0; row.fta += p.fta || 0; row.eff += p.eff || 0;
       }
     }
     return [...map.values()];

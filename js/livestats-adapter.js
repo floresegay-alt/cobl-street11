@@ -97,6 +97,10 @@
           min: +(num(p.secondsPlayed) / 60).toFixed(1),
           pts: playerPts(p), reb: playerReb(p), ast: num(p.ast),
           stl: num(p.stl) || null, blk: num(p.blk) || null,
+          to: num(p.to),
+          fgm2: num(p.fgm2), fga2: num(p.fga2),
+          fgm3: num(p.fgm3), fga3: num(p.fga3),
+          ftm: num(p.ftm), fta: num(p.fta),
           eff: playerEff(p), isRookie: isRookie(p.name)
         });
       }
