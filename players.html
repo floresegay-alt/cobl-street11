@@ -212,14 +212,10 @@
     $('grid').innerHTML = filtered.map(p => {
       const teamNum = (p.team || '').split(' ')[1];
       const autoPhotoPath = `img/players/${teamNum}-${p.number}.jpg`;
-      // Prefer real photo if set; otherwise clean jersey number (no broken-image icon)
-      let photo;
-      if (p.photo) {
-        photo = `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` +
-                `<div class="jersey-avatar" style="display:none">#${esc(p.number)}</div>`;
-      } else {
-        photo = `<div class="jersey-avatar">#${esc(p.number)}</div>`;
-      }
+      const photoSrc = p.photo || autoPhotoPath;
+      // Try photo / auto path; if missing, show jersey number (no broken-image icon)
+      const photo = `<img src="${esc(photoSrc)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none';var n=this.nextElementSibling;if(n)n.style.display='flex'">` +
+                  `<div class="jersey-avatar" style="display:none">#${esc(p.number)}</div>`;
       const posHTML = p.position ? `<div class="tm" style="margin-top:4px; font-weight:700; color:var(--blue); font-size:11px; text-transform:uppercase; letter-spacing:0.5px;">${esc(p.position)}</div>` : '';
       const rookieBadge = p.rookie ? '<div class="rookie">Rookie</div>' : '';
       return `<div class="pcard" onclick="showStats('${esc(p.id)}')">
@@ -259,12 +255,8 @@
     }
     const teamNum = (p.team || '').split(' ')[1];
     const autoPhotoPath = `img/players/${teamNum}-${p.number}.jpg`;
-    let photoHTML;
-    if (p.photo) {
-      photoHTML = `<img src="${esc(p.photo)}" class="mphoto" alt="${esc(p.name)}" onerror="this.outerHTML='<div class=\'mphoto\'>#${esc(p.number)}</div>'">`;
-    } else {
-      photoHTML = `<div class="mphoto">#${esc(p.number)}</div>`;
-    }
+    const photoSrc = p.photo || autoPhotoPath;
+    const photoHTML = `<img src="${esc(photoSrc)}" class="mphoto" alt="${esc(p.name)}" onerror="this.outerHTML='<div class=\'mphoto\'>#${esc(p.number)}</div>'">`;
     const logoHTML = logo ? `<img src="${esc(logo)}" class="mlogo" alt="${esc(p.team)} logo">` : '';
     const positionHTML = p.position ? `<div class="tm" style="color:var(--yellow);font-weight:700;margin-top:4px">${esc(p.position)}</div>` : '';
 
