@@ -87,6 +87,7 @@
   "team-5-10": { "team": "Team 5 - Orange", "number": 10, "name": "Caleon Melvin Santos", "position": "Small Forward", "photo": "", "rookie": true },
   "team-5-9-2": { "team": "Team 5 - Orange", "number": 9, "name": "Gabriel Alcazar", "position": "Forward", "photo": "", "rookie": false },
   "team-5-27": { "team": "Team 5 - Orange", "number": 27, "name": "Gawi Kelvin Jay", "position": "Forward", "photo": "", "rookie": true },
+  "team-5-31": { "team": "Team 5 - Orange", "number": 31, "name": "Ralph Vincent Ladesma", "position": "Center", "photo": "", "rookie": true },
   "team-5-0": { "team": "Team 5 - Orange", "number": 0, "name": "Dong A Brad", "position": "Forward", "photo": "", "rookie": false },
 
   "team-6-28": { "team": "Team 6 - Red", "number": 28, "name": "Harold Aranduque", "position": "Point Guard", "photo": "", "rookie": false },
