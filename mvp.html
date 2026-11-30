@@ -2,24 +2,122 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Season MVP & Rookie Race · COBL × Street 11</title>
-<meta http-equiv="refresh" content="0;url=index.html#mvp">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Season Races · COBL × Street 11</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-    font-family:Poppins,system-ui,sans-serif;background:#0a1f8f;color:#fff;text-align:center;padding:24px}
-  a{color:#ffd60a;font-weight:600}
-  h1{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;margin:0 0 12px}
-  p{opacity:.9;max-width:360px;margin:0 auto 16px}
+:root{--bg:#0a1f8f;--yellow:#ffd60a;--text:#fff;--muted:rgba(255,255,255,.75);--card:rgba(0,0,0,.18);--line:rgba(255,255,255,.15)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Poppins,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
+a{color:var(--yellow);text-decoration:none}
+.wrap{max-width:900px;margin:0 auto;padding:20px 18px 48px}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:22px;font-size:14px}
+.top a{opacity:.9}
+h1{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(34px,9vw,56px);line-height:1;margin:0 0 10px}
+h1 span{color:var(--yellow)}
+.lead{margin:0 0 28px;max-width:520px;opacity:.92}
+h2{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(22px,5vw,30px);margin:0 0 8px}
+.section{margin:0 0 36px;padding:22px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.section p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.empty{text-align:center;padding:28px 12px;color:var(--muted);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--yellow);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+footer{text-align:center;padding:20px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+footer a{margin:0 6px}
 </style>
 </head>
 <body>
-  <div>
-    <h1>Season Races</h1>
-    <p>MVP and Rookie races are on the home page.</p>
-    <p><a href="index.html#mvp">Go to MVP Race</a> · <a href="index.html#rookie">Go to Rookie Race</a></p>
+<div class="wrap">
+  <div class="top">
+    <a href="index.html">← Home</a>
+    <a href="schedule.html">Schedule</a>
+    <a href="players.html">Players</a>
+    <a href="results.html">Results</a>
   </div>
-  <script>location.replace('index.html#mvp');</script>
+  <h1>Season <span>Races</span></h1>
+  <p class="lead">Follow the Season 3 MVP and Rookie of the Season races. Rankings use efficiency (EFF) from live game stats.</p>
+
+  <section class="section" id="mvp-race">
+    <h2>Season MVP Race</h2>
+    <p>Ranked by average efficiency per game across the league.</p>
+    <div id="out"><div class="empty">Stats will be displayed once the season starts.</div></div>
+  </section>
+
+  <section class="section" id="rookie-race">
+    <h2>Rookie of the Season Race</h2>
+    <p>Same EFF formula, ranked among rookies only (players new to COBL this season).</p>
+    <div id="rookie-out"><div class="empty">Stats will be displayed once the season starts.</div></div>
+  </section>
+</div>
+<footer>
+  © 2026 COBL Committee ·
+  <a href="index.html">Home</a>
+  <a href="players.html">Players</a>
+</footer>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const f = n => (Math.round(n*10)/10).toFixed(1);
+
+  function collectPlayers(games){
+    const map = {};
+    (games||[]).forEach(g=>{
+      const list = [];
+      if (Array.isArray(g.players)) list.push(...g.players);
+      const bs = g.boxscore || {};
+      ['A','B'].forEach(k=>{
+        (bs[k]||[]).forEach(p=>list.push({...p, team:p.team||(k==='A'?g.teamA:g.teamB)}));
+      });
+      list.forEach(p=>{
+        if(!p||!p.name) return;
+        const key = String(p.name).toLowerCase().trim()+'::'+(p.num||p.number||'');
+        if(!map[key]) map[key]={name:p.name,team:p.team||'',gp:0,pts:0,reb:0,ast:0,stl:0,eff:0};
+        const m=map[key];
+        m.gp+=1;
+        m.pts+=Number(p.pts)||0;
+        m.reb+=Number(p.reb)||0;
+        m.ast+=Number(p.ast)||0;
+        m.stl+=Number(p.stl)||0;
+        m.eff+=Number(p.eff)!=null?Number(p.eff):(Number(p.pts)||0)+(Number(p.reb)||0)+(Number(p.ast)||0);
+      });
+    });
+    return Object.values(map).filter(p=>p.gp>0).map(p=>{
+      p.aEff=p.eff/p.gp; p.aPts=p.pts/p.gp; return p;
+    }).sort((a,b)=>b.aEff-a.aEff||b.aPts-a.aPts);
+  }
+
+  function tableHTML(rows){
+    let h='<table><thead><tr><th>#</th><th>Player</th><th>Team</th><th>GP</th><th>EFF</th><th>PTS</th></tr></thead><tbody>';
+    rows.slice(0,20).forEach((p,i)=>{
+      h+='<tr><td>'+(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.team)+'</td><td>'+p.gp+'</td><td>'+f(p.aEff)+'</td><td>'+f(p.aPts)+'</td></tr>';
+    });
+    return h+'</tbody></table>';
+  }
+
+  function renderMVP(games){
+    const rows=collectPlayers(games);
+    if(!rows.length){$('out').innerHTML='<div class="empty">Stats will be displayed once the season starts.</div>';return;}
+    $('out').innerHTML=tableHTML(rows);
+  }
+
+  function renderRookies(games){
+    fetch('data/rookies.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(rk=>{
+      const names=new Set(((rk&&rk.rookies)||[]).map(n=>String(n).toLowerCase().trim()));
+      let rows=collectPlayers(games);
+      if(names.size) rows=rows.filter(p=>names.has(String(p.name).toLowerCase().trim()));
+      if(!rows.length){$('rookie-out').innerHTML='<div class="empty">Stats will be displayed once the season starts.</div>';return;}
+      $('rookie-out').innerHTML=tableHTML(rows);
+    });
+  }
+
+  fetch('season-stats.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+    const games=(j&&j.games)||[];
+    renderMVP(games);
+    renderRookies(games);
+  }).catch(()=>{renderMVP([]);renderRookies([]);});
+})();
+</script>
 </body>
 </html>
