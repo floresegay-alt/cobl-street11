@@ -2,52 +2,73 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Season Races · COBL × Street 11</title>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#f6f7fb;--surface:#fff;--text:#0b1330;--muted:#4b5575;--blue:#1b3fd8;--yellow:#ffd60a;--line:#dde2f0;--hero:#0a1f8f;--gold:#f59e0b}
   @media (prefers-color-scheme:dark){:root{--bg:#070b1f;--surface:#0f1633;--text:#f4f6ff;--muted:#a8b2d6;--line:#222c57}}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif;line-height:1.6}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
   h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;margin:0}
-  .wrap{max-width:900px;margin:0 auto;padding:0 20px 60px}
-  
+  .wrap{max-width:1000px;margin:0 auto;padding:0 20px 60px}
+
   /* Navbar */
-  nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);margin-bottom:32px}
-  nav b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px;letter-spacing:.04em;color:var(--blue)}
-  nav a{color:var(--text);text-decoration:none;font-size:14px;margin-left:16px;font-weight:600;opacity:0.85}
-  nav a:hover, nav a.active{color:var(--blue);opacity:1}
+  nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);margin-bottom:32px}
+  nav .brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-left:0;opacity:1;flex-shrink:0}
+  nav .brand img{width:34px;height:34px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid var(--line);flex-shrink:0}
+  nav .brand b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;letter-spacing:.04em;color:var(--blue);line-height:1.1}
+  @media (prefers-color-scheme:dark){nav .brand b{color:var(--yellow)}}
+  nav .nav-links{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+  nav .nav-links a{color:var(--text);text-decoration:none;font-size:14px;font-weight:600;opacity:0.85;white-space:nowrap}
+  nav .nav-links a:hover, nav .nav-links a.active{color:var(--blue);opacity:1}
+  @media (prefers-color-scheme:dark){nav .nav-links a:hover, nav .nav-links a.active{color:var(--yellow)}}
 
   h1{font-size:38px;margin-bottom:8px}
   h1:after{content:"";display:block;width:56px;height:5px;background:var(--yellow);margin-top:8px}
   .sub{color:var(--muted);margin-bottom:32px}
-  
+
   h2{font-size:26px;margin:40px 0 16px;border-left:5px solid var(--yellow);padding-left:12px}
-  
+
   /* Table */
-  table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.05)}
-  th,td{padding:14px 10px;text-align:right;border-bottom:1px solid var(--line);font-size:14px}
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,0.05)}
+  table{width:100%;border-collapse:collapse;min-width:520px}
+  th,td{padding:14px 10px;text-align:right;border-bottom:1px solid var(--line);font-size:14px;white-space:nowrap}
   th:first-child,td:first-child{text-align:left;padding-left:16px}
-  th:nth-child(2),td:nth-child(2){text-align:left}
+  th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal}
+  th:last-child,td:last-child{padding-right:16px}
   thead th{color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:var(--bg)}
   tbody tr:last-child td{border-bottom:none}
   tbody tr:hover td{background:var(--bg)}
-  
+
   .pos{color:var(--muted);font-weight:800;display:inline-block;width:24px}
   .nm{font-weight:700;font-size:15px;display:block;line-height:1.2}
   .tm{font-size:12px;color:var(--muted)}
   .eff{font-family:monospace;font-size:16px;font-weight:800;color:var(--gold)}
-  
+
   .empty{padding:30px;text-align:center;color:var(--muted);font-size:15px;background:var(--surface);border-radius:14px;border:1px dashed var(--line)}
+
+  /* Mobile Adjustments */
+  @media (max-width:768px){
+    .wrap{padding:0 16px 48px}
+    nav{flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:24px}
+    h1{font-size:32px}
+    h2{font-size:22px;margin:28px 0 12px}
+    th,td{padding:10px 8px;font-size:12px}
+    .nm{font-size:14px}
+    .eff{font-size:14px}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav>
-    <b>COBL × Street 11 Basketball</b>
-    <div>
-      <a href="index.html">Schedule</a>
+    <a class="brand" href="index.html">
+      <img src="img/cobl-logo.jpg" alt="COBL × Street 11 logo">
+      <b>COBL × Street 11 Basketball</b>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
       <a href="results.html">Results</a>
       <a href="standings.html">Standings</a>
       <a href="season.html" class="active">Season Races</a>
@@ -58,11 +79,11 @@
 
   <h1>Season Races</h1>
   <p class="sub">MVP and Rookie of the Season, tallied across all final games.</p>
-  
-  <h2>MVP Race</h2>
+
+  <h2 id="mvp-race">MVP Race</h2>
   <div id="mvpTable">Loading…</div>
-  
-  <h2>Rookie Race</h2>
+
+  <h2 id="rookie-race">Rookie Race</h2>
   <div id="rookieTable">Loading…</div>
 </div>
 
@@ -76,8 +97,8 @@
 
   function renderTable(rows){
     if (!rows.length) return '<div class="empty">No qualifying games yet. Finalize a game to see the race!</div>';
-    
-    return `<table>
+
+    return `<div class="table-wrap"><table>
       <thead>
         <tr>
           <th>#</th>
@@ -104,7 +125,7 @@
             <td class="eff">${p.eff}</td>
           </tr>`).join('')}
       </tbody>
-    </table>`;
+    </table></div>`;
   }
 
   try {

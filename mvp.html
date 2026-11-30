@@ -25,11 +25,15 @@ th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}
 th{color:var(--yellow);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
 footer{text-align:center;padding:20px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
 footer a{margin:0 6px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{min-width:480px}
+@media (max-width:768px){.section{padding:16px}th,td{padding:7px 5px;font-size:12px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:8px;opacity:1;font-family:Anton,Impact,sans-serif;font-size:18px;color:#fff"><img src="img/cobl-logo.jpg" alt="COBL × Street 11 logo" style="width:30px;height:30px;border-radius:50%;object-fit:contain;background:#fff">COBL × Street 11</a>
     <a href="index.html">← Home</a>
     <a href="schedule.html">Schedule</a>
     <a href="players.html">Players</a>
@@ -89,11 +93,11 @@ footer a{margin:0 6px}
   }
 
   function tableHTML(rows){
-    let h='<table><thead><tr><th>#</th><th>Player</th><th>Team</th><th>GP</th><th>EFF</th><th>PTS</th></tr></thead><tbody>';
+    let h='<div class="table-wrap"><table><thead><tr><th>#</th><th>Player</th><th>Team</th><th>GP</th><th>EFF</th><th>PTS</th></tr></thead><tbody>';
     rows.slice(0,20).forEach((p,i)=>{
       h+='<tr><td>'+(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.team)+'</td><td>'+p.gp+'</td><td>'+f(p.aEff)+'</td><td>'+f(p.aPts)+'</td></tr>';
     });
-    return h+'</tbody></table>';
+    return h+'</tbody></table></div>';
   }
 
   function renderMVP(games){
