@@ -9,7 +9,7 @@
       if (g.status !== 'final') continue;
       for (const p of g.boxScore || []){
         const nameKey = String(p.name || '').trim().toLowerCase();
-        const key = `${p.team}::${p.number}::${nameKey}`;
+        const key = `${p.team}::${p.number}::${nameKey}`
         
         if (!map.has(key)) {
           map.set(key, {
