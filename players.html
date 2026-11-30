@@ -258,12 +258,17 @@
   const urlParams = new URLSearchParams(window.location.search);
   const teamParam = urlParams.get('team');
   if (teamParam) {
-    currentFilter = teamParam;
-    setTimeout(() => {
+    const cleanParam = teamParam.trim().toLowerCase();
+    const matchedTeam = teams.find(t =>
+      t.toLowerCase() === cleanParam ||
+      t.split(' - ')[0].toLowerCase() === cleanParam ||
+      t.split(' - ')[0].replace(/^team\s+/i, '').toLowerCase() === cleanParam
+    );
+    if (matchedTeam) {
+      currentFilter = matchedTeam;
       document.querySelectorAll('.filter-btn').forEach(b => {
-        if (b.dataset.filter === teamParam) {
+        if (b.dataset.filter === matchedTeam) {
           b.classList.add('active');
-          // Apply team color if it's a team button
           const colorKey = b.dataset.color;
           if (colorKey && teamColors[colorKey]) {
             const color = teamColors[colorKey];
@@ -271,6 +276,7 @@
             b.style.borderColor = color.bg;
             b.style.color = color.text;
           }
+          b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         } else {
           b.classList.remove('active');
           b.style.backgroundColor = '';
@@ -278,7 +284,7 @@
           b.style.color = '';
         }
       });
-    }, 100);
+    }
   }
 
   function render(){
