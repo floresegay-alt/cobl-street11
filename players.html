@@ -1,1 +1,327 @@
-PLACEHOLDER_WILL_FAIL
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player Profiles · COBL × Street 11</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f6f7fb;--surface:#fff;--text:#0b1330;--muted:#4b5575;--blue:#1b3fd8;--yellow:#ffd60a;--line:#dde2f0;--hero:#0a1f8f;--win:#22c55e;--gold:#f59e0b}
+  @media (prefers-color-scheme:dark){:root{--bg:#070b1f;--surface:#0f1633;--text:#f4f6ff;--muted:#a8b2d6;--line:#222c57}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif;line-height:1.6}
+  h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;margin:0}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 20px 60px}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);margin-bottom:32px}
+  nav b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px;letter-spacing:.04em;color:var(--blue)}
+  nav .nav-links { display: flex; flex-wrap: wrap; gap: 12px; }
+  nav a{color:var(--text);text-decoration:none;font-size:14px;font-weight:600;opacity:0.85}
+  nav a:hover, nav a.active{color:var(--blue);opacity:1}
+  h1{font-size:38px;margin-bottom:8px}
+  h1:after{content:"";display:block;width:56px;height:5px;background:var(--yellow);margin-top:8px}
+  .sub{color:var(--muted);margin-bottom:28px}
+  .top-controls { display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+  .btn-group-wrapper { position: relative; margin-bottom: 12px; }
+  .btn-group-scroll { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; padding-bottom: 8px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .btn-group-scroll::-webkit-scrollbar { height: 6px; }
+  .btn-group-scroll::-webkit-scrollbar-track { background: var(--bg); border-radius: 4px; }
+  .btn-group-scroll::-webkit-scrollbar-thumb { background: #c1c5d0; border-radius: 4px; }
+  .filter-btn { background: var(--surface); border: 2px solid var(--line); color: var(--text); padding: 8px 16px; border-radius: 99px; font-family: Poppins, sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.2s; white-space: nowrap; }
+  .filter-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .filter-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .search-box { flex: 1; min-width: 250px; background:var(--surface); border:1px solid var(--line); border-radius:8px; color:var(--text); padding:10px 14px; font:inherit; font-family:Poppins; }
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}
+  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s, box-shadow .2s;box-shadow:0 4px 12px rgba(0,0,0,0.05)}
+  .pcard:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(27,63,216,0.15);border-color:var(--blue)}
+  .pcard .head{aspect-ratio:1;background:var(--hero);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .pcard .head img{width:100%;height:100%;object-fit:cover;object-position: center 15%;display:block}
+  .pcard .placeholder{color:rgba(255,255,255,0.2);font-family:Anton;font-size:64px}
+  .pcard .rookie{position:absolute;top:10px;left:10px;background:var(--yellow);color:var(--text);font-size:10px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:99px;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+  .pcard .body{padding:14px;text-align:center}
+  .pcard .num{font-family:Anton;color:var(--blue);font-size:16px;letter-spacing:1px}
+  .pcard .nm{font-weight:700;font-size:16px;margin:4px 0;line-height:1.2}
+  .pcard .tm{color:var(--muted);font-size:12px}
+  .empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)}
+  #modal{position:fixed;inset:0;background:rgba(11,19,48,0.85);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+  #modal.show{display:flex}
+  .mcard{background:var(--surface);border-radius:20px;max-width:550px;width:100%;overflow:hidden;border:4px solid var(--blue);box-shadow:0 20px 40px rgba(0,0,0,0.5);position:relative;max-height:90vh;overflow-y:auto}
+  .mclose{position:absolute;right:14px;top:14px;border:0;background:var(--bg);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px;z-index:2}
+  .mhead{text-align:center;padding:28px 20px 16px;background:linear-gradient(180deg,var(--hero),var(--blue))}
+  .mphoto-wrap{position:relative;display:inline-block}
+  .mphoto{width:140px;height:140px;border-radius:50%;object-fit:cover;object-position:center 15%;border:4px solid var(--yellow);background:var(--surface);display:flex;align-items:center;justify-content:center;font-family:Anton;font-size:48px;color:var(--blue);box-shadow:0 8px 20px rgba(0,0,0,0.3)}
+  .mlogo{position:absolute;right:-4px;bottom:-4px;width:40px;height:40px;border-radius:50%;border:2px solid var(--yellow);background:#fff}
+  .mhead .num-badge{background:var(--yellow);color:var(--text);font-family:Anton;font-size:14px;padding:2px 10px;border-radius:99px;letter-spacing:1px;margin:10px 0 8px;display:inline-block}
+  .mhead h2{color:#fff;font-size:28px;margin:0}
+  .mhead .tm{color:rgba(255,255,255,.85);font-size:14px;margin-top:4px}
+  .mbody{padding:20px}
+  .mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+  .mstat{text-align:center;background:var(--bg);border-radius:10px;padding:12px 8px}
+  .mstat b{display:block;font-family:Anton;font-size:28px;color:var(--blue);line-height:1.1;margin-bottom:4px}
+  .mstat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:24px;border-top:1px solid var(--line);margin-top:40px}
+  @media (max-width:600px){
+    .pcard .body { padding: 10px; }
+    .pcard .nm { font-size: 14px; }
+    .pcard .tm { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <b><a href="index.html" style="color:inherit;text-decoration:none">COBL × Street 11</a></b>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="schedule.html">Schedule</a>
+      <a href="standings.html">Standings</a>
+      <a href="results.html">Results</a>
+      <a href="players.html" class="active">Players</a>
+      <a href="mvp.html">MVP Race</a>
+    </div>
+  </nav>
+  <h1>Player Profiles</h1>
+  <p class="sub">Browse the full roster. Open a team from the schedule to jump to that lineup.</p>
+  <div class="top-controls">
+    <input id="search" type="search" class="search-box" placeholder="Search player name…">
+    <span id="countDisplay" style="color:var(--muted);font-size:13px"></span>
+  </div>
+  <div class="btn-group-wrapper">
+    <div id="filterButtons" class="btn-group-scroll">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="rookies">Rookies</button>
+    </div>
+  </div>
+  <div id="grid" class="grid"></div>
+</div>
+<div id="modal">
+  <div class="mcard" id="modalContent"></div>
+</div>
+<footer>&copy; 2026 COBL Committee</footer>
+<script src="js/livestats-adapter.js"></script>
+<script src="js/app.js"></script>
+<script src="js/season.js"></script>
+<script>
+(async function(){
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
+
+  let players = {}, games = [], season = { mvp: [], rookies: [] }, rookiesList = [];
+  try {
+    const [pRes, g, rRes] = await Promise.all([
+      fetch('data/players.json', { cache: 'no-store' }),
+      (typeof loadGames === 'function' ? loadGames() : Promise.resolve([])),
+      fetch('data/rookies.json', { cache: 'no-store' })
+    ]);
+    if (pRes.ok) players = await pRes.json();
+    if (rRes.ok) {
+       const rData = await rRes.json();
+       if (rData && Array.isArray(rData.rookies)) rookiesList = rData.rookies;
+    }
+    games = g || [];
+    if (typeof SeasonRaces !== 'undefined' && SeasonRaces.races) season = SeasonRaces.races(games);
+  } catch (e) {
+    $('grid').innerHTML = '<div class="empty">Could not load player data.</div>';
+    return;
+  }
+
+  const statsByKey = {};
+  for (const row of (season.mvp || [])) statsByKey[`${row.team}::${row.number}`] = row;
+
+  const norm = s => String(s||'').toLowerCase().trim().replace(/\s+/g, ' ');
+  const entries = Object.entries(players).map(([id, p]) => {
+    const isRookie = p.rookie === true || rookiesList.some(rName => norm(rName) === norm(p.name));
+    return { id, ...p, rookie: isRookie };
+  });
+
+  if (!entries.length){
+    $('grid').innerHTML = '<div class="empty">No players in <code>data/players.json</code> yet.</div>';
+    return;
+  }
+
+  const teamLogos = {};
+  entries.forEach(p => { if (p.logo) teamLogos[p.team] = p.logo; });
+
+  const teams = [...new Set(entries.map(p => p.team))];
+  teams.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+
+  const teamColors = {
+    "Team 1": { bg: "#22c55e", text: "#fff" },
+    "Team 2": { bg: "#111111", text: "#fff" },
+    "Team 3": { bg: "#ffffff", text: "#000" },
+    "Team 4": { bg: "#1b3fd8", text: "#fff" },
+    "Team 5": { bg: "#f97316", text: "#fff" },
+    "Team 6": { bg: "#ef4444", text: "#fff" },
+    "Team 7": { bg: "#eab308", text: "#000" },
+    "Team 8": { bg: "#9ca3af", text: "#fff" },
+    "Team 9": { bg: "#14b8a6", text: "#fff" },
+    "Team 10": { bg: "#a855f7", text: "#fff" },
+    "Team 11": { bg: "#800000", text: "#fff" }
+  };
+
+  const btnGroup = $('filterButtons');
+  teams.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn';
+    const shortName = t.split(' - ')[0];
+    btn.dataset.filter = t;
+    btn.dataset.color = shortName;
+    btn.textContent = shortName;
+    btnGroup.appendChild(btn);
+  });
+
+  let currentFilter = 'all';
+
+  function render(){
+    const q = $('search').value.trim().toLowerCase();
+    const filtered = entries.filter(p => {
+      const matchesSearch = !q || (p.name||'').toLowerCase().includes(q);
+      let matchesFilter = false;
+      if (currentFilter === 'all') matchesFilter = true;
+      else if (currentFilter === 'rookies') matchesFilter = p.rookie === true;
+      else matchesFilter = p.team === currentFilter;
+      return matchesSearch && matchesFilter;
+    });
+
+    $('countDisplay').textContent = `Showing ${filtered.length} player${filtered.length === 1 ? '' : 's'}`;
+
+    if (!filtered.length){ $('grid').innerHTML = '<div class="empty">No players match.</div>'; return; }
+
+    $('grid').innerHTML = filtered.map(p => {
+      const teamNum = (p.team || '').split(' ')[1];
+      const autoPhotoPath = `img/players/${teamNum}-${p.number}.jpg`;
+      const photo = p.photo
+        ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`
+        : `<img src="${esc(autoPhotoPath)}" alt="${esc(p.name)}" loading="lazy" onerror="this.outerHTML='<div class=\'placeholder\'>#${esc(p.number)}</div>'">`;
+      const posHTML = p.position ? `<div class="tm" style="margin-top:4px; font-weight:700; color:var(--blue); font-size:11px; text-transform:uppercase; letter-spacing:0.5px;">${esc(p.position)}</div>` : '';
+      const rookieBadge = p.rookie ? '<div class="rookie">Rookie</div>' : '';
+      return `<div class="pcard" onclick="showStats('${esc(p.id)}')">
+        <div class="head">
+          ${rookieBadge}
+          ${photo}
+        </div>
+        <div class="body">
+          <div class="num">#${esc(p.number)}</div>
+          <div class="nm">${esc(p.name)}</div>
+          <div class="tm">${esc(p.team)}</div>
+          ${posHTML}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  window.showStats = function(id){
+    const p = entries.find(x => String(x.id) === String(id));
+    if (!p) return;
+    const key = `${p.team}::${p.number}`;
+    const stat = statsByKey[key];
+    const logo = teamLogos[p.team];
+    let statsHTML = '<p style="color:var(--muted);text-align:center">Season stats appear when games are published.</p>';
+    if (stat && stat.gp) {
+      statsHTML = `<div class="mstats">
+        <div class="mstat"><b>${stat.gp}</b><span>GP</span></div>
+        <div class="mstat"><b>${stat.pts}</b><span>PTS</span></div>
+        <div class="mstat"><b>${stat.reb}</b><span>REB</span></div>
+        <div class="mstat"><b>${stat.ast}</b><span>AST</span></div>
+        <div class="mstat"><b>${stat.stl||0}</b><span>STL</span></div>
+        <div class="mstat"><b>${stat.blk||0}</b><span>BLK</span></div>
+      </div>
+      <div style="font-size:13px;color:var(--muted);background:var(--bg);padding:10px;border-radius:8px;text-align:center">
+        Averages: <b>${(stat.pts/stat.gp).toFixed(1)}</b> PPG, <b>${(stat.reb/stat.gp).toFixed(1)}</b> RPG, <b>${(stat.ast/stat.gp).toFixed(1)}</b> APG
+      </div>`;
+    }
+    const teamNum = (p.team || '').split(' ')[1];
+    const autoPhotoPath = `img/players/${teamNum}-${p.number}.jpg`;
+    const photoHTML = p.photo
+      ? `<img src="${esc(p.photo)}" class="mphoto" alt="${esc(p.name)}">`
+      : `<img src="${esc(autoPhotoPath)}" class="mphoto" alt="${esc(p.name)}" onerror="this.outerHTML='<div class=\'mphoto\'>#${esc(p.number)}</div>'">`;
+    const logoHTML = logo ? `<img src="${esc(logo)}" class="mlogo" alt="${esc(p.team)} logo">` : '';
+    const positionHTML = p.position ? `<div class="tm" style="color:var(--yellow);font-weight:700;margin-top:4px">${esc(p.position)}</div>` : '';
+
+    $('modalContent').innerHTML = `
+      <button class="mclose" onclick="document.getElementById('modal').classList.remove('show')">✕</button>
+      <div class="mhead">
+        <div class="mphoto-wrap">
+          ${photoHTML}
+          ${logoHTML}
+        </div>
+        <div class="num-badge">#${esc(p.number)}</div>
+        <h2>${esc(p.name)}</h2>
+        <div class="tm">${esc(p.team)}</div>
+        ${positionHTML}
+      </div>
+      <div class="mbody">
+        ${statsHTML}
+      </div>
+    `;
+    $('modal').classList.add('show');
+  };
+
+  btnGroup.addEventListener('click', (e) => {
+    if (!e.target.classList.contains('filter-btn')) return;
+    btnGroup.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.remove('active');
+      b.style.backgroundColor = '';
+      b.style.borderColor = '';
+      b.style.color = '';
+    });
+    e.target.classList.add('active');
+    const colorKey = e.target.dataset.color;
+    if (colorKey && teamColors[colorKey]) {
+      const color = teamColors[colorKey];
+      e.target.style.backgroundColor = color.bg;
+      e.target.style.borderColor = color.bg;
+      e.target.style.color = color.text;
+    }
+    currentFilter = e.target.dataset.filter;
+    render();
+  });
+
+  $('search').addEventListener('input', render);
+  $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('modal').classList.remove('show'); });
+
+  function applyTeamFromUrl() {
+    try {
+      const raw = new URLSearchParams(location.search).get('team');
+      if (!raw) return false;
+      let target = null;
+      if (/^\d+$/.test(String(raw).trim())) {
+        const id = String(raw).trim();
+        target = teams.find(t => {
+          const m = String(t).match(/Team\s*(\d+)/i);
+          return m && m[1] === id;
+        });
+      } else {
+        const lower = String(raw).toLowerCase();
+        target = teams.find(t => t.toLowerCase() === lower)
+          || teams.find(t => t.toLowerCase().includes(lower));
+      }
+      if (!target) return false;
+      const btn = [...btnGroup.querySelectorAll('.filter-btn')].find(b => b.dataset.filter === target);
+      if (!btn) return false;
+      btnGroup.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('active');
+        b.style.backgroundColor = '';
+        b.style.borderColor = '';
+        b.style.color = '';
+      });
+      btn.classList.add('active');
+      const colorKey = btn.dataset.color;
+      if (colorKey && teamColors[colorKey]) {
+        const color = teamColors[colorKey];
+        btn.style.backgroundColor = color.bg;
+        btn.style.borderColor = color.bg;
+        btn.style.color = color.text;
+      }
+      currentFilter = target;
+      try { btn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  applyTeamFromUrl();
+  render();
+})();
+</script>
+</body>
+</html>
