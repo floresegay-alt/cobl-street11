@@ -58,11 +58,20 @@ footer{margin-top:20px}
 <body>
 <header class="hero"><div class="wrap">
   <a href="index.html">&larr; COBL x Street 11 Basketball</a>
-  <h1>Season <span>MVP Race</span></h1>
-  <p>Who is leading the race for Season 3 MVP? Ranked by average efficiency per game.</p>
-</div></header>
-<main class="wrap">
-  <div id="out"><div class="empty">Loading&hellip;</div></div>
+  <h1>Season <span>Races</span></h1>
+  <p>Follow the Season 3 MVP and Rookie of the Season races. Rankings use efficiency (EFF) from live game stats.</p>
+
+  <section class="race-block" id="mvp-race" style="margin:28px 0 36px">
+    <h2 style="font-family:Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(22px,5vw,32px);margin:0 0 8px">Season MVP Race</h2>
+    <p style="margin:0 0 16px;opacity:.9">Ranked by average efficiency per game across the league.</p>
+    <div id="out"><div class="empty">Stats will be displayed once the season starts.</div></div>
+  </section>
+
+  <section class="race-block" id="rookie-race" style="margin:28px 0 36px">
+    <h2 style="font-family:Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(22px,5vw,32px);margin:0 0 8px">Rookie of the Season Race</h2>
+    <p style="margin:0 0 16px;opacity:.9">Same EFF formula, ranked among rookies only (players new to COBL this season).</p>
+    <div id="rookie-out"><div class="empty">Stats will be displayed once the season starts.</div></div>
+  </section></div>
   <p class="note" id="note"></p>
 </main>
 <footer>&copy; 2026 COBL Committee &middot; <a href="index.html">Home</a> &middot; <a href="players.html">Players</a></footer>
@@ -92,7 +101,7 @@ function build(games){
 }
 function render(games){
   const all=build(games);
-  if(!all.length){$('out').innerHTML='<div class="empty">The MVP race starts once games are played.<br>Check back after the first games.</div>';return}
+  if(!all.length){$('out').innerHTML='<div class="empty">Stats will be displayed once the season starts.</div>';return}
   const maxG=Math.max(...all.map(a=>a.g)), minG=Math.max(1,Math.ceil(maxG/2));
   const q=all.filter(a=>a.g>=minG).sort((x,y)=>y.eff-x.eff||y.pts-x.pts).slice(0,10);
   const top=q[0], f=x=>x.toFixed(1);
@@ -103,7 +112,70 @@ function render(games){
   $('out').innerHTML=h+'</div>';
   $('note').textContent='Ranked by average efficiency (EFF) per game: points + rebounds + assists + steals + blocks, minus missed shots, missed free throws and turnovers. Players need at least '+minG+' game'+(minG===1?'':'s')+' (half of the most games played) to qualify. All numbers are per-game averages.';
 }
-fetch('season-stats.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>render(j&&j.games?j.games:[])).catch(()=>render([]));
+
+function renderRookies(games){
+  const box = document.getElementById('rookie-out');
+  if(!box) return;
+  if(!games || !games.length){
+    box.innerHTML = '<div class="empty">Stats will be displayed once the season starts.</div>';
+    return;
+  }
+  // Aggregate player EFF averages; filter to known rookies if list available
+  fetch('data/rookies.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(rk=>{
+    const names = new Set(((rk&&rk.rookies)||[]).map(n=>String(n).toLowerCase().trim()));
+    const map = {};
+    games.forEach(g=>{
+      const teams = g.teams || g.boxscore || {};
+      const list = [];
+      if(Array.isArray(g.players)) list.push(...g.players);
+      ['A','B','home','away'].forEach(k=>{
+        const side = teams[k];
+        if(side && Array.isArray(side.players)) list.push(...side.players.map(p=>({...p, team: p.team||side.name||k})));
+        if(Array.isArray(side)) list.push(...side);
+      });
+      if(g.boxscore){
+        ['A','B'].forEach(k=>{
+          (g.boxscore[k]||[]).forEach(p=>list.push({...p, team:p.team||(k==='A'?g.teamA:g.teamB)}));
+        });
+      }
+      list.forEach(p=>{
+        if(!p||!p.name) return;
+        const key = String(p.name).toLowerCase().trim()+'::'+(p.num||p.number||'');
+        if(!map[key]) map[key] = {name:p.name, team:p.team||'', num:p.num||p.number||'', gp:0, pts:0, reb:0, ast:0, stl:0, eff:0};
+        const m = map[key];
+        m.gp += 1;
+        m.pts += Number(p.pts)||0;
+        m.reb += Number(p.reb)||0;
+        m.ast += Number(p.ast)||0;
+        m.stl += Number(p.stl)||0;
+        m.eff += Number(p.eff)||0;
+      });
+    });
+    let rows = Object.values(map).filter(p=>p.gp>0);
+    if(names.size){
+      rows = rows.filter(p=>names.has(String(p.name).toLowerCase().trim()));
+    }
+    if(!rows.length){
+      box.innerHTML = '<div class="empty">Stats will be displayed once the season starts.</div>';
+      return;
+    }
+    rows.forEach(p=>{ p.aEff = p.eff/p.gp; p.aPts=p.pts/p.gp; });
+    rows.sort((a,b)=>b.aEff-a.aEff || b.aPts-a.aPts);
+    const f = n => (Math.round(n*10)/10).toFixed(1);
+    let h = '<div class="table-wrap"><table><thead><tr><th>#</th><th>Player</th><th>Team</th><th>GP</th><th>EFF</th><th>PTS</th></tr></thead><tbody>';
+    rows.slice(0,15).forEach((p,i)=>{
+      h += '<tr><td>'+(i+1)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.team)+'</td><td>'+p.gp+'</td><td>'+f(p.aEff)+'</td><td>'+f(p.aPts)+'</td></tr>';
+    });
+    h += '</tbody></table></div>';
+    box.innerHTML = h;
+  });
+}
+fetch('season-stats.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+  const games = j&&j.games?j.games:[];
+  render(games);
+  renderRookies(games);
+}).catch(()=>{ render([]); renderRookies([]); });
+
 </script>
 </body>
 </html>
