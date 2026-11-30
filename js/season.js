@@ -8,8 +8,8 @@
     for (const g of games){
       if (g.status !== 'final') continue;
       for (const p of g.boxScore || []){
-        const key = `${p.team}::${p.number}`;
-        if (!map.has(key)) map.set(key, {
+        const nameKey = String(p.name || '').trim().toLowerCase();
+const key = `${p.team}::${p.number}::${nameKey}`;
           team: p.team, number: p.number, name: p.name,
           isRookie: !!p.isRookie, ...blank()
         });
