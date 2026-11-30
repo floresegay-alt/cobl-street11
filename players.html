@@ -40,7 +40,7 @@ h1:after{content:"";display:block;width:56px;height:5px;background:var(--yellow)
 #modalContent{background:var(--surface);border-radius:16px;max-width:440px;width:100%;max-height:90vh;overflow:auto;position:relative;padding:20px}
 .mclose{position:absolute;right:12px;top:12px;border:0;background:var(--bg);width:32px;height:32px;border-radius:50%;cursor:pointer}
 .mhead{text-align:center;padding-top:8px}
-.mphoto{width:110px;height:110px;border-radius:50%;object-fit:cover}
+.mphoto{width:110px;height:110px;border-radius:50%;object-fit:cover;margin:0 auto}
 .num-badge{display:inline-block;background:var(--blue);color:#fff;padding:4px 12px;border-radius:99px;font-weight:700;margin:10px 0 6px}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:24px;border-top:1px solid var(--line);margin-top:40px}
 </style>
@@ -109,15 +109,9 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:24px;border-t
   }
 
   function photoHtml(p) {
-    const m = String(p.team || '').match(/Team\s*(\d+)/i);
-    const teamNum = m ? m[1] : '';
     const jersey = p.number != null ? String(p.number) : '';
     if (p.photo) {
       return '<img src="' + esc(p.photo) + '" alt="' + esc(p.name) + '" loading="lazy">';
-    }
-    if (teamNum && jersey !== '') {
-      const src = 'img/players/' + teamNum + '-' + jersey + '.jpg';
-      return '<img src="' + esc(src) + '" alt="' + esc(p.name) + '" loading="lazy" data-ph="#' + esc(jersey) + '" onerror="this.outerHTML=\'<div class=&quot;placeholder&quot;>\'+this.getAttribute(\'data-ph\')+\'</div>\'">';
     }
     return '<div class="placeholder">#' + esc(jersey) + '</div>';
   }
@@ -147,15 +141,10 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:24px;border-t
   function showPlayer(id) {
     const p = entries.find(function(x) { return String(x.id) === String(id); });
     if (!p) return;
-    const m = String(p.team || '').match(/Team\s*(\d+)/i);
-    const teamNum = m ? m[1] : '';
     const jersey = p.number != null ? String(p.number) : '';
-    var photo = '';
-    if (p.photo) {
-      photo = '<img class="mphoto" src="' + esc(p.photo) + '" alt="">';
-    } else if (teamNum) {
-      photo = '<img class="mphoto" src="img/players/' + teamNum + '-' + jersey + '.jpg" alt="" onerror="this.style.display=\'none\'">';
-    }
+    var photo = p.photo
+      ? '<img class="mphoto" src="' + esc(p.photo) + '" alt="">'
+      : '<div class="mphoto" style="display:flex;align-items:center;justify-content:center;background:var(--bg);font-weight:800;font-size:28px;color:var(--muted)">#' + esc(jersey) + '</div>';
     $('modalContent').innerHTML =
       '<button class="mclose" type="button" id="modalClose">✕</button>'
       + '<div class="mhead">' + photo
