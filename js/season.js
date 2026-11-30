@@ -9,17 +9,29 @@
       if (g.status !== 'final') continue;
       for (const p of g.boxScore || []){
         const nameKey = String(p.name || '').trim().toLowerCase();
-const key = `${p.team}::${p.number}::${nameKey}`;
-          team: p.team, number: p.number, name: p.name,
-          isRookie: !!p.isRookie, ...blank()
-        });
+        const key = `${p.team}::${p.number}::${nameKey}`;
+        
+        if (!map.has(key)) {
+          map.set(key, {
+            team: p.team, 
+            number: p.number, 
+            name: p.name,
+            isRookie: !!p.isRookie, 
+            ...blank()
+          });
+        }
+        
         const row = map.get(key);
         row.name = p.name;
         row.isRookie = row.isRookie || !!p.isRookie;
-        row.gp++;  row.min += p.min||0;  row.pts += p.pts||0;
-        row.reb += p.reb||0; row.ast += p.ast||0;
-        row.stl += p.stl||0; row.blk += p.blk||0;
-        row.eff += p.eff||0;
+        row.gp++;  
+        row.min += p.min || 0;  
+        row.pts += p.pts || 0;
+        row.reb += p.reb || 0; 
+        row.ast += p.ast || 0;
+        row.stl += p.stl || 0; 
+        row.blk += p.blk || 0;
+        row.eff += p.eff || 0;
       }
     }
     return [...map.values()];
