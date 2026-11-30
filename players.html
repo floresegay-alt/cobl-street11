@@ -34,13 +34,23 @@
   .pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s, box-shadow .2s;box-shadow:0 4px 12px rgba(0,0,0,0.05)}
   .pcard:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(27,63,216,0.15);border-color:var(--blue)}
   .pcard .head{aspect-ratio:1;background:var(--hero);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
-  .pcard .head img{width:100%;height:100%;object-fit:cover;object-position: center 15%;display:block}
-  .pcard .placeholder{color:rgba(255,255,255,0.2);font-family:Anton;font-size:64px}
-  .pcard .rookie{position:absolute;top:10px;left:10px;background:var(--yellow);color:var(--text);font-size:10px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:99px;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+  .pcard .head img{width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block}
+  .pcard .jersey-avatar{
+    width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:Anton,Impact,sans-serif;
+    font-size:clamp(42px,12vw,72px);
+    color:rgba(255,255,255,0.92);
+    letter-spacing:1px;
+    text-align:center;
+    line-height:1;
+    user-select:none;
+  }
+  .pcard .rookie{position:absolute;top:10px;left:10px;background:var(--yellow);color:var(--text);font-size:10px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:99px;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,0.2);z-index:1}
   .pcard .body{padding:14px;text-align:center}
   .pcard .num{font-family:Anton;color:var(--blue);font-size:16px;letter-spacing:1px}
-  .pcard .nm{font-weight:700;font-size:16px;margin:4px 0;line-height:1.2}
-  .pcard .tm{color:var(--muted);font-size:12px}
+  .pcard .nm{font-weight:700;font-size:16px;margin:4px 0;line-height:1.25;text-align:center}
+  .pcard .tm{color:var(--muted);font-size:12px;text-align:center}
   .empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)}
   #modal{position:fixed;inset:0;background:rgba(11,19,48,0.85);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
   #modal.show{display:flex}
@@ -59,10 +69,23 @@
   .mstat b{display:block;font-family:Anton;font-size:28px;color:var(--blue);line-height:1.1;margin-bottom:4px}
   .mstat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
   footer{text-align:center;color:var(--muted);font-size:13px;padding:24px;border-top:1px solid var(--line);margin-top:40px}
-  @media (max-width:600px){
-    .pcard .body { padding: 10px; }
-    .pcard .nm { font-size: 14px; }
-    .pcard .tm { font-size: 11px; }
+  @media (max-width:700px){
+    nav{flex-direction:column;align-items:flex-start;gap:12px}
+    nav .nav-links{width:100%;gap:10px}
+    h1{font-size:28px}
+    .top-controls{flex-direction:column;align-items:stretch}
+    .search-box{min-width:0;width:100%}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .pcard .body{padding:10px 8px}
+    .pcard .num{font-size:14px}
+    .pcard .nm{font-size:13px}
+    .pcard .tm{font-size:11px}
+    .pcard .jersey-avatar{font-size:48px}
+    .mcard{max-width:100%}
+    .mstats{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (max-width:380px){
+    .grid{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -189,9 +212,14 @@
     $('grid').innerHTML = filtered.map(p => {
       const teamNum = (p.team || '').split(' ')[1];
       const autoPhotoPath = `img/players/${teamNum}-${p.number}.jpg`;
-      const photo = p.photo
-        ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`
-        : `<img src="${esc(autoPhotoPath)}" alt="${esc(p.name)}" loading="lazy" onerror="this.outerHTML='<div class=\'placeholder\'>#${esc(p.number)}</div>'">`;
+      // Prefer real photo if set; otherwise clean jersey number (no broken-image icon)
+      let photo;
+      if (p.photo) {
+        photo = `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` +
+                `<div class="jersey-avatar" style="display:none">#${esc(p.number)}</div>`;
+      } else {
+        photo = `<div class="jersey-avatar">#${esc(p.number)}</div>`;
+      }
       const posHTML = p.position ? `<div class="tm" style="margin-top:4px; font-weight:700; color:var(--blue); font-size:11px; text-transform:uppercase; letter-spacing:0.5px;">${esc(p.position)}</div>` : '';
       const rookieBadge = p.rookie ? '<div class="rookie">Rookie</div>' : '';
       return `<div class="pcard" onclick="showStats('${esc(p.id)}')">
@@ -231,9 +259,12 @@
     }
     const teamNum = (p.team || '').split(' ')[1];
     const autoPhotoPath = `img/players/${teamNum}-${p.number}.jpg`;
-    const photoHTML = p.photo
-      ? `<img src="${esc(p.photo)}" class="mphoto" alt="${esc(p.name)}">`
-      : `<img src="${esc(autoPhotoPath)}" class="mphoto" alt="${esc(p.name)}" onerror="this.outerHTML='<div class=\'mphoto\'>#${esc(p.number)}</div>'">`;
+    let photoHTML;
+    if (p.photo) {
+      photoHTML = `<img src="${esc(p.photo)}" class="mphoto" alt="${esc(p.name)}" onerror="this.outerHTML='<div class=\'mphoto\'>#${esc(p.number)}</div>'">`;
+    } else {
+      photoHTML = `<div class="mphoto">#${esc(p.number)}</div>`;
+    }
     const logoHTML = logo ? `<img src="${esc(logo)}" class="mlogo" alt="${esc(p.team)} logo">` : '';
     const positionHTML = p.position ? `<div class="tm" style="color:var(--yellow);font-weight:700;margin-top:4px">${esc(p.position)}</div>` : '';
 
