@@ -6,49 +6,40 @@
 <title>Player Profiles · COBL × Street 11</title>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#f6f7fb;--surface:#fff;--text:#0b1330;--muted:#4b5575;--blue:#1b3fd8;--yellow:#ffd60a;--line:#dde2f0;--hero:#0a1f8f;--win:#22c55e;--gold:#f59e0b}
+  :root{--bg:#f6f7fb;--surface:#fff;--text:#0b1330;--muted:#4b5575;--blue:#1b3fd8;--yellow:#ffd60a;--line:#dde2f0}
   @media (prefers-color-scheme:dark){:root{--bg:#070b1f;--surface:#0f1633;--text:#f4f6ff;--muted:#a8b2d6;--line:#222c57}}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif;line-height:1.6}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif;line-height:1.6}
   h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;margin:0}
   .wrap{max-width:1000px;margin:0 auto;padding:0 20px 60px}
   nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);margin-bottom:32px}
-  nav b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px;letter-spacing:.04em;color:var(--blue)}
-  nav .nav-links { display: flex; flex-wrap: wrap; gap: 12px; }
-  nav a{color:var(--text);text-decoration:none;font-size:14px;font-weight:600;opacity:0.85}
-  nav a:hover, nav a.active{color:var(--blue);opacity:1}
+  nav b{font-family:Anton,Impact,sans-serif;font-size:22px;color:var(--blue)}
+  nav .nav-links{display:flex;flex-wrap:wrap;gap:12px}
+  nav a{color:var(--text);text-decoration:none;font-size:14px;font-weight:600;opacity:.85}
+  nav a:hover,nav a.active{color:var(--blue);opacity:1}
   h1{font-size:38px;margin-bottom:8px}
   h1:after{content:"";display:block;width:56px;height:5px;background:var(--yellow);margin-top:8px}
   .sub{color:var(--muted);margin-bottom:28px}
-  .top-controls { display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
-  .btn-group-wrapper { position: relative; margin-bottom: 12px; }
-  .btn-group-scroll { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; padding-bottom: 8px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
-  .btn-group-scroll::-webkit-scrollbar { height: 6px; }
-  .btn-group-scroll::-webkit-scrollbar-track { background: var(--bg); border-radius: 4px; }
-  .btn-group-scroll::-webkit-scrollbar-thumb { background: #c1c5d0; border-radius: 4px; }
-  .filter-btn { background: var(--surface); border: 2px solid var(--line); color: var(--text); padding: 8px 16px; border-radius: 99px; font-family: Poppins, sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.2s; white-space: nowrap; }
-  .filter-btn:hover { border-color: var(--blue); color: var(--blue); }
-  .filter-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
-  .search-box { flex: 1; min-width: 250px; background:var(--surface); border:1px solid var(--line); border-radius:8px; color:var(--text); padding:10px 14px; font:inherit; font-family:Poppins; }
+  .top-controls{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+  .btn-group-scroll{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding-bottom:8px}
+  .filter-btn{background:var(--surface);border:2px solid var(--line);color:var(--text);padding:8px 16px;border-radius:99px;font-family:Poppins,sans-serif;font-weight:700;font-size:13px;cursor:pointer;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+  .filter-btn:hover{border-color:var(--blue);color:var(--blue)}
+  .filter-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+  .search-box{flex:1;min-width:250px;background:var(--surface);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px 14px;font:inherit}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
-  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s}
-  .pcard:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer}
+  .pcard:hover{transform:translateY(-2px)}
   .pcard .head{padding:14px;text-align:center}
   .pcard img,.pcard .placeholder{width:96px;height:96px;border-radius:50%;object-fit:cover;margin:0 auto 10px;display:block;background:var(--bg)}
   .pcard .placeholder{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--muted)}
-  .pcard .nm{font-weight:700;font-size:15px}
-  .pcard .tm{font-size:12px;color:var(--muted);margin-top:4px}
+  .pcard .nm{font-weight:700;font-size:15px}.pcard .tm{font-size:12px;color:var(--muted);margin-top:4px}
   .empty{text-align:center;padding:40px;color:var(--muted)}
-  #modal{position:fixed;inset:0;background:rgba(11,19,48,0.85);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+  #modal{position:fixed;inset:0;background:rgba(11,19,48,.85);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
   #modal.show{display:flex}
-  #modalContent{background:var(--surface);border-radius:16px;max-width:480px;width:100%;max-height:90vh;overflow:auto;position:relative;padding:20px}
-  .mclose{position:absolute;right:12px;top:12px;border:0;background:var(--bg);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px}
+  #modalContent,.mcard{background:var(--surface);border-radius:16px;max-width:480px;width:100%;max-height:90vh;overflow:auto;position:relative;padding:20px}
+  .mclose{position:absolute;right:12px;top:12px;border:0;background:var(--bg);width:32px;height:32px;border-radius:50%;cursor:pointer}
   .mhead{text-align:center;padding-top:8px}
-  .mphoto-wrap{position:relative;display:inline-block}
   .mphoto{width:120px;height:120px;border-radius:50%;object-fit:cover}
-  .mlogo{position:absolute;right:-6px;bottom:-6px;width:36px;height:36px;border-radius:50%;border:2px solid var(--surface);background:#fff}
   .num-badge{display:inline-block;background:var(--blue);color:#fff;padding:4px 12px;border-radius:99px;font-weight:700;margin:10px 0 6px}
-  .mbody{margin-top:16px}
   footer{text-align:center;color:var(--muted);font-size:13px;padding:24px;border-top:1px solid var(--line);margin-top:40px}
 </style>
 </head>
@@ -77,17 +68,82 @@
       <button class="filter-btn" data-filter="rookies">Rookies</button>
     </div>
   </div>
-  <div id="grid" class="grid"></div>
+  <div id="grid" class="grid"><div class="empty">Loading…</div></div>
 </div>
-<div id="modal"><div id="modalContent"></div></div>
+<div id="modal"><div class="mcard" id="modalContent"></div></div>
 <footer>&copy; 2026 COBL Committee</footer>
+<script src="js/livestats-adapter.js"></script>
+<script src="js/app.js"></script>
+<script src="js/season.js"></script>
 <script>
-(function(){
+(async function(){
   const $ = id => document.getElementById(id);
-  const esc = s => String(s==null?'':s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
-  let entries = [], teams = [], teamLogos = {}, statsByKey = {}, teamColors = {};
-  let currentFilter = 'all';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  let players = {}, games = [], season = { mvp: [], rookies: [] }, rookiesList = [];
+  try {
+    const [pRes, g, rRes] = await Promise.all([
+      fetch('data/players.json', { cache: 'no-store' }),
+      (typeof loadGames === 'function' ? loadGames() : Promise.resolve([])),
+      fetch('data/rookies.json', { cache: 'no-store' })
+    ]);
+    if (pRes.ok) players = await pRes.json();
+    if (rRes.ok) {
+      const rData = await rRes.json();
+      if (rData && Array.isArray(rData.rookies)) rookiesList = rData.rookies;
+    }
+    games = g || [];
+    if (typeof SeasonRaces !== 'undefined' && SeasonRaces.races) season = SeasonRaces.races(games);
+  } catch (e) {
+    $('grid').innerHTML = '<div class="empty">Could not load player data.</div>';
+    return;
+  }
+
+  const statsByKey = {};
+  for (const row of (season.mvp || [])) statsByKey[row.team + '::' + row.number] = row;
+
+  const norm = s => String(s||'').toLowerCase().trim().replace(/\s+/g, ' ');
+  const entries = Object.entries(players).map(([id, p]) => {
+    const isRookie = p.rookie === true || rookiesList.some(rName => norm(rName) === norm(p.name));
+    return { id, ...p, rookie: isRookie };
+  });
+
+  if (!entries.length){
+    $('grid').innerHTML = '<div class="empty">No players in <code>data/players.json</code> yet.</div>';
+    return;
+  }
+
+  const teamLogos = {};
+  entries.forEach(p => { if (p.logo) teamLogos[p.team] = p.logo; });
+  const teams = [...new Set(entries.map(p => p.team).filter(Boolean))];
+  teams.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+
+  const teamColors = {
+    'Team 1': { bg: '#22c55e', text: '#fff' },
+    'Team 2': { bg: '#111111', text: '#fff' },
+    'Team 3': { bg: '#ffffff', text: '#000' },
+    'Team 4': { bg: '#1b3fd8', text: '#fff' },
+    'Team 5': { bg: '#f97316', text: '#fff' },
+    'Team 6': { bg: '#ef4444', text: '#fff' },
+    'Team 7': { bg: '#eab308', text: '#000' },
+    'Team 8': { bg: '#9ca3af', text: '#fff' },
+    'Team 9': { bg: '#14b8a6', text: '#fff' },
+    'Team 10': { bg: '#a855f7', text: '#fff' },
+    'Team 11': { bg: '#800000', text: '#fff' }
+  };
+
   const btnGroup = $('filterButtons');
+  teams.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn';
+    const shortName = String(t).split(' - ')[0];
+    btn.dataset.filter = t;
+    btn.dataset.color = shortName;
+    btn.textContent = shortName;
+    btnGroup.appendChild(btn);
+  });
+
+  let currentFilter = 'all';
 
   function render(){
     const q = $('search').value.trim().toLowerCase();
@@ -99,47 +155,41 @@
       else matchesFilter = p.team === currentFilter;
       return matchesSearch && matchesFilter;
     });
-    $('countDisplay').textContent = 'Showing ' + filtered.length + ' player' + (filtered.length===1?'':'s');
+    $('countDisplay').textContent = 'Showing ' + filtered.length + ' player' + (filtered.length === 1 ? '' : 's');
     if (!filtered.length){ $('grid').innerHTML = '<div class="empty">No players match.</div>'; return; }
     $('grid').innerHTML = filtered.map(p => {
-      const teamNum = (p.team||'').split(' ')[1];
+      const teamNum = String(p.team||'').split(' ')[1];
       const autoPhotoPath = 'img/players/' + teamNum + '-' + p.number + '.jpg';
       const photo = p.photo
         ? '<img src="'+esc(p.photo)+'" alt="'+esc(p.name)+'" loading="lazy">'
         : '<img src="'+esc(autoPhotoPath)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.outerHTML=\'<div class=\\'placeholder\\'>#'+esc(p.number)+'</div>\'">';
-      const posHTML = p.position ? '<div class="tm" style="margin-top:4px;font-weight:700;color:var(--blue);font-size:11px;text-transform:uppercase;">'+esc(p.position)+'</div>' : '';
+      const posHTML = p.position ? '<div class="tm" style="margin-top:4px;font-weight:700;color:var(--blue);font-size:11px">'+esc(p.position)+'</div>' : '';
       return '<div class="pcard" onclick="showStats(\''+esc(p.id)+'\')"><div class="head">'+photo+'<div class="nm">'+esc(p.name)+'</div><div class="tm">'+esc(p.team)+'</div>'+posHTML+'</div></div>';
     }).join('');
   }
 
   window.showStats = function(id){
-    const p = entries.find(x => String(x.id)===String(id));
+    const p = entries.find(x => String(x.id) === String(id));
     if (!p) return;
     const key = p.team + '::' + p.number;
     const stat = statsByKey[key];
-    const logo = teamLogos[p.team];
     let statsHTML = '<p style="color:var(--muted);text-align:center">Season stats appear when games are published.</p>';
     if (stat && stat.gp) {
       statsHTML = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:12px">'
         + '<div><b>'+stat.gp+'</b><div style="font-size:11px;color:var(--muted)">GP</div></div>'
         + '<div><b>'+stat.pts+'</b><div style="font-size:11px;color:var(--muted)">PTS</div></div>'
         + '<div><b>'+stat.reb+'</b><div style="font-size:11px;color:var(--muted)">REB</div></div>'
-        + '<div><b>'+stat.ast+'</b><div style="font-size:11px;color:var(--muted)">AST</div></div>'
-        + '<div><b>'+(stat.stl||0)+'</b><div style="font-size:11px;color:var(--muted)">STL</div></div>'
-        + '<div><b>'+(stat.blk||0)+'</b><div style="font-size:11px;color:var(--muted)">BLK</div></div></div>'
-        + '<div style="font-size:13px;color:var(--muted);background:var(--bg);padding:10px;border-radius:8px;text-align:center">Averages: <b>'+(stat.pts/stat.gp).toFixed(1)+'</b> PPG, <b>'+(stat.reb/stat.gp).toFixed(1)+'</b> RPG, <b>'+(stat.ast/stat.gp).toFixed(1)+'</b> APG</div>';
+        + '<div><b>'+stat.ast+'</b><div style="font-size:11px;color:var(--muted)">AST</div></div></div>';
     }
-    const teamNum = (p.team||'').split(' ')[1];
+    const teamNum = String(p.team||'').split(' ')[1];
     const autoPhotoPath = 'img/players/' + teamNum + '-' + p.number + '.jpg';
     const photoHTML = p.photo
       ? '<img src="'+esc(p.photo)+'" class="mphoto" alt="'+esc(p.name)+'">'
-      : '<img src="'+esc(autoPhotoPath)+'" class="mphoto" alt="'+esc(p.name)+'" onerror="this.outerHTML=\'<div class=\\'mphoto\\'>#'+esc(p.number)+'</div>\'">';
-    const logoHTML = logo ? '<img src="'+esc(logo)+'" class="mlogo" alt="logo">' : '';
-    const positionHTML = p.position ? '<div style="font-size:12px;color:var(--blue);font-weight:700;margin-top:4px">'+esc(p.position)+'</div>' : '';
+      : '<img src="'+esc(autoPhotoPath)+'" class="mphoto" alt="'+esc(p.name)+'" onerror="this.style.display=\'none\'">';
     $('modalContent').innerHTML = '<button class="mclose" onclick="document.getElementById(\'modal\').classList.remove(\'show\')">✕</button>'
-      + '<div class="mhead"><div class="mphoto-wrap">'+photoHTML+logoHTML+'</div>'
+      + '<div class="mhead">'+photoHTML
       + '<div class="num-badge">#'+esc(p.number)+'</div><h2 style="font-size:24px">'+esc(p.name)+'</h2>'
-      + '<div class="tm">'+esc(p.team)+'</div>'+positionHTML+'</div><div class="mbody">'+statsHTML+'</div>';
+      + '<div class="tm">'+esc(p.team)+'</div></div><div class="mbody">'+statsHTML+'</div>';
     $('modal').classList.add('show');
   };
 
@@ -181,8 +231,7 @@
       } else {
         const lower = String(raw).toLowerCase();
         target = teams.find(t => t.toLowerCase() === lower)
-          || teams.find(t => t.toLowerCase().includes(lower))
-          || teams.find(t => lower.includes(t.toLowerCase()));
+          || teams.find(t => t.toLowerCase().includes(lower));
       }
       if (!target) return false;
       const btn = [...btnGroup.querySelectorAll('.filter-btn')].find(b => b.dataset.filter === target);
@@ -207,42 +256,8 @@
     } catch (e) { return false; }
   }
 
-  Promise.all([
-    fetch('players.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]),
-    fetch('season-stats.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
-  ]).then(([players, season]) => {
-    entries = Array.isArray(players) ? players : (players.players || players.entries || []);
-    if (season && season.mvp) {
-      for (const row of season.mvp) statsByKey[row.team + '::' + row.number] = row;
-    }
-    entries.forEach(p => { if (p.logo) teamLogos[p.team] = p.logo; });
-    teams = [...new Set(entries.map(p => p.team).filter(Boolean))];
-    teams.sort((a,b)=>a.localeCompare(b, undefined, {numeric:true, sensitivity:'base'}));
-    teamColors = {
-      'Team 1': { bg: '#22c55e', text: '#fff' },
-      'Team 2': { bg: '#111827', text: '#fff' },
-      'Team 3': { bg: '#ffffff', text: '#000' },
-      'Team 4': { bg: '#1b3fd8', text: '#fff' },
-      'Team 5': { bg: '#f97316', text: '#fff' },
-      'Team 6': { bg: '#ef4444', text: '#fff' },
-      'Team 7': { bg: '#eab308', text: '#000' },
-      'Team 8': { bg: '#9ca3af', text: '#fff' },
-      'Team 9': { bg: '#14b8a6', text: '#fff' },
-      'Team 10': { bg: '#a855f7', text: '#fff' },
-      'Team 11': { bg: '#800000', text: '#fff' }
-    };
-    teams.forEach(t => {
-      const btn = document.createElement('button');
-      btn.className = 'filter-btn';
-      const shortName = String(t).split(' - ')[0];
-      btn.dataset.filter = t;
-      btn.dataset.color = shortName;
-      btn.textContent = shortName;
-      btnGroup.appendChild(btn);
-    });
-    applyTeamFromUrl();
-    render();
-  });
+  applyTeamFromUrl();
+  render();
 })();
 </script>
 </body>
