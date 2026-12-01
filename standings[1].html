@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Standings · COBL × Street 11</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f6f7fb;--surface:#fff;--text:#0b1330;--muted:#4b5575;--blue:#1b3fd8;--yellow:#ffd60a;--line:#dde2f0;--hero:#0a1f8f;--header-bg:#1b3fd8;--win:#22c55e;--loss:#ef4444;--gold:#f59e0b}
+  @media (prefers-color-scheme:dark){:root{--bg:#070b1f;--surface:#0f1633;--text:#f4f6ff;--muted:#a8b2d6;--line:#222c57;--header-bg:#1b3fd8}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+  h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;margin:0}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px 60px}
+
+  /* Navbar */
+  nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);margin-bottom:32px}
+  nav .brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-left:0;opacity:1;flex-shrink:0}
+  nav .brand img{width:34px;height:34px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid var(--line);flex-shrink:0}
+  nav .brand b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;letter-spacing:.04em;color:var(--blue);line-height:1.1}
+  @media (prefers-color-scheme:dark){nav .brand b{color:var(--yellow)}}
+  nav .nav-links{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+  nav a{color:var(--text);text-decoration:none;font-size:14px;font-weight:600;opacity:0.85;white-space:nowrap}
+  nav a:hover, nav a.active{color:var(--blue);opacity:1}
+  @media (prefers-color-scheme:dark){nav a:hover, nav a.active{color:var(--yellow)}}
+
+  h1{font-size:38px;margin-bottom:8px}
+  h1:after{content:"";display:block;width:56px;height:5px;background:var(--yellow);margin-top:8px}
+  .sub{color:var(--muted);margin-bottom:28px}
+
+  /* Standings Title Area */
+  .title-box{text-align:center;margin-bottom:24px}
+  .title-box h2{font-size:28px;color:var(--header-bg);margin:0;line-height:1.2}
+  @media (prefers-color-scheme:dark){.title-box h2{color:var(--yellow)}}
+
+  /* Table */
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse;min-width:850px}
+  th,td{padding:10px 8px;text-align:center;border:1px solid var(--line);font-size:14px}
+  th:nth-child(1),td:nth-child(1){text-align:left;padding-left:12px}
+  thead th{background:var(--header-bg);color:#fff;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:0.5px}
+  .header-link{color:var(--yellow);font-size:10px;text-decoration:underline;display:block;margin-top:2px;cursor:pointer;opacity:0.85}
+  .header-link:hover{opacity:1}
+  tbody tr:hover td{background:rgba(27,63,216,0.04)}
+  tbody td{color:var(--text);font-weight:600}
+
+  .team-name{color:var(--blue);font-weight:700;cursor:pointer;transition:color 0.2s;display:flex;align-items:center;gap:8px}
+  @media (prefers-color-scheme:dark){.team-name{color:var(--yellow)}}
+  .team-name:hover{opacity:0.8;text-decoration:underline}
+  .team-name img{width:24px;height:24px;object-fit:contain;background:#fff;border-radius:50%;padding:2px;border:1px solid var(--line)}
+
+  .note{font-size:13px;font-style:italic;color:var(--muted);margin-top:0;margin-bottom:32px}
+  .tiebreaker-box{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:24px;margin-bottom:40px}
+  .tiebreaker-box h3{color:var(--blue);font-size:20px;margin-bottom:12px}
+  @media (prefers-color-scheme:dark){.tiebreaker-box h3{color:var(--yellow)}}
+  .tiebreaker-box ul{padding-left:20px;margin:0;font-size:14px;color:var(--text)}
+  .tiebreaker-box li{margin-bottom:8px}
+  .tiebreaker-box code{background:var(--bg);padding:2px 6px;border-radius:4px;font-family:monospace;font-size:13px;color:var(--blue);font-weight:700}
+  @media (prefers-color-scheme:dark){.tiebreaker-box code{color:var(--yellow)}}
+  .empty{padding:60px 20px;text-align:center;color:var(--muted);font-size:16px;background:var(--surface);border-radius:16px;border:1px dashed var(--line)}
+
+  /* Full Team Analytics Modal */
+  #modal{position:fixed;inset:0;background:rgba(11,19,48,0.84);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+  #modal.show{display:flex}
+  .mcard{background:var(--bg);border-radius:16px;max-width:1120px;width:100%;overflow:hidden;border:2px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,0.45);position:relative;max-height:92vh;overflow-y:auto}
+  .mclose{position:sticky;top:12px;float:right;margin:12px 12px 0 0;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+  .mclose:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+  .tm-head{background:var(--surface);border-bottom:1px solid var(--line);padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+  .tm-id{display:flex;align-items:center;gap:14px;min-width:0}
+  .tm-logo{width:62px;height:62px;border-radius:50%;object-fit:contain;background:#fff;border:2px solid var(--blue);padding:4px;flex-shrink:0}
+  .tm-logo-fb{width:62px;height:62px;border-radius:50%;background:var(--hero);color:var(--yellow);border:2px solid var(--yellow);display:flex;align-items:center;justify-content:center;font-family:Anton;font-size:20px;flex-shrink:0}
+  .tm-meta h2{font-family:Poppins,sans-serif;font-weight:700;text-transform:none;letter-spacing:0;font-size:22px;margin:0 0 6px;color:var(--text);line-height:1.2}
+  .tm-rec{display:flex;gap:6px;flex-wrap:wrap}
+  .rec-pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
+  .rec-pill.w{color:var(--win)}
+  .rec-pill.l{color:var(--loss)}
+  .tm-kpis{display:flex;gap:26px;align-items:center;padding-right:24px}
+  .tm-kpi{text-align:center}
+  .tm-kpi span{display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .tm-kpi b{font-size:22px;font-weight:700;color:var(--text);line-height:1.2}
+
+  .tm-tabs{background:var(--surface);border-bottom:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:8px 16px}
+  .tm-tab{background:transparent;border:none;color:var(--muted);font-family:Poppins,sans-serif;font-size:13px;font-weight:600;padding:6px 14px;border-radius:8px;cursor:pointer}
+  .tm-tab.active{background:rgba(27,63,216,0.1);color:var(--blue)}
+  @media (prefers-color-scheme:dark){.tm-tab.active{background:rgba(255,214,10,0.15);color:var(--yellow)}}
+
+  .tm-body{padding:18px 22px 26px;display:grid;gap:16px}
+  .tm-grid{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:16px;align-items:start}
+  .tcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .tcard-kicker{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .tcard-title{font-size:14px;font-weight:600;margin:2px 0 12px;color:var(--text)}
+
+  /* Leaders Column */
+  .ldr-group{margin-bottom:14px}
+  .ldr-group:last-child{margin-bottom:0}
+  .ldr-head{text-align:center;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+  .ldr-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--bg);font-size:12px}
+  .ldr-row:first-of-type{border-color:var(--yellow);background:rgba(255,214,10,0.12)}
+  .ldr-rk{font-family:Anton;font-size:15px;color:var(--gold);width:18px;text-align:center}
+  .ldr-nm{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ldr-val{font-weight:700;font-size:14px}
+
+  /* Center Shooting */
+  .seg-toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 auto 12px}
+  .seg-toggle button{background:var(--surface);border:none;color:var(--muted);font-family:Poppins,sans-serif;font-size:11px;font-weight:600;padding:5px 12px;cursor:pointer;text-transform:uppercase}
+  .seg-toggle button.active{background:var(--bg);color:var(--text);font-weight:700}
+  .donut-wrap{display:flex;flex-direction:column;align-items:center}
+  .donut-legend{display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--muted);flex-wrap:wrap;justify-content:center}
+  .donut-legend span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .court-wrap{display:flex;flex-direction:column;align-items:center}
+  .court-svg{width:100%;max-width:210px;height:auto;border-radius:8px;border:1px solid var(--line);background:#f2cfa0}
+  .scale-bar{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);margin-top:8px}
+  .scale-bar i{display:inline-block;width:15px;height:6px;border-radius:99px}
+  .acc-list{display:grid;gap:12px}
+  .acc-item-head{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin-bottom:4px}
+  .acc-track{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .acc-fill{height:100%;border-radius:99px}
+  .acc-meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;font-size:11px;color:var(--muted)}
+  .acc-meta b{font-size:14px;color:var(--text)}
+
+  /* Right Roster List */
+  .roster-list{display:grid;gap:6px;max-height:580px;overflow-y:auto;padding-right:4px}
+  .r-row{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;text-decoration:none;color:inherit;font-size:12px;transition:border-color .15s}
+  .r-row:hover{border-color:var(--blue)}
+  .r-num{font-family:Anton;font-size:15px;color:var(--blue);min-width:28px;text-align:center}
+  @media (prefers-color-scheme:dark){.r-num{color:var(--yellow)}}
+  .r-nm{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .r-stats{display:flex;gap:12px;text-align:right;font-size:12px}
+  .r-stats div b{display:block;font-size:13px;line-height:1.1}
+  .r-stats div span{font-size:9px;color:var(--muted);text-transform:uppercase}
+
+  /* Match Results Table */
+  .mtable-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+  .mtable{width:100%;border-collapse:collapse;min-width:720px;font-size:12px}
+  .mtable th,.mtable td{padding:9px 8px;text-align:right;border:none;border-bottom:1px solid var(--line);white-space:nowrap}
+  .mtable th:first-child,.mtable td:first-child{text-align:left;padding-left:14px}
+  .mtable th:nth-child(2),.mtable td:nth-child(2){text-align:left}
+  .mtable th:nth-child(3),.mtable td:nth-child(3){text-align:center}
+  .mtable thead th{background:var(--bg);color:var(--muted);font-size:10px;font-weight:700;text-transform:uppercase}
+  .mtable tbody tr:last-child td{border-bottom:none}
+  .mtable a{color:var(--blue);font-weight:600;text-decoration:none}
+  .mtable a:hover{text-decoration:underline}
+  @media (prefers-color-scheme:dark){.mtable a{color:var(--yellow)}}
+  .sc-w{color:var(--win);font-weight:700}
+  .sc-l{color:var(--loss);font-weight:700}
+
+  /* Mobile Adjustments */
+  @media (max-width: 960px){
+    .tm-grid{grid-template-columns:1fr}
+    .tm-kpis{padding-right:0;gap:18px}
+  }
+  @media (max-width: 768px){
+    .wrap{padding:0 16px 48px}
+    nav{flex-direction:column;align-items:flex-start;gap:12px}
+    h1{font-size:32px}
+    .title-box h2{font-size:20px}
+    th,td{padding:8px 6px;font-size:12px}
+    .team-name{font-size:13px}
+    .tiebreaker-box{padding:16px}
+    #modal{padding:8px}
+    .tm-head{padding:16px}
+    .tm-body{padding:14px}
+    .tm-kpis{width:100%;justify-content:space-around;border-top:1px solid var(--line);padding-top:10px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="index.html">
+      <img src="img/cobl-logo.jpg" alt="COBL × Street 11 logo">
+      <b>COBL × Street 11 Basketball</b>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="results.html">Results</a>
+      <a href="standings.html" class="active">Standings</a>
+      <a href="season.html">Season Races</a>
+      <a href="players.html">Players</a>
+      <a href="gallery.html">Gallery</a>
+    </div>
+  </nav>
+
+  <h1>Standings</h1>
+  <p class="sub">Season 3 team records and rankings. Click any team to view their full team analytics, roster, and match log.</p>
+
+  <div id="app">Loading…</div>
+</div>
+
+<div id="modal">
+  <div class="mcard" id="modalContent"></div>
+</div>
+
+<script src="js/livestats-adapter.js"></script>
+<script src="js/app.js"></script>
+<script>
+(async function(){
+  const root = document.getElementById('app');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const norm = s => String(s||'').toLowerCase().trim().replace(/\s+/g,' ');
+
+  let games = [], players = {};
+  try {
+    const [g, pRes] = await Promise.all([loadGames(), fetch('data/players.json', { cache: 'no-store' })]);
+    games = g;
+    if (pRes.ok) players = await pRes.json();
+  } catch (e) {
+    root.innerHTML = '<div class="empty">Error loading data.</div>';
+    return;
+  }
+
+  const teamLogos = {};
+  const allTeams = new Set();
+  const playerEntries = Object.entries(players).map(([id, p]) => ({ id, ...p }));
+  playerEntries.forEach(p => {
+    allTeams.add(p.team);
+    if (p.logo) teamLogos[p.team] = p.logo;
+  });
+
+  const table = {};
+  allTeams.forEach(t => {
+    table[t] = { team: t, gp:0, wins:0, losses:0, pf:0, pa:0, pd:0, quotient:0, pts:0 };
+  });
+
+  const finals = games.filter(g => g.status === 'final');
+  finals.forEach(g => {
+    if(!table[g.home]) table[g.home] = { team: g.home, gp:0, wins:0, losses:0, pf:0, pa:0, pd:0, quotient:0, pts:0 };
+    if(!table[g.away]) table[g.away] = { team: g.away, gp:0, wins:0, losses:0, pf:0, pa:0, pd:0, quotient:0, pts:0 };
+    const homeWon = g.homeScore > g.awayScore;
+    table[g.home].gp++; table[g.away].gp++;
+    table[g.home].pf += g.homeScore; table[g.home].pa += g.awayScore;
+    table[g.away].pf += g.awayScore; table[g.away].pa += g.homeScore;
+    if (homeWon) {
+      table[g.home].wins++; table[g.home].pts += 2;
+      table[g.away].losses++; table[g.away].pts += 1;
+    } else {
+      table[g.away].wins++; table[g.away].pts += 2;
+      table[g.home].losses++; table[g.home].pts += 1;
+    }
+  });
+
+  const rows = Object.values(table).map(t => {
+    t.pd = t.pf - t.pa;
+    t.quotient = t.gp === 0 || t.pa === 0 ? 0 : +(t.pf / t.pa).toFixed(3);
+    return t;
+  }).sort((a, b) => {
+    if (b.pts !== a.pts) return b.pts - a.pts;
+    if (b.quotient !== a.quotient) return b.quotient - a.quotient;
+    if (b.pd !== a.pd) return b.pd - a.pd;
+    return a.team.localeCompare(b.team, undefined, { numeric: true });
+  });
+
+  const rosters = {};
+  allTeams.forEach(teamName => {
+    const teamPlayers = playerEntries.filter(p => p.team === teamName);
+    teamPlayers.sort((a,b) => a.number - b.number);
+    rosters[teamName] = teamPlayers;
+  });
+
+  function pctColor(pct, hasAtt){
+    if (!hasAtt) return '#94a3b8';
+    if (pct >= 55) return '#22c55e';
+    if (pct >= 45) return '#84cc16';
+    if (pct >= 35) return '#eab308';
+    if (pct >= 25) return '#f97316';
+    return '#dc2626';
+  }
+
+  function buildDonutSVG(v2, v3, vft){
+    const total = v2 + v3 + vft;
+    if (!total) {
+      return `<svg width="145" height="145" viewBox="0 0 150 150"><circle cx="75" cy="75" r="52" fill="none" stroke="#cbd5e1" stroke-width="24"></circle><text x="75" y="79" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor" opacity="0.6">No data</text></svg>`;
+    }
+    const r = 52, c = 2 * Math.PI * r;
+    const segs = [{ val: v2, color: '#0ea5e9' }, { val: v3, color: '#0f4c81' }, { val: vft, color: '#94a3b8' }];
+    let offset = 0;
+    const paths = segs.map(s => {
+      if (!s.val) return '';
+      const frac = s.val / total, len = frac * c;
+      const midAngle = ((offset + len / 2) / c) * 2 * Math.PI - Math.PI / 2;
+      const lx = 75 + r * Math.cos(midAngle), ly = 75 + r * Math.sin(midAngle);
+      const el = `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${s.color}" stroke-width="24" stroke-dasharray="${len.toFixed(2)} ${(c - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 75 75)"></circle>` +
+        (frac >= 0.09 ? `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${Math.round(frac * 100)}%</text>` : '');
+      offset += len;
+      return el;
+    }).join('');
+    return `<svg width="145" height="145" viewBox="0 0 150 150">${paths}</svg>`;
+  }
+
+  function buildCourtSVG(pct2, has2, pct3, has3, fgm2, fga2, fgm3, fga3){
+    const c2 = pctColor(pct2, has2), c3 = pctColor(pct3, has3);
+    const t2 = has2 ? `2PT: ${fgm2}/${fga2} (${pct2.toFixed(1)}%)` : '2PT: No data';
+    const t3 = has3 ? `3PT: ${fgm3}/${fga3} (${pct3.toFixed(1)}%)` : '3PT: No data';
+    return `<svg class="court-svg" viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="220" height="200" fill="${c3}" fill-opacity="0.88"><title>${t3}</title></rect>
+      <path d="M 22 0 L 22 72 A 88 88 0 0 0 198 72 L 198 0 Z" fill="${c2}" fill-opacity="0.72" stroke="#1e293b" stroke-width="1.5"><title>${t2}</title></path>
+      <rect x="74" y="0" width="72" height="92" fill="${c2}" fill-opacity="0.95" stroke="#1e293b" stroke-width="1.5"><title>${t2}</title></rect>
+      <circle cx="110" cy="92" r="28" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+      <line x1="92" y1="14" x2="128" y2="14" stroke="#1e293b" stroke-width="2.5"/>
+      <circle cx="110" cy="22" r="6" fill="none" stroke="#1e293b" stroke-width="2"/>
+      <line x1="0" y1="199" x2="220" y2="199" stroke="#1e293b" stroke-width="2"/>
+      <path d="M 82 200 A 28 28 0 0 1 138 200" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+    </svg>`;
+  }
+
+  function fmtSplit(m, a){ return a ? `${m}-${a} (${Math.round((m/a)*100)}%)` : '0-0 (0%)'; }
+
+  window.showRoster = function(teamName) {
+    const rec = table[teamName] || { gp:0, wins:0, losses:0, pf:0 };
+    const roster = rosters[teamName] || [];
+    const logo = teamLogos[teamName];
+
+    // Aggregate team & player stats across final games
+    const pStats = {};
+    roster.forEach(p => {
+      pStats[norm(p.name)] = { id: p.id, number: p.number, name: p.name, rookie: p.rookie, pts:0, reb:0, ast:0, gp:0 };
+    });
+
+    let tReb=0, tAst=0, tFgm2=0, tFga2=0, tFgm3=0, tFga3=0, tFtm=0, tFta=0;
+    const teamGames = [];
+
+    finals.slice().sort((a,b) => (b.date||'').localeCompare(a.date||'')).forEach(g => {
+      if (g.home !== teamName && g.away !== teamName) return;
+      const isHome = g.home === teamName;
+      const won = isHome ? (g.homeScore > g.awayScore) : (g.awayScore > g.homeScore);
+      const teamBox = (g.boxScore || []).filter(b => b.team === teamName);
+      let gPts = isHome ? g.homeScore : g.awayScore;
+      let gReb=0, gAst=0, gTo=0, gFgm2=0, gFga2=0, gFgm3=0, gFga3=0, gFtm=0, gFta=0;
+
+      teamBox.forEach(b => {
+        gReb += b.reb || 0; gAst += b.ast || 0; gTo += b.to || 0;
+        gFgm2 += b.fgm2 || 0; gFga2 += b.fga2 || 0;
+        gFgm3 += b.fgm3 || 0; gFga3 += b.fga3 || 0;
+        gFtm  += b.ftm || 0;  gFta  += b.fta || 0;
+
+        const k = norm(b.name);
+        if (!pStats[k]) pStats[k] = { id: '', number: b.number, name: b.name, rookie: b.isRookie, pts:0, reb:0, ast:0, gp:0 };
+        pStats[k].pts += b.pts || 0;
+        pStats[k].reb += b.reb || 0;
+        pStats[k].ast += b.ast || 0;
+        pStats[k].gp += 1;
+      });
+
+      tReb += gReb; tAst += gAst;
+      tFgm2 += gFgm2; tFga2 += gFga2; tFgm3 += gFgm3; tFga3 += gFga3; tFtm += gFtm; tFta += gFta;
+
+      const dt = g.date ? new Date(g.date + 'T00:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric' }) : '—';
+      teamGames.push({
+        id: g.id, matchup: `${g.home} vs ${g.away}`, date: dt,
+        score: `${g.homeScore} - ${g.awayScore}`, won,
+        pts: gPts, s2: fmtSplit(gFgm2, gFga2), s3: fmtSplit(gFgm3, gFga3), sft: fmtSplit(gFtm, gFta),
+        reb: gReb, ast: gAst, to: gTo
+      });
+    });
+
+    const gp = rec.gp || 0;
+    const ppg = gp ? (rec.pf / gp).toFixed(1) : '0.0';
+    const rpg = gp ? (tReb / gp).toFixed(1) : '0.0';
+    const apg = gp ? (tAst / gp).toFixed(1) : '0.0';
+    const pct2 = tFga2 ? (tFgm2 / tFga2) * 100 : 0;
+    const pct3 = tFga3 ? (tFgm3 / tFga3) * 100 : 0;
+    const pctFt = tFta ? (tFtm / tFta) * 100 : 0;
+
+    const pList = Object.values(pStats);
+    const topPts = pList.slice().sort((a,b) => b.pts - a.pts || a.number - b.number).slice(0, 3);
+    const topReb = pList.slice().sort((a,b) => b.reb - a.reb || a.number - b.number).slice(0, 3);
+    const topAst = pList.slice().sort((a,b) => b.ast - a.ast || a.number - b.number).slice(0, 3);
+    const rosterSorted = pList.slice().sort((a,b) => b.pts - a.pts || a.number - b.number);
+
+    const ldrHTML = (title, list, key) => `<div class="ldr-group">
+      <div class="ldr-head">${title}</div>
+      ${list.map((p, i) => `<div class="ldr-row">
+        <span class="ldr-rk">${i+1}</span>
+        <span class="ldr-nm">#${esc(p.number)} ${esc(p.name)}</span>
+        <span class="ldr-val">${p[key]}</span>
+      </div>`).join('')}
+    </div>`;
+
+    const abbr = teamName.replace(/[^A-Za-z0-9]/g,'').slice(0,3).toUpperCase();
+    const logoHTML = logo ? `<img src="${esc(logo)}" class="tm-logo" alt="">` : `<div class="tm-logo-fb">${esc(abbr)}</div>`;
+
+    document.getElementById('modalContent').innerHTML = `
+      <button class="mclose" onclick="document.getElementById('modal').classList.remove('show')">✕</button>
+      <div class="tm-head">
+        <div class="tm-id">
+          ${logoHTML}
+          <div class="tm-meta">
+            <h2>${esc(teamName)}</h2>
+            <div class="tm-rec">
+              <span class="rec-pill w">${rec.wins}W</span>
+              <span class="rec-pill l">${rec.losses}L</span>
+              <span class="rec-pill">${roster.length} Players</span>
+            </div>
+          </div>
+        </div>
+        <div class="tm-kpis">
+          <div class="tm-kpi"><span>PPG</span><b>${ppg}</b></div>
+          <div class="tm-kpi"><span>RPG</span><b>${rpg}</b></div>
+          <div class="tm-kpi"><span>APG</span><b>${apg}</b></div>
+        </div>
+      </div>
+
+      <div class="tm-tabs">
+        <button type="button" class="tm-tab active" data-tmtab="stats">Stats</button>
+        <button type="button" class="tm-tab" data-tmtab="matches">Matches (${teamGames.length})</button>
+      </div>
+
+      <div class="tm-body">
+        <div class="tm-grid" id="tmAnalyticsGrid">
+          <div class="tcard">
+            <div class="tcard-kicker">Team Leaders</div>
+            <div class="tcard-title">Season category leaders</div>
+            ${ldrHTML('Points', topPts, 'pts')}
+            ${ldrHTML('Rebounds', topReb, 'reb')}
+            ${ldrHTML('Assists', topAst, 'ast')}
+          </div>
+
+          <div style="display:grid;gap:16px">
+            <div class="tcard">
+              <div class="tcard-kicker">Shot Mix</div>
+              <div class="tcard-title">Distribution by shot type</div>
+              <div class="donut-wrap">
+                <div class="seg-toggle">
+                  <button type="button" class="active" data-tmix="att">Attempts</button>
+                  <button type="button" data-tmix="made">Made</button>
+                </div>
+                <div id="tmDonutBox">${buildDonutSVG(tFga2, tFga3, tFta)}</div>
+                <div class="donut-legend">
+                  <span><i class="dot" style="background:#0ea5e9"></i> 2 pt</span>
+                  <span><i class="dot" style="background:#0f4c81"></i> 3 pt</span>
+                  <span><i class="dot" style="background:#94a3b8"></i> FT</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="tcard">
+              <div class="tcard-kicker">Heatmap</div>
+              <div class="tcard-title">Accuracy by shot region</div>
+              <div class="court-wrap">
+                ${buildCourtSVG(pct2, tFga2 > 0, pct3, tFga3 > 0, tFgm2, tFga2, tFgm3, tFga3)}
+                <div class="scale-bar">Less <i style="background:#dc2626"></i><i style="background:#f97316"></i><i style="background:#eab308"></i><i style="background:#84cc16"></i><i style="background:#22c55e"></i> More</div>
+              </div>
+            </div>
+
+            <div class="tcard">
+              <div class="tcard-kicker">Shot Mix</div>
+              <div class="tcard-title">Accuracy by shot type</div>
+              <div class="acc-list">
+                <div>
+                  <div class="acc-item-head"><i class="dot" style="background:#0ea5e9"></i> 2 pt</div>
+                  <div class="acc-track"><div class="acc-fill" style="width:${pct2.toFixed(1)}%;background:#0ea5e9"></div></div>
+                  <div class="acc-meta"><b>${pct2.toFixed(1)}%</b><span>Shots count: ${tFgm2}/${tFga2}</span></div>
+                </div>
+                <div>
+                  <div class="acc-item-head"><i class="dot" style="background:#0f4c81"></i> 3 pt</div>
+                  <div class="acc-track"><div class="acc-fill" style="width:${pct3.toFixed(1)}%;background:#0f4c81"></div></div>
+                  <div class="acc-meta"><b>${pct3.toFixed(1)}%</b><span>Shots count: ${tFgm3}/${tFga3}</span></div>
+                </div>
+                <div>
+                  <div class="acc-item-head"><i class="dot" style="background:#94a3b8"></i> FT</div>
+                  <div class="acc-track"><div class="acc-fill" style="width:${pctFt.toFixed(1)}%;background:#94a3b8"></div></div>
+                  <div class="acc-meta"><b>${pctFt.toFixed(1)}%</b><span>Shots count: ${tFtm}/${tFta}</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tcard">
+            <div class="tcard-kicker">Jersey &amp; Roster</div>
+            <div class="tcard-title">Player totals (click to open profile)</div>
+            <div class="roster-list">
+              ${rosterSorted.map(p => `<a class="r-row" href="${p.id ? 'players.html?player=' + encodeURIComponent(p.id) : 'players.html'}">
+                <span class="r-num">#${esc(p.number)}</span>
+                <span class="r-nm">${esc(p.name)}${p.rookie ? ' · <small style="color:var(--gold)">R</small>' : ''}</span>
+                <div class="r-stats">
+                  <div><b>${p.pts}</b><span>PTS</span></div>
+                  <div><b>${p.reb}</b><span>REB</span></div>
+                  <div><b>${p.ast}</b><span>AST</span></div>
+                </div>
+              </a>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="tcard">
+          <div class="tcard-kicker">Team</div>
+          <div class="tcard-title">Match results</div>
+          ${teamGames.length ? `<div class="mtable-wrap"><table class="mtable">
+            <thead><tr><th>Match</th><th>Date</th><th>Score</th><th>PTS</th><th>2PT</th><th>3PT</th><th>FT</th><th>REB</th><th>AST</th><th>TO</th></tr></thead>
+            <tbody>${teamGames.map(m => `<tr>
+              <td><a href="results.html#${esc(m.id)}">${esc(m.matchup)}</a></td>
+              <td>${esc(m.date)}</td>
+              <td><span class="${m.won ? 'sc-w' : 'sc-l'}">${esc(m.score)}</span></td>
+              <td><b>${m.pts}</b></td>
+              <td>${m.s2}</td><td>${m.s3}</td><td>${m.sft}</td>
+              <td>${m.reb}</td><td>${m.ast}</td><td>${m.to}</td>
+            </tr>`).join('')}</tbody>
+          </table></div>` : `<div class="empty" style="padding:24px">No completed matches yet for ${esc(teamName)}.</div>`}
+        </div>
+      </div>
+    `;
+
+    const mc = document.getElementById('modalContent');
+    mc.querySelectorAll('[data-tmix]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mc.querySelectorAll('[data-tmix]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tmDonutBox').innerHTML = btn.dataset.tmix === 'made'
+          ? buildDonutSVG(tFgm2, tFgm3, tFtm)
+          : buildDonutSVG(tFga2, tFga3, tFta);
+      });
+    });
+    mc.querySelectorAll('[data-tmtab]').forEach(tab => {
+      tab.addEventListener('click', () => {
+        mc.querySelectorAll('[data-tmtab]').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('tmAnalyticsGrid').style.display = tab.dataset.tmtab === 'matches' ? 'none' : '';
+      });
+    });
+
+    document.getElementById('modal').classList.add('show');
+  };
+
+  let tableHTML = `
+    <div class="title-box">
+      <h2>COBL x Street 11 Basketball SEASON 3 - 11-TEAM STANDINGS</h2>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Team Name</th>
+            <th>GP</th>
+            <th>W</th>
+            <th>L</th>
+            <th>PF</th>
+            <th>PA</th>
+            <th>PD</th>
+            <th>
+              Quotient (PF/PA)
+              <a href="#tiebreakers" class="header-link">See Formula ⬇</a>
+            </th>
+            <th>PTS</th>
+            <th>Rank</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map((r, i) => `
+            <tr>
+              <td>
+                <div class="team-name" onclick="showRoster('${esc(r.team)}')">
+                  ${teamLogos[r.team] ? `<img src="${esc(teamLogos[r.team])}" alt="">` : ''}
+                  ${esc(r.team)}
+                </div>
+              </td>
+              <td>${r.gp}</td>
+              <td>${r.wins}</td>
+              <td>${r.losses}</td>
+              <td>${r.gp > 0 ? r.pf : ''}</td>
+              <td>${r.gp > 0 ? r.pa : ''}</td>
+              <td>${r.gp > 0 ? (r.pd > 0 ? '+' + r.pd : r.pd) : ''}</td>
+              <td>${r.gp > 0 ? r.quotient.toFixed(3) : ''}</td>
+              <td>${r.pts}</td>
+              <td>${r.gp === 0 ? '0' : i + 1}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">* Top 8 teams advance to the Quarterfinals (Best-of-3 Series).</p>
+
+    <div class="tiebreaker-box" id="tiebreakers">
+      <h3>Tiebreaker Rules &amp; Formula</h3>
+      <ul>
+        <li><b>Two-Team Tiebreaker:</b> Head-to-Head win-loss record between the tied teams.</li>
+        <li><b>Multi-Team Tiebreaker (Quotient System):</b> Used when 3 or more teams are tied in Standings Points.
+          <ul style="margin-top:4px; margin-bottom:4px;">
+            <li>Formula: <code>Quotient = Total Points For (PF) ÷ Total Points Against (PA)</code></li>
+            <li>Higher Quotient value gets the higher rank.</li>
+          </ul>
+        </li>
+        <li><b>Point Differential (PD):</b> <code>Total Points For (PF) - Total Points Against (PA)</code>, used as a secondary tiebreaker.</li>
+        <li style="list-style-type:none; margin-top:12px; font-size:13px; color:var(--muted);">
+          <b>PF</b> (Points For) = total points scored by the team across regular-season games.<br>
+          <b>PA</b> (Points Against) = total points allowed across regular-season games.<br>
+          <i>Rank is calculated from PTS, then Quotient. Apply head-to-head and PD manually if a tie remains.</i>
+        </li>
+      </ul>
+    </div>
+  `;
+
+  root.innerHTML = tableHTML;
+
+  document.getElementById('modal').addEventListener('click', (e) => {
+    if (e.target.id === 'modal') document.getElementById('modal').classList.remove('show');
+  });
+})();
+</script>
+</body>
+</html>
