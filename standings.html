@@ -47,7 +47,7 @@
   .team-name{color:var(--blue);font-weight:700;cursor:pointer;transition:color 0.2s;display:flex;align-items:center;gap:8px}
   @media (prefers-color-scheme:dark){.team-name{color:var(--yellow)}}
   .team-name:hover{opacity:0.8;text-decoration:underline}
-  .team-name img{width:24px;height:24px;object-fit:contain;background:#fff;border-radius:50%;padding:2px;border:1px solid var(--line)}
+  .team-name img{width:24px;height:24px;object-fit:contain;background:#fff;border-radius:50%;padding:2px;border:1px solid var(--line);flex-shrink:0}
 
   .note{font-size:13px;font-style:italic;color:var(--muted);margin-top:0;margin-bottom:32px}
   .tiebreaker-box{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:24px;margin-bottom:40px}
@@ -77,10 +77,11 @@
   .mclose:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 
   .tm-head{background:var(--surface);border-bottom:1px solid var(--line);padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
-  .tm-id{display:flex;align-items:center;gap:14px;min-width:0}
+  .tm-id{display:flex;align-items:center;gap:14px;min-width:0;flex:1}
   .tm-logo{width:62px;height:62px;border-radius:50%;object-fit:contain;background:#fff;border:2px solid var(--blue);padding:4px;flex-shrink:0}
   .tm-logo-fb{width:62px;height:62px;border-radius:50%;background:var(--hero);color:var(--yellow);border:2px solid var(--yellow);display:flex;align-items:center;justify-content:center;font-family:Anton;font-size:20px;flex-shrink:0}
-  .tm-meta h2{font-family:Poppins,sans-serif;font-weight:700;text-transform:none;letter-spacing:0;font-size:22px;margin:0 0 6px;color:var(--text);line-height:1.2}
+  .tm-meta{min-width:0;flex:1}
+  .tm-meta h2{font-family:Poppins,sans-serif;font-weight:700;text-transform:none;letter-spacing:0;font-size:20px;margin:0 0 6px;color:var(--text);line-height:1.2;overflow-wrap:anywhere}
   .tm-rec{display:flex;gap:6px;flex-wrap:wrap}
   .rec-pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
   .rec-pill.w{color:var(--win)}
