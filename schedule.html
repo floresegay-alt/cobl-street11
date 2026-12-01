@@ -92,6 +92,19 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:13px;border-t
   nav{flex-direction:column;align-items:flex-start;gap:12px}
   table.matrix thead th,table.matrix tbody th{min-width:120px;font-size:12px;padding:9px 8px}
 }
+
+  /* Teams Hover Dropdown */
+  .nav-dd{position:relative;display:inline-flex;align-items:center}
+  .nav-dd-menu{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);padding-top:10px;z-index:95}
+  .nav-dd:hover .nav-dd-menu,.nav-dd:focus-within .nav-dd-menu{display:block}
+  .nav-dd-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:460px;box-shadow:0 16px 40px rgba(0,0,0,0.18);display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+  .nav-dd-item{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;text-decoration:none;color:var(--text);font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;opacity:1!important;margin-left:0!important}
+  .nav-dd-item:hover{background:var(--bg);color:var(--blue)}
+  @media (prefers-color-scheme:dark){.nav-dd-item:hover{color:var(--yellow)}}
+  .nav-dd-item img{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid var(--line);flex-shrink:0}
+  .nav-dd-badge{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:Anton,Impact,sans-serif;font-size:11px;flex-shrink:0}
+  .nav-dd-item span{overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:768px){.nav-dd-menu{display:none!important}}
 </style>
 </head>
 <body>
@@ -104,7 +117,7 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:13px;border-t
     <div class="nav-links">
       <a href="index.html">Home</a>
       <a href="schedule.html" class="active">Schedule</a>
-      <a href="teams.html">Teams</a>
+      <div class="nav-dd"><a href="teams.html">Teams</a><div class="nav-dd-menu"><div class="nav-dd-card" id="teamsDropdownCard"></div></div></div>
       <a href="standings.html">Standings</a>
       <a href="results.html">Results</a>
       <a href="players.html">Players</a>
@@ -313,6 +326,32 @@ Promise.all([
   document.getElementById('matrixWrap').innerHTML='<p class="note" style="padding:20px">Could not load schedule.json.</p>';
   document.getElementById('table-wrap').innerHTML='<p class="note" style="padding:20px">Could not load schedule.json.</p>';
 });
+</script>
+<script>
+(function(){
+  const dd = document.getElementById('teamsDropdownCard');
+  if (!dd) return;
+  const TEAMS = [
+    [1,'Team 1 - Green','#22c55e','#fff'],
+    [2,'Team 2 - Black','#111111','#fff'],
+    [3,'Team 3 - White Kingsmen','#ffffff','#0b1330'],
+    [4,'Team 4 - Blue','#1b3fd8','#fff'],
+    [5,'Team 5 - Orange','#f97316','#fff'],
+    [6,'Team 6 - Red','#ef4444','#fff'],
+    [7,'Team 7 - Team Aurum','#eab308','#0b1330'],
+    [8,'Team 8 - Gray','#9ca3af','#fff'],
+    [9,'Team 9 - Kumpadres','#14b8a6','#fff'],
+    [10,'Team 10 - SEASL - Purple','#a855f7','#fff'],
+    [11,'Team 11 - Maroon','#800000','#fff']
+  ];
+  dd.innerHTML = TEAMS.map(([id,name,bg,fg]) =>
+    `<a class="nav-dd-item" href="standings.html?team=${encodeURIComponent(name)}">` +
+      `<img src="img/teams/team-${id}.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">` +
+      `<span class="nav-dd-badge" style="display:none;background:${bg};color:${fg};${bg==='#ffffff'?'border:1px solid #cbd5e1':''}">T${id}</span>` +
+      `<span>${name}</span>` +
+    `</a>`
+  ).join('');
+})();
 </script>
 </body>
 </html>
