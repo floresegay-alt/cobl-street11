@@ -103,7 +103,7 @@ nav .nav-links a{margin-left:0}
 </section>
 <footer><div class="wrap">&copy; 2026 COBL Committee · <a href="results.html">Results</a></div></footer>
 <script>
-const OFFICIAL={1:'Team 1 - Green',2:'Team 2 - Black',3:'Team 3 - White',4:'Team 4 - Blue',5:'Team 5 - Orange',6:'Team 6 - Red',7:'Team 7 - Gold',8:'Team 8 - Gray',9:'Team 9 - Teal',10:'Team 10 - Purple',11:'Team 11 - Maroon'};
+const OFFICIAL={1:'Team 1 - Green',2:'Team 2 - Black',3:'Team 3 - White',4:'Team 4 - Blue',5:'Team 5 - Orange',6:'Team 6 - Red',7:'Team 7 - Team Aurum',8:'Team 8 - Gray',9:'Team 9 - Teal',10:'Team 10 - Purple',11:'Team 11 - Maroon'};
 function esc(s){return String(s==null?'':s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>');}
 function teamName(id,fallback){if(id&&OFFICIAL[id])return OFFICIAL[id];return fallback||(id?('Team '+id):'TBD');}
 function teamLink(id,label){if(!id)return esc(label||'TBD');return '<a class="team-link" href="players.html?team='+id+'">'+esc(label||teamName(id))+'</a>';}
