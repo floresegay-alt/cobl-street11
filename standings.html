@@ -231,6 +231,10 @@
   playerEntries.forEach(p => {
     allTeams.add(p.team);
     if (p.logo) teamLogos[p.team] = p.logo;
+    else {
+      const m = String(p.team||'').match(/Team\s*(\d+)/i);
+      if (m) teamLogos[p.team] = `img/teams/team-${m[1]}.jpg`;
+    }
   });
 
   const table = {};
@@ -480,7 +484,7 @@
     </div>`;
 
     const abbr = teamName.replace(/[^A-Za-z0-9]/g,'').slice(0,3).toUpperCase();
-    const logoHTML = logo ? `<img src="${esc(logo)}" class="tm-logo" alt="">` : `<div class="tm-logo-fb">${esc(abbr)}</div>`;
+    const logoHTML = logo ? `<img src="${esc(logo)}" class="tm-logo" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><div class="tm-logo-fb" style="display:none">${esc(abbr)}</div>` : `<div class="tm-logo-fb">${esc(abbr)}</div>`;
 
     document.getElementById('modalContent').innerHTML = `
       <button class="mclose" onclick="document.getElementById('modal').classList.remove('show')">✕</button>
@@ -654,7 +658,7 @@
               <td>
                 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px">
                   <div class="team-name" onclick="document.getElementById('modalContent').classList.remove('tb-narrow');showRoster('${esc(r.team)}')">
-                    ${teamLogos[r.team] ? `<img src="${esc(teamLogos[r.team])}" alt="">` : ''}
+                    ${teamLogos[r.team] ? `<img src="${esc(teamLogos[r.team])}" alt="" onerror="this.style.display=\'none\'">` : ''}
                     ${esc(r.team)}
                   </div>
                   ${r.gp > 0 && (ptsGroups[r.pts]||[]).length > 1 ? `<button type="button" class="tb-pill" onclick="event.stopPropagation();showTiebreaker(${r.pts})">★ Tie-breaker</button>` : ''}

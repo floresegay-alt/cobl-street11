@@ -145,9 +145,8 @@
     const logo = teamLogos[t];
     const rec = records[t];
 
-    const visual = logo
-      ? `<img src="${esc(logo)}" alt="${esc(t)} logo">`
-      : `<div class="team-shield" style="background:${c.bg};color:${c.text};${c.bg==='#ffffff'?'border-color:#cbd5e1':''}"><b>T${esc(num)}</b><span>${esc(colorName.split(' · ')[0])}</span></div>`;
+    const autoLogo = logo || `img/teams/team-${num}.jpg`;
+    const visual = `<img src="${esc(autoLogo)}" alt="${esc(t)} logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="team-shield" style="display:none;background:${c.bg};color:${c.text};${c.bg==='#ffffff'?'border-color:#cbd5e1':''}"><b>T${esc(num)}</b><span>${esc(colorName.split(' · ')[0])}</span></div>`;
 
     return `<a class="team-tile" href="standings.html?team=${encodeURIComponent(t)}">
       <div class="team-box">${visual}</div>

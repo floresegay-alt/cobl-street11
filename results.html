@@ -201,7 +201,14 @@
   }
 
   const teamLogos = {};
-  Object.values(players).forEach(p => { if (p.team && p.logo) teamLogos[p.team] = p.logo; });
+  Object.values(players).forEach(p => {
+    if (!p.team) return;
+    if (p.logo) teamLogos[p.team] = p.logo;
+    else {
+      const m = String(p.team).match(/Team\s*(\d+)/i);
+      if (m) teamLogos[p.team] = `img/teams/team-${m[1]}.jpg`;
+    }
+  });
 
   const finals = games.filter(g => g.status === 'final' && g.homeScore != null && g.awayScore != null)
                       .sort((a,b) => (b.date || '').localeCompare(a.date || ''));

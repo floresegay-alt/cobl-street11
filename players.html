@@ -270,7 +270,13 @@
   }
 
   const teamLogos = {};
-  entries.forEach(p => { if (p.logo) teamLogos[p.team] = p.logo; });
+  entries.forEach(p => {
+    if (p.logo) teamLogos[p.team] = p.logo;
+    else {
+      const m = String(p.team||'').match(/Team\s*(\d+)/i);
+      if (m) teamLogos[p.team] = `img/teams/team-${m[1]}.jpg`;
+    }
+  });
 
   const teams = [...new Set(entries.map(p => p.team))];
   teams.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
@@ -494,8 +500,8 @@
     const photoHTML = p.photo
       ? `<img src="${esc(p.photo)}" class="mphoto" alt="${esc(p.name)}">`
       : `<img src="${esc(autoPhotoPath)}" class="mphoto" alt="${esc(p.name)}" onerror="this.outerHTML='<div class=\\'mphoto-fallback\\'>#${esc(p.number)}</div>'">`;
-    const logoBadge = logo ? `<img src="${esc(logo)}" class="mlogo" alt="${esc(p.team)} logo">` : '';
-    const teamPillLogo = logo ? `<img src="${esc(logo)}" alt="">` : '';
+    const logoBadge = logo ? `<img src="${esc(logo)}" class="mlogo" alt="${esc(p.team)} logo" onerror="this.style.display=\'none\'">` : '';
+    const teamPillLogo = logo ? `<img src="${esc(logo)}" alt="" onerror="this.style.display=\'none\'">` : '';
 
     $('modalContent').innerHTML = `
       <button class="mclose" onclick="document.getElementById('modal').classList.remove('show')">✕</button>
