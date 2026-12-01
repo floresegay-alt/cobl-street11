@@ -59,6 +59,16 @@
   @media (prefers-color-scheme:dark){.tiebreaker-box code{color:var(--yellow)}}
   .empty{padding:60px 20px;text-align:center;color:var(--muted);font-size:16px;background:var(--surface);border-radius:16px;border:1px dashed var(--line)}
 
+  .tb-pill{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 8px;border-radius:99px;background:rgba(27,63,216,0.12);color:var(--blue);font-size:11px;font-weight:700;cursor:pointer;border:1px solid rgba(27,63,216,0.25);vertical-align:middle}
+  .tb-pill:hover{background:var(--blue);color:#fff}
+  @media (prefers-color-scheme:dark){.tb-pill{background:rgba(255,214,10,0.15);color:var(--yellow);border-color:rgba(255,214,10,0.35)}.tb-pill:hover{background:var(--yellow);color:#0b1330}}
+  .tb-modal-body{padding:20px 24px 26px}
+  .tb-modal-title{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700;margin-bottom:8px;color:var(--text)}
+  .tb-desc{font-size:13px;color:var(--muted);margin:0 0 16px}
+  .tb-legend{font-size:12px;color:var(--muted);margin:12px 0 18px;line-height:1.6}
+  .tb-subhead{font-size:14px;font-weight:700;margin:16px 0 8px;padding-top:14px;border-top:1px solid var(--line);color:var(--text)}
+  .mcard.tb-narrow{max-width:760px}
+
   /* Full Team Analytics Modal */
   #modal{position:fixed;inset:0;background:rgba(11,19,48,0.84);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
   #modal.show{display:flex}
@@ -242,16 +252,103 @@
     }
   });
 
-  const rows = Object.values(table).map(t => {
+  function computeH2H(tiedTeams) {
+    const set = new Set(tiedTeams);
+    const h2h = {};
+    tiedTeams.forEach(t => { h2h[t] = { team: t, pts: 0, gp: 0, w: 0, l: 0, pf: 0, pa: 0, pd: 0 }; });
+    const relGames = [];
+    finals.slice().sort((a,b) => (b.date||'').localeCompare(a.date||'')).forEach(g => {
+      if (!set.has(g.home) || !set.has(g.away)) return;
+      relGames.push(g);
+      const hw = g.homeScore > g.awayScore;
+      h2h[g.home].gp++; h2h[g.away].gp++;
+      h2h[g.home].pf += g.homeScore; h2h[g.home].pa += g.awayScore;
+      h2h[g.away].pf += g.awayScore; h2h[g.away].pa += g.homeScore;
+      if (hw) { h2h[g.home].w++; h2h[g.home].pts += 2; h2h[g.away].l++; h2h[g.away].pts += 1; }
+      else    { h2h[g.away].w++; h2h[g.away].pts += 2; h2h[g.home].l++; h2h[g.home].pts += 1; }
+    });
+    const list = Object.values(h2h).map(r => { r.pd = r.pf - r.pa; return r; }).sort((a, b) =>
+      b.pts - a.pts || b.pd - a.pd || b.pf - a.pf || a.team.localeCompare(b.team, undefined, { numeric: true })
+    );
+    return { list, relGames };
+  }
+
+  // Group teams with gp > 0 by PTS to detect ties
+  const ptsGroups = {};
+  Object.values(table).forEach(t => {
     t.pd = t.pf - t.pa;
     t.quotient = t.gp === 0 || t.pa === 0 ? 0 : +(t.pf / t.pa).toFixed(3);
-    return t;
-  }).sort((a, b) => {
+    if (t.gp > 0) (ptsGroups[t.pts] ??= []).push(t.team);
+  });
+
+  const h2hRankMap = {};
+  Object.entries(ptsGroups).forEach(([ptsKey, teamList]) => {
+    if (teamList.length > 1) {
+      const { list } = computeH2H(teamList);
+      list.forEach((r, idx) => { h2hRankMap[r.team] = idx; });
+    }
+  });
+
+  const rows = Object.values(table).sort((a, b) => {
     if (b.pts !== a.pts) return b.pts - a.pts;
+    if (a.gp > 0 && b.gp > 0 && (ptsGroups[a.pts]||[]).length > 1) {
+      const ra = h2hRankMap[a.team] ?? 999, rb = h2hRankMap[b.team] ?? 999;
+      if (ra !== rb) return ra - rb;
+    }
     if (b.quotient !== a.quotient) return b.quotient - a.quotient;
     if (b.pd !== a.pd) return b.pd - a.pd;
     return a.team.localeCompare(b.team, undefined, { numeric: true });
   });
+
+  window.showTiebreaker = function(ptsVal) {
+    const tiedTeams = ptsGroups[ptsVal] || [];
+    if (tiedTeams.length < 2) return;
+    const { list, relGames } = computeH2H(tiedTeams);
+    const mcard = document.getElementById('modalContent');
+    mcard.classList.add('tb-narrow');
+    mcard.innerHTML = `
+      <button class="mclose" onclick="document.getElementById('modal').classList.remove('show');document.getElementById('modalContent').classList.remove('tb-narrow')">✕</button>
+      <div class="tb-modal-body">
+        <div class="tb-modal-title"><span style="color:var(--blue)">★</span> Tie-breaker details (${ptsVal} PTS)</div>
+        <p class="tb-desc">When teams are tied on total points, the ranking is determined by head-to-head points (H2H PTS) first, then head-to-head Point Differential (PD), then head-to-head Points For (PF) and overall Quotient (PF ÷ PA).</p>
+        <div class="mtable-wrap"><table class="mtable" style="min-width:560px">
+          <thead><tr><th>Rank</th><th>Team</th><th>H2H PTS</th><th>Match</th><th>W-L</th><th>PF</th><th>PA</th><th>PD</th></tr></thead>
+          <tbody>
+            ${list.map((r, i) => `<tr>
+              <td>${i + 1}</td>
+              <td><b style="cursor:pointer" onclick="document.getElementById('modalContent').classList.remove('tb-narrow');showRoster('${esc(r.team)}')">${esc(r.team)}</b></td>
+              <td><b>${r.pts}</b></td>
+              <td>${r.gp}</td>
+              <td><span class="sc-w">${r.w}</span>-<span class="sc-l">${r.l}</span></td>
+              <td>${r.pf}</td>
+              <td>${r.pa}</td>
+              <td><span class="${r.pd >= 0 ? 'sc-w' : 'sc-l'}">${r.pd > 0 ? '+' + r.pd : r.pd}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table></div>
+        <div class="tb-legend">
+          <b>H2H Pts:</b> Points earned in games among tied teams (2 per win, 1 per loss)<br>
+          <b>PD:</b> Point Differential in head-to-head games<br>
+          <b>PF/PA:</b> Points For/Against in head-to-head games only
+        </div>
+        <div class="tb-subhead">Relevant matches</div>
+        ${relGames.length ? `<div class="mtable-wrap"><table class="mtable" style="min-width:480px">
+          <thead><tr><th>Date</th><th>Match</th><th>Score</th></tr></thead>
+          <tbody>
+            ${relGames.map(g => {
+              const dt = g.date ? new Date(g.date + 'T00:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric' }) : '—';
+              return `<tr>
+                <td>${esc(dt)}${g.time ? ' / ' + esc(g.time) : ''}</td>
+                <td><a href="results.html#${esc(g.id)}">${esc(g.home)} vs ${esc(g.away)}</a></td>
+                <td><b>${g.homeScore} - ${g.awayScore}</b></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table></div>` : '<div class="empty" style="padding:20px">No head-to-head games played between these tied teams yet.</div>'}
+      </div>
+    `;
+    document.getElementById('modal').classList.add('show');
+  };
 
   const rosters = {};
   allTeams.forEach(teamName => {
@@ -552,9 +649,12 @@
           ${rows.map((r, i) => `
             <tr>
               <td>
-                <div class="team-name" onclick="showRoster('${esc(r.team)}')">
-                  ${teamLogos[r.team] ? `<img src="${esc(teamLogos[r.team])}" alt="">` : ''}
-                  ${esc(r.team)}
+                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px">
+                  <div class="team-name" onclick="document.getElementById('modalContent').classList.remove('tb-narrow');showRoster('${esc(r.team)}')">
+                    ${teamLogos[r.team] ? `<img src="${esc(teamLogos[r.team])}" alt="">` : ''}
+                    ${esc(r.team)}
+                  </div>
+                  ${r.gp > 0 && (ptsGroups[r.pts]||[]).length > 1 ? `<button type="button" class="tb-pill" onclick="event.stopPropagation();showTiebreaker(${r.pts})">★ Tie-breaker</button>` : ''}
                 </div>
               </td>
               <td>${r.gp}</td>
@@ -575,18 +675,12 @@
     <div class="tiebreaker-box" id="tiebreakers">
       <h3>Tiebreaker Rules &amp; Formula</h3>
       <ul>
-        <li><b>Two-Team Tiebreaker:</b> Head-to-Head win-loss record between the tied teams.</li>
-        <li><b>Multi-Team Tiebreaker (Quotient System):</b> Used when 3 or more teams are tied in Standings Points.
-          <ul style="margin-top:4px; margin-bottom:4px;">
-            <li>Formula: <code>Quotient = Total Points For (PF) ÷ Total Points Against (PA)</code></li>
-            <li>Higher Quotient value gets the higher rank.</li>
-          </ul>
-        </li>
-        <li><b>Point Differential (PD):</b> <code>Total Points For (PF) - Total Points Against (PA)</code>, used as a secondary tiebreaker.</li>
+        <li><b>1. Head-to-Head Points (H2H PTS):</b> Points earned in games played strictly among the tied teams (2 per win, 1 per loss).</li>
+        <li><b>2. Head-to-Head Point Differential (H2H PD):</b> <code>PF - PA</code> in games among the tied teams.</li>
+        <li><b>3. Head-to-Head Points For (H2H PF):</b> Total points scored in games among the tied teams.</li>
+        <li><b>4. Quotient System (Overall PF ÷ PA):</b> Used if teams remain tied (or haven't played each other yet). Formula: <code>Quotient = Total PF ÷ Total PA</code>.</li>
         <li style="list-style-type:none; margin-top:12px; font-size:13px; color:var(--muted);">
-          <b>PF</b> (Points For) = total points scored by the team across regular-season games.<br>
-          <b>PA</b> (Points Against) = total points allowed across regular-season games.<br>
-          <i>Rank is calculated from PTS, then Quotient. Apply head-to-head and PD manually if a tie remains.</i>
+          Whenever two or more teams are tied on Standings Points, click the <b>★ Tie-breaker</b> badge beside any tied team to inspect their H2H mini-table and relevant matches.
         </li>
       </ul>
     </div>
