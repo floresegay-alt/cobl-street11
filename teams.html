@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teams · COBL × Street 11</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f6f7fb;--surface:#fff;--text:#0b1330;--muted:#4b5575;--blue:#1b3fd8;--yellow:#ffd60a;--line:#dde2f0;--hero:#0a1f8f}
+  @media (prefers-color-scheme:dark){:root{--bg:#070b1f;--surface:#0f1633;--text:#f4f6ff;--muted:#a8b2d6;--line:#222c57}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+  h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;margin:0}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px 60px}
+
+  /* Navbar */
+  nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);margin-bottom:32px}
+  nav .brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-left:0;opacity:1;flex-shrink:0}
+  nav .brand img{width:34px;height:34px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid var(--line);flex-shrink:0}
+  nav .brand b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;letter-spacing:.04em;color:var(--blue);line-height:1.1}
+  @media (prefers-color-scheme:dark){nav .brand b{color:var(--yellow)}}
+  nav .nav-links{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+  nav .nav-links a{color:var(--text);text-decoration:none;font-size:14px;font-weight:600;opacity:0.85;white-space:nowrap}
+  nav .nav-links a:hover, nav .nav-links a.active{color:var(--blue);opacity:1}
+  @media (prefers-color-scheme:dark){nav .nav-links a:hover, nav .nav-links a.active{color:var(--yellow)}}
+
+  h1{font-size:38px;margin-bottom:8px}
+  h1:after{content:"";display:block;width:56px;height:5px;background:var(--yellow);margin-top:8px}
+  .sub{color:var(--muted);margin-bottom:28px}
+
+  /* Teams Grid */
+  .teams-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:18px}
+  .team-tile{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:inherit;group}
+  .team-box{width:100%;aspect-ratio:1/1;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,0.05);transition:transform .18s,box-shadow .18s,border-color .18s}
+  .team-tile:hover .team-box{transform:translateY(-4px);border-color:var(--blue);box-shadow:0 10px 26px rgba(27,63,216,0.16)}
+  @media (prefers-color-scheme:dark){.team-tile:hover .team-box{border-color:var(--yellow)}}
+  .team-box img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .team-shield{width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Anton,Impact,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,0.18);border:3px solid rgba(255,255,255,0.75)}
+  .team-shield b{font-size:32px;line-height:1}
+  .team-shield span{font-family:Poppins,sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+  .team-label{margin-top:10px;text-align:center;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1.3;color:var(--text)}
+  .team-tile:hover .team-label{color:var(--blue)}
+  @media (prefers-color-scheme:dark){.team-tile:hover .team-label{color:var(--yellow)}}
+  .team-rec{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+
+  .empty{padding:48px 20px;text-align:center;color:var(--muted);background:var(--surface);border-radius:16px;border:1px dashed var(--line)}
+
+  @media (max-width:768px){
+    .wrap{padding:0 16px 48px}
+    nav{flex-direction:column;align-items:flex-start;gap:12px}
+    h1{font-size:32px}
+    .teams-grid{grid-template-columns:repeat(2,1fr);gap:14px}
+    .team-box{padding:14px}
+    .team-shield{width:76px;height:76px}
+    .team-shield b{font-size:26px}
+    .team-label{font-size:12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="index.html">
+      <img src="img/cobl-logo.jpg" alt="COBL × Street 11 logo">
+      <b>COBL × Street 11 Basketball</b>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="results.html">Results</a>
+      <a href="standings.html">Standings</a>
+      <a href="teams.html" class="active">Teams</a>
+      <a href="season.html">Season Races</a>
+      <a href="players.html">Players</a>
+      <a href="gallery.html">Gallery</a>
+    </div>
+  </nav>
+
+  <h1>Teams</h1>
+  <p class="sub">Season 3 participating teams. Click any team to view their standings record, roster, and team analytics.</p>
+
+  <div id="teamsGrid" class="teams-grid">Loading…</div>
+</div>
+
+<script src="js/livestats-adapter.js"></script>
+<script src="js/app.js"></script>
+<script>
+(async function(){
+  const grid = document.getElementById('teamsGrid');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  let players = {}, games = [];
+  try {
+    const [pRes, g] = await Promise.all([
+      fetch('data/players.json', { cache: 'no-store' }),
+      loadGames().catch(() => [])
+    ]);
+    if (pRes.ok) players = await pRes.json();
+    games = g;
+  } catch (e) {
+    grid.innerHTML = '<div class="empty">Could not load teams.</div>';
+    return;
+  }
+
+  const teamLogos = {};
+  const teamSet = new Set();
+  Object.values(players).forEach(p => {
+    if (!p.team) return;
+    teamSet.add(p.team);
+    if (p.logo) teamLogos[p.team] = p.logo;
+  });
+
+  const records = {};
+  games.filter(g => g.status === 'final').forEach(g => {
+    records[g.home] ??= { w:0, l:0 };
+    records[g.away] ??= { w:0, l:0 };
+    if (g.homeScore > g.awayScore) { records[g.home].w++; records[g.away].l++; }
+    else { records[g.away].w++; records[g.home].l++; }
+  });
+
+  const teamColors = {
+    "Team 1":  { bg: "#22c55e", text: "#fff" },
+    "Team 2":  { bg: "#111111", text: "#fff" },
+    "Team 3":  { bg: "#ffffff", text: "#0b1330" },
+    "Team 4":  { bg: "#1b3fd8", text: "#fff" },
+    "Team 5":  { bg: "#f97316", text: "#fff" },
+    "Team 6":  { bg: "#ef4444", text: "#fff" },
+    "Team 7":  { bg: "#eab308", text: "#0b1330" },
+    "Team 8":  { bg: "#9ca3af", text: "#fff" },
+    "Team 9":  { bg: "#14b8a6", text: "#fff" },
+    "Team 10": { bg: "#a855f7", text: "#fff" },
+    "Team 11": { bg: "#800000", text: "#fff" }
+  };
+
+  const teams = [...teamSet].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+  if (!teams.length) {
+    grid.innerHTML = '<div class="empty">No teams found yet.</div>';
+    return;
+  }
+
+  grid.innerHTML = teams.map(t => {
+    const shortName = t.split(' - ')[0];
+    const num = shortName.replace(/^Team\s+/i, '');
+    const colorName = t.split(' - ').slice(1).join(' · ') || 'COBL';
+    const c = teamColors[shortName] || { bg: '#1b3fd8', text: '#fff' };
+    const logo = teamLogos[t];
+    const rec = records[t];
+
+    const visual = logo
+      ? `<img src="${esc(logo)}" alt="${esc(t)} logo">`
+      : `<div class="team-shield" style="background:${c.bg};color:${c.text};${c.bg==='#ffffff'?'border-color:#cbd5e1':''}"><b>T${esc(num)}</b><span>${esc(colorName.split(' · ')[0])}</span></div>`;
+
+    return `<a class="team-tile" href="standings.html?team=${encodeURIComponent(t)}">
+      <div class="team-box">${visual}</div>
+      <div class="team-label">${esc(t)}</div>
+      <div class="team-rec">${rec ? `${rec.w}W - ${rec.l}L` : 'Season 3'}</div>
+    </a>`;
+  }).join('');
+})();
+</script>
+</body>
+</html>
