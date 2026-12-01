@@ -272,140 +272,157 @@
     "rookie": true
   },
   "team-3-5": {
-    "team": "Team 3 - White",
+    "team": "Team 3 - White Kingsmen",
     "number": 5,
     "name": "Khoo Er Ze",
     "position": "Small Forward",
     "photo": "",
-    "rookie": false
+    "rookie": false,
+    "logo": "img/teams/team-3.jpg"
   },
   "team-3-0": {
-    "team": "Team 3 - White",
+    "team": "Team 3 - White Kingsmen",
     "number": 0,
     "name": "Akeem Inocencio",
     "position": "Center",
     "photo": "",
-    "rookie": false
+    "rookie": false,
+    "logo": "img/teams/team-3.jpg"
   },
   "team-3-34": {
-    "team": "Team 3 - White",
+    "team": "Team 3 - White Kingsmen",
     "number": 34,
     "name": "Pejie Mapait",
     "position": "Point Guard",
     "photo": "",
-    "rookie": false
+    "rookie": false,
+    "logo": "img/teams/team-3.jpg"
   },
   "team-3-13": {
-    "team": "Team 3 - White",
+    "team": "Team 3 - White Kingsmen",
     "number": 13,
     "name": "Gian Carlo Nilay",
     "position": "Shooting Guard",
     "photo": "",
-    "rookie": false
+    "rookie": false,
+    "logo": "img/teams/team-3.jpg"
   },
-  "team-3-4": {
-    "team": "Team 3 - White",
-    "number": 4,
+  "team-3-7": {
+    "team": "Team 3 - White Kingsmen",
+    "number": 7,
     "name": "Hans Cumabig",
     "position": "Shooting Guard",
     "photo": "",
-    "rookie": true
+    "rookie": true,
+    "logo": "img/teams/team-3.jpg"
   },
   "team-3-24": {
-    "team": "Team 3 - White",
+    "team": "Team 3 - White Kingsmen",
     "number": 24,
     "name": "Callos, Jeff Raven",
     "position": "Small Forward",
     "photo": "",
-    "rookie": false
+    "rookie": false,
+    "logo": "img/teams/team-3.jpg"
   },
   "team-3-18": {
-    "team": "Team 3 - White",
+    "team": "Team 3 - White Kingsmen",
     "number": 18,
     "name": "Canoza joshua",
     "position": "Forward",
     "photo": "",
-    "rookie": false
+    "rookie": false,
+    "logo": "img/teams/team-3.jpg"
   },
   "team-3-8": {
-    "team": "Team 3 - White",
+    "team": "Team 3 - White Kingsmen",
     "number": 8,
     "name": "Anthony Ellado",
     "position": "Center",
     "photo": "",
-    "rookie": false
+    "rookie": false,
+    "logo": "img/teams/team-3.jpg"
   },
   "team-3-25": {
-    "team": "Team 3 - White",
+    "team": "Team 3 - White Kingsmen",
     "number": 25,
     "name": "Jeffrey Unabia Andales",
     "position": "Point Guard",
     "photo": "",
-    "rookie": false
+    "rookie": false,
+    "logo": "img/teams/team-3.jpg"
   },
   "team-3-11": {
-    "team": "Team 3 - White",
+    "team": "Team 3 - White Kingsmen",
     "number": 11,
     "name": "Johdee Lagahid",
     "position": "Shooting Guard",
     "photo": "",
-    "rookie": false
+    "rookie": false,
+    "logo": "img/teams/team-3.jpg"
   },
   "team-3-29": {
-    "team": "Team 3 - White",
+    "team": "Team 3 - White Kingsmen",
     "number": 29,
     "name": "Michael Tacgos",
     "position": "Shooting Guard",
     "photo": "",
-    "rookie": false
+    "rookie": false,
+    "logo": "img/teams/team-3.jpg"
   },
   "team-3-7-2": {
-    "team": "Team 3 - White",
+    "team": "Team 3 - White Kingsmen",
     "number": 7,
     "name": "Kent Rovic D. Silang",
     "position": "Forward",
     "photo": "",
-    "rookie": true
+    "rookie": true,
+    "logo": "img/teams/team-3.jpg"
   },
   "team-3-27": {
-    "team": "Team 3 - White",
+    "team": "Team 3 - White Kingsmen",
     "number": 27,
     "name": "Louie Anjoe Bucay",
     "position": "Forward",
     "photo": "",
-    "rookie": false
+    "rookie": false,
+    "logo": "img/teams/team-3.jpg"
   },
   "team-3-21": {
-    "team": "Team 3 - White",
+    "team": "Team 3 - White Kingsmen",
     "number": 21,
     "name": "Vivencio Villanueva Jr",
     "position": "Center",
     "photo": "",
-    "rookie": false
+    "rookie": false,
+    "logo": "img/teams/team-3.jpg"
   },
   "team-3-17": {
-    "team": "Team 3 - White",
+    "team": "Team 3 - White Kingsmen",
     "number": 17,
     "name": "Charles Gepiga",
     "position": "Point Guard",
     "photo": "",
-    "rookie": false
+    "rookie": false,
+    "logo": "img/teams/team-3.jpg"
   },
   "team-3-10": {
-    "team": "Team 3 - White",
+    "team": "Team 3 - White Kingsmen",
     "number": 10,
     "name": "JOSHUA ALEXANDRITE ESPINA SODE",
     "position": "Shooting Guard",
     "photo": "",
-    "rookie": false
+    "rookie": false,
+    "logo": "img/teams/team-3.jpg"
   },
   "team-3-1": {
-    "team": "Team 3 - White",
+    "team": "Team 3 - White Kingsmen",
     "number": 1,
     "name": "Edar Hanrick Del Rio",
     "position": "Point Guard",
     "photo": "",
-    "rookie": true
+    "rookie": true,
+    "logo": "img/teams/team-3.jpg"
   },
   "team-4-8": {
     "team": "Team 4 - Blue",
