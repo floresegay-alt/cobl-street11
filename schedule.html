@@ -4,22 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Schedule · COBL x Street 11 Basketball</title>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f7fb;--surface:#fff;--text:#0b1330;--muted:#4b5575;--blue:#1b3fd8;--yellow:#ffd60a;--line:#dde2f0;color-scheme:light}
+:root{--bg:#f6f7fb;--surface:#fff;--text:#0b1330;--muted:#4b5575;--blue:#1b3fd8;--yellow:#ffd60a;--line:#dde2f0;--hero:#0a1f8f;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070b1f;--surface:#0f1633;--text:#f4f6ff;--muted:#a8b2d6;--line:#222c57;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif;line-height:1.5}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif;line-height:1.5;overflow-x:hidden}
 h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;margin:0}
 a{color:inherit;text-decoration:none}
-.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;flex-wrap:wrap;gap:10px}
-nav a{font-size:14px;margin-left:14px;opacity:.85}
-nav a:hover{opacity:1}
+nav .brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-left:0;opacity:1;flex-shrink:0}
+nav .brand img{width:34px;height:34px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid var(--line);flex-shrink:0}
+nav .brand b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;letter-spacing:.04em;color:var(--blue);line-height:1.1}
+@media (prefers-color-scheme:dark){nav .brand b{color:var(--yellow)}}
+nav .nav-links{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+nav .nav-links a{font-size:14px;font-weight:600;opacity:.85;white-space:nowrap}
+nav .nav-links a:hover,nav .nav-links a.active{color:var(--blue);opacity:1}
+@media (prefers-color-scheme:dark){nav .nav-links a:hover,nav .nav-links a.active{color:var(--yellow)}}
+
 .hero{background:linear-gradient(135deg,rgba(10,31,143,.95),rgba(6,17,107,.97));color:#fff;padding:32px 0 40px}
 .hero h1{font-size:clamp(32px,7vw,56px);line-height:1;margin:10px 0 8px}
 .hero h1 span{color:var(--yellow)}
 .tag{display:inline-block;background:var(--yellow);color:#0b1330;font-weight:600;font-size:12px;padding:4px 12px;border-radius:99px}
+
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 12px}
 .tabs button{font:inherit;font-weight:600;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:99px;padding:8px 16px;cursor:pointer}
 .tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -27,11 +35,40 @@ nav a:hover{opacity:1}
 .filters button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:99px;padding:7px 14px;cursor:pointer}
 .filters button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .panel{display:none}.panel.on{display:block}
-table{width:100%;border-collapse:collapse;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
-th{background:var(--bg);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+
+/* Full Schedule List Table */
+.list-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table.list-tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:680px}
+table.list-tbl th,table.list-tbl td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+table.list-tbl th{background:var(--bg);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .team-link{color:var(--blue);font-weight:600}
 @media (prefers-color-scheme:dark){.team-link{color:var(--yellow)}}
+
+/* Season View Matrix */
+.matrix-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:2px solid var(--line);border-radius:14px;background:var(--surface);max-height:78vh}
+table.matrix{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:12px}
+table.matrix th,table.matrix td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px;vertical-align:middle;text-align:center}
+table.matrix thead th{position:sticky;top:0;z-index:3;background:var(--hero);color:#fff;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:14px;letter-spacing:.03em;text-transform:uppercase;min-width:155px;padding:12px 10px;border-bottom:2px solid var(--yellow)}
+table.matrix tbody th{position:sticky;left:0;z-index:2;background:var(--hero);color:#fff;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:14px;letter-spacing:.03em;text-transform:uppercase;min-width:155px;padding:12px 10px;text-align:left;border-right:2px solid var(--yellow)}
+table.matrix thead th.corner{left:0;z-index:4;border-right:2px solid var(--yellow);font-family:Poppins,sans-serif;font-size:11px;font-weight:700;text-transform:none}
+.corner-split{display:flex;flex-direction:column;gap:2px}
+.corner-split .aw{text-align:right;color:var(--yellow)}
+.corner-split .hm{text-align:left;color:#fff}
+table.matrix td.diag{background:rgba(10,31,143,0.06)}
+@media (prefers-color-scheme:dark){table.matrix td.diag{background:rgba(255,255,255,0.03)}}
+.no-match{color:var(--muted);opacity:0.65;font-size:11px}
+
+.mcell-card{display:block;background:var(--bg);border:1.5px solid var(--blue);border-radius:10px;padding:7px 9px;text-align:left;transition:transform .15s,box-shadow .15s}
+.mcell-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(27,63,216,0.2)}
+@media (prefers-color-scheme:dark){.mcell-card{border-color:var(--yellow)}}
+.mcell-dt{font-size:10px;font-weight:700;color:var(--muted);margin-bottom:5px;white-space:nowrap}
+.mcell-row{display:flex;align-items:center;gap:6px;margin:2px 0;font-size:11px}
+.mcell-row img{width:16px;height:16px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid var(--line);flex-shrink:0}
+.mcell-badge{width:16px;height:16px;border-radius:50%;background:var(--hero);color:var(--yellow);font-family:Anton;font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.mcell-nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.mcell-sc{font-weight:700;min-width:18px;text-align:right}
+
+/* Team Summaries */
 .team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:8px}
 .team-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .team-card h3{font-size:18px;margin-bottom:4px}
@@ -51,13 +88,10 @@ th{background:var(--bg);font-size:12px;text-transform:uppercase;letter-spacing:.
 .note{color:var(--muted);font-size:13px;margin:8px 0 16px}
 footer{text-align:center;padding:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:28px}
 
-  nav .brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-left:0;opacity:1;flex-shrink:0}
-  nav .brand img{width:34px;height:34px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid var(--line);flex-shrink:0}
-  nav .brand b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;letter-spacing:.04em;color:var(--blue);line-height:1.1}
-  @media (prefers-color-scheme:dark){nav .brand b{color:var(--yellow)}}
-nav .nav-links{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-nav .nav-links a{margin-left:0}
-@media (max-width:768px){nav{flex-direction:column;align-items:flex-start;gap:12px}}
+@media (max-width:768px){
+  nav{flex-direction:column;align-items:flex-start;gap:12px}
+  table.matrix thead th,table.matrix tbody th{min-width:120px;font-size:12px;padding:9px 8px}
+}
 </style>
 </head>
 <body>
@@ -67,9 +101,9 @@ nav .nav-links a{margin-left:0}
       <img src="img/cobl-logo.jpg" alt="COBL × Street 11 logo">
       <b>COBL × Street 11 Basketball</b>
     </a>
-    <div>
+    <div class="nav-links">
       <a href="index.html">Home</a>
-      <a href="schedule.html">Schedule</a>
+      <a href="schedule.html" class="active">Schedule</a>
       <a href="teams.html">Teams</a>
       <a href="standings.html">Standings</a>
       <a href="results.html">Results</a>
@@ -83,28 +117,37 @@ nav .nav-links a{margin-left:0}
   <div class="wrap">
     <span class="tag">Season 3</span>
     <h1>League <span>Schedule</span></h1>
-    <p style="opacity:.9;margin:0">Full schedule and each team’s game summary. Click a team to open its roster.</p>
+    <p style="opacity:.9;margin:0">Season matchup matrix, full schedule list, and each team’s game summary.</p>
   </div>
 </header>
 <section class="wrap" style="padding:20px 0 40px">
   <div class="tabs">
-    <button type="button" class="on" data-tab="all">Full Schedule</button>
+    <button type="button" class="on" data-tab="matrix">Season View</button>
+    <button type="button" data-tab="all">List View</button>
     <button type="button" data-tab="teams">Team Summaries</button>
   </div>
-  <div id="panel-all" class="panel on">
-    <div class="filters" id="stageFilters"></div>
-    <p class="note">Open a team name to view its roster. Scores & recaps are on <a class="team-link" href="results.html">Results</a>.</p>
-    <div id="table-wrap"><p class="note">Loading schedule…</p></div>
+
+  <div id="panel-matrix" class="panel on">
+    <p class="note">Home × Away Season 3 matchup grid. Click any matchup card to view the team roster or final box score on <a class="team-link" href="results.html">Results</a>.</p>
+    <div class="matrix-scroll" id="matrixWrap"><p class="note" style="padding:20px">Loading season matrix…</p></div>
   </div>
+
+  <div id="panel-all" class="panel">
+    <div class="filters" id="stageFilters"></div>
+    <p class="note">Open a team name to view its roster. Scores &amp; recaps are on <a class="team-link" href="results.html">Results</a>.</p>
+    <div class="list-scroll" id="table-wrap"><p class="note" style="padding:20px">Loading schedule…</p></div>
+  </div>
+
   <div id="panel-teams" class="panel">
     <p class="note">Each card lists that team’s games with <strong>vs</strong> and W/L when a score is available.</p>
     <div class="team-grid" id="teamGrid"><p class="note">Loading…</p></div>
   </div>
 </section>
 <footer><div class="wrap">&copy; 2026 COBL Committee · <a href="results.html">Results</a></div></footer>
+
 <script>
 const OFFICIAL={1:'Team 1 - Green',2:'Team 2 - Black',3:'Team 3 - White',4:'Team 4 - Blue',5:'Team 5 - Orange',6:'Team 6 - Red',7:'Team 7 - Team Aurum',8:'Team 8 - Gray',9:'Team 9 - Teal',10:'Team 10 - Purple',11:'Team 11 - Maroon'};
-function esc(s){return String(s==null?'':s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>');}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function teamName(id,fallback){if(id&&OFFICIAL[id])return OFFICIAL[id];return fallback||(id?('Team '+id):'TBD');}
 function teamLink(id,label){if(!id)return esc(label||'TBD');return '<a class="team-link" href="players.html?team='+id+'">'+esc(label||teamName(id))+'</a>';}
 function parseTeamIds(g){
@@ -116,7 +159,9 @@ function parseTeamIds(g){
   }
   return {a:a!=null?+a:null,b:b!=null?+b:null};
 }
-let GAMES=[], stage='ALL';
+
+let GAMES=[], stage='ALL', TEAM_LOGOS={};
+
 document.querySelectorAll('.tabs button').forEach(btn=>{
   btn.addEventListener('click',()=>{
     document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b===btn));
@@ -124,12 +169,71 @@ document.querySelectorAll('.tabs button').forEach(btn=>{
     document.getElementById('panel-'+btn.getAttribute('data-tab')).classList.add('on');
   });
 });
+
+function shortDate(iso){
+  if(!iso) return '';
+  const d=new Date(iso+'T00:00:00');
+  if(isNaN(d)) return iso;
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();
+}
+
+function logoBadge(id){
+  const name=teamName(id);
+  const src=TEAM_LOGOS[id]||TEAM_LOGOS[name];
+  if(src) return '<img src="'+esc(src)+'" alt="">';
+  return '<span class="mcell-badge">T'+id+'</span>';
+}
+
+function renderMatrix(){
+  const wrap=document.getElementById('matrixWrap');
+  const ids=[1,2,3,4,5,6,7,8,9,10,11];
+  const cellMap={};
+  GAMES.forEach(g=>{
+    const t=parseTeamIds(g);
+    if(t.a&&t.b) cellMap[t.a+'-'+t.b]=g;
+  });
+
+  let h='<table class="matrix"><thead><tr><th class="corner"><div class="corner-split"><span class="aw">Away ➔</span><span class="hm">Home ⬇</span></div></th>';
+  ids.forEach(awayId=>{
+    h+='<th>'+esc(teamName(awayId))+'</th>';
+  });
+  h+='</tr></thead><tbody>';
+
+  ids.forEach(homeId=>{
+    h+='<tr><th>'+esc(teamName(homeId))+'</th>';
+    ids.forEach(awayId=>{
+      if(homeId===awayId){
+        h+='<td class="diag"></td>';
+        return;
+      }
+      const g=cellMap[homeId+'-'+awayId];
+      if(!g){
+        h+='<td><span class="no-match">No match</span></td>';
+        return;
+      }
+      const hasScore=g.scoreA!=null&&g.scoreB!=null;
+      const href=hasScore?'results.html':'players.html?team='+homeId;
+      const dt=(shortDate(g.date)||esc(g.date||''))+(g.time?' · '+esc(g.time):'');
+      const scA=hasScore?g.scoreA:'—';
+      const scB=hasScore?g.scoreB:'—';
+      h+='<td><a class="mcell-card" href="'+href+'">'
+        +'<div class="mcell-dt">'+dt+'</div>'
+        +'<div class="mcell-row">'+logoBadge(homeId)+'<span class="mcell-nm">'+esc(teamName(homeId))+'</span><span class="mcell-sc">'+scA+'</span></div>'
+        +'<div class="mcell-row">'+logoBadge(awayId)+'<span class="mcell-nm">'+esc(teamName(awayId))+'</span><span class="mcell-sc">'+scB+'</span></div>'
+        +'</a></td>';
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table>';
+  wrap.innerHTML=h;
+}
+
 function renderTable(){
   let rows=GAMES.slice();
   if(stage!=='ALL') rows=rows.filter(g=>String(g.stage||g.phase||g.round||'').toUpperCase().includes(stage));
   const wrap=document.getElementById('table-wrap');
-  if(!rows.length){wrap.innerHTML='<p class="note">No games match this filter.</p>';return;}
-  let h='<table><thead><tr><th>#</th><th>Date</th><th>Time</th><th>Stage</th><th>Matchup</th><th>Status</th></tr></thead><tbody>';
+  if(!rows.length){wrap.innerHTML='<p class="note" style="padding:20px">No games match this filter.</p>';return;}
+  let h='<table class="list-tbl"><thead><tr><th>#</th><th>Date</th><th>Time</th><th>Stage</th><th>Matchup</th><th>Status</th></tr></thead><tbody>';
   rows.forEach(g=>{
     const ids=parseTeamIds(g);
     const match=teamLink(ids.a,teamName(ids.a,g.nameA))+' vs '+teamLink(ids.b,teamName(ids.b,g.nameB));
@@ -139,6 +243,7 @@ function renderTable(){
   h+='</tbody></table>';
   wrap.innerHTML=h;
 }
+
 function renderTeamSummaries(){
   const byTeam={};
   for(let id=1;id<=11;id++) byTeam[id]=[];
@@ -179,25 +284,36 @@ function renderTeamSummaries(){
     return '<article class="team-card"><h3><a href="players.html?team='+id+'">'+esc(name)+'</a></h3><div class="count">'+games.length+' game'+(games.length===1?'':'s')+'</div><ul>'+lis+'</ul></article>';
   }).join('');
 }
-fetch('schedule.json?t='+Date.now(),{cache:'no-store'})
-  .then(r=>r.ok?r.json():null)
-  .then(j=>{
-    GAMES=(j&&j.games)?j.games:(Array.isArray(j)?j:[]);
-    const stages=['ALL'];
-    GAMES.forEach(g=>{
-      const s=String(g.stage||g.phase||'RS').split(/[\s\/-]/)[0].toUpperCase();
-      if(s&&!stages.includes(s)) stages.push(s);
+
+Promise.all([
+  fetch('schedule.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null),
+  fetch('data/players.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
+]).then(([j, pData])=>{
+  if(pData){
+    Object.values(pData).forEach(p=>{
+      if(p&&p.team&&p.logo){
+        TEAM_LOGOS[p.team]=p.logo;
+        const m=p.team.match(/Team\s*(\d+)/i);
+        if(m) TEAM_LOGOS[+m[1]]=p.logo;
+      }
     });
-    const f=document.getElementById('stageFilters');
-    f.innerHTML=stages.map(s=>'<button type="button" data-s="'+s+'" class="'+(s===stage?'on':'')+'">'+s+'</button>').join('');
-    f.querySelectorAll('button').forEach(btn=>{btn.onclick=()=>{stage=btn.getAttribute('data-s');f.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===btn));renderTable();};});
-    renderTable();
-    renderTeamSummaries();
-  })
-  .catch(()=>{
-    document.getElementById('table-wrap').innerHTML='<p class="note">Could not load schedule.json</p>';
-    document.getElementById('teamGrid').innerHTML='<p class="note">Could not load schedule.json</p>';
+  }
+  GAMES=(j&&j.games)?j.games:(Array.isArray(j)?j:[]);
+  const stages=['ALL'];
+  GAMES.forEach(g=>{
+    const s=String(g.stage||g.phase||'RS').split(/[\s\/-]/)[0].toUpperCase();
+    if(s&&!stages.includes(s)) stages.push(s);
   });
+  const f=document.getElementById('stageFilters');
+  f.innerHTML=stages.map(s=>'<button type="button" data-s="'+s+'" class="'+(s===stage?'on':'')+'">'+s+'</button>').join('');
+  f.querySelectorAll('button').forEach(btn=>{btn.onclick=()=>{stage=btn.getAttribute('data-s');f.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===btn));renderTable();};});
+  renderMatrix();
+  renderTable();
+  renderTeamSummaries();
+}).catch(()=>{
+  document.getElementById('matrixWrap').innerHTML='<p class="note" style="padding:20px">Could not load schedule.json.</p>';
+  document.getElementById('table-wrap').innerHTML='<p class="note" style="padding:20px">Could not load schedule.json.</p>';
+});
 </script>
 </body>
 </html>
