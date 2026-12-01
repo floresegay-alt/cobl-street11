@@ -54,15 +54,28 @@
     return pts + reb + num(p.ast) + num(p.stl) + num(p.blk) - miss - num(p.to);
   }
   function teamTotals(team){
-    let pts=0, reb=0, ast=0, fga=0, fgm=0;
+    let pts=0, reb=0, ast=0, stl=0, blk=0, to=0, fga=0, fgm=0, fgm2=0, fga2=0, fgm3=0, fga3=0, ftm=0, fta=0;
     for (const p of team.players || []){
       pts += playerPts(p);
       reb += playerReb(p);
       ast += num(p.ast);
+      stl += num(p.stl);
+      blk += num(p.blk);
+      to  += num(p.to);
+      fgm2 += num(p.fgm2); fga2 += num(p.fga2);
+      fgm3 += num(p.fgm3); fga3 += num(p.fga3);
+      ftm  += num(p.ftm);  fta  += num(p.fta);
       fga += num(p.fga2) + num(p.fga3);
       fgm += num(p.fgm2) + num(p.fgm3);
     }
-    return { pts, reb, ast, fgPct: fga ? +((fgm / fga) * 100).toFixed(1) : 0 };
+    return {
+      pts, reb, ast, stl, blk, to,
+      fgm2, fga2, fgm3, fga3, ftm, fta,
+      fgPct: fga ? +((fgm / fga) * 100).toFixed(1) : 0,
+      p2Pct: fga2 ? +((fgm2 / fga2) * 100).toFixed(1) : 0,
+      p3Pct: fga3 ? +((fgm3 / fga3) * 100).toFixed(1) : 0,
+      ftPct: fta ? +((ftm / fta) * 100).toFixed(1) : 0
+    };
   }
 
   function slug(s){
@@ -120,8 +133,8 @@
     } : null;
 
     const teamStats = {
-      [home.name]: { fgPct: H.fgPct,  reb: H.reb,  ast: H.ast  },
-      [away.name]: { fgPct: Aw.fgPct, reb: Aw.reb, ast: Aw.ast }
+      [home.name]: { fgPct: H.fgPct,  reb: H.reb,  ast: H.ast,  stl: H.stl,  blk: H.blk,  to: H.to,  fgm2: H.fgm2,  fga2: H.fga2,  fgm3: H.fgm3,  fga3: H.fga3,  ftm: H.ftm,  fta: H.fta,  p2Pct: H.p2Pct,  p3Pct: H.p3Pct,  ftPct: H.ftPct  },
+      [away.name]: { fgPct: Aw.fgPct, reb: Aw.reb, ast: Aw.ast, stl: Aw.stl, blk: Aw.blk, to: Aw.to, fgm2: Aw.fgm2, fga2: Aw.fga2, fgm3: Aw.fgm3, fga3: Aw.fga3, ftm: Aw.ftm, fta: Aw.fta, p2Pct: Aw.p2Pct, p3Pct: Aw.p3Pct, ftPct: Aw.ftPct }
     };
 
     const id = opts.meta?.id || `${meta.date}-${slug(home.name)}-vs-${slug(away.name)}`;
