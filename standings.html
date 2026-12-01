@@ -72,7 +72,7 @@
   /* Full Team Analytics Modal */
   #modal{position:fixed;inset:0;background:rgba(11,19,48,0.84);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
   #modal.show{display:flex}
-  .mcard{background:var(--bg);border-radius:16px;max-width:1120px;width:100%;overflow:hidden;border:2px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,0.45);position:relative;max-height:92vh;overflow-y:auto}
+  .mcard{background:var(--bg);border-radius:16px;max-width:1120px;width:100%;overflow-x:hidden;overflow-y:auto;border:2px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,0.45);position:relative;max-height:92vh}
   .mclose{position:sticky;top:12px;float:right;margin:12px 12px 0 0;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
   .mclose:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 
@@ -96,9 +96,11 @@
   .tm-tab.active{background:rgba(27,63,216,0.1);color:var(--blue)}
   @media (prefers-color-scheme:dark){.tm-tab.active{background:rgba(255,214,10,0.15);color:var(--yellow)}}
 
-  .tm-body{padding:18px 22px 26px;display:grid;gap:16px}
-  .tm-grid{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:16px;align-items:start}
-  .tcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .tm-body{padding:18px 22px 26px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+  .tm-body>*{min-width:0}
+  .tm-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+  .tm-grid>*{min-width:0}
+  .tcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0;max-width:100%}
   .tcard-kicker{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
   .tcard-title{font-size:14px;font-weight:600;margin:2px 0 12px;color:var(--text)}
 
@@ -159,7 +161,7 @@
 
   /* Mobile Adjustments */
   @media (max-width: 960px){
-    .tm-grid{grid-template-columns:1fr}
+    .tm-grid{grid-template-columns:minmax(0,1fr)}
     .tm-kpis{padding-right:0;gap:18px}
   }
   @media (max-width: 768px){

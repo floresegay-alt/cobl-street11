@@ -60,7 +60,7 @@
   /* Full Analytics Modal */
   #modal{position:fixed;inset:0;background:rgba(11,19,48,0.82);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
   #modal.show{display:flex}
-  .mcard{background:var(--bg);border-radius:16px;max-width:1060px;width:100%;overflow:hidden;border:2px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,0.45);position:relative;max-height:92vh;overflow-y:auto}
+  .mcard{background:var(--bg);border-radius:16px;max-width:1060px;width:100%;overflow-x:hidden;overflow-y:auto;border:2px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,0.45);position:relative;max-height:92vh}
   .mclose{position:sticky;top:12px;float:right;margin:12px 12px 0 0;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
   .mclose:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 
@@ -90,8 +90,10 @@
   @media (prefers-color-scheme:dark){.prof-tab.active{background:rgba(255,214,10,0.15);color:var(--yellow)}}
 
   /* Analytics Body */
-  .prof-body{padding:20px 24px 28px;display:grid;gap:16px}
-  .analytics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .prof-body{padding:20px 24px 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+  .prof-body>*{min-width:0}
+  .analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .analytics-grid>*{min-width:0}
   .acard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
   .acard-kicker{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
   .acard-title{font-size:14px;font-weight:600;margin:2px 0 14px;color:var(--text)}
@@ -152,7 +154,7 @@
 
   /* Mobile Adjustments */
   @media (max-width: 900px){
-    .analytics-grid{grid-template-columns:1fr}
+    .analytics-grid{grid-template-columns:minmax(0,1fr)}
     .prof-kpis{padding-right:0;gap:20px}
   }
   @media (max-width: 768px) {
