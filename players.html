@@ -30,11 +30,13 @@
 
   /* Filters & Buttons */
   .top-controls{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
-  .btn-group-wrapper{position:relative;margin-bottom:12px}
-  .btn-group-scroll{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-  .btn-group-scroll::-webkit-scrollbar{height:6px}
-  .btn-group-scroll::-webkit-scrollbar-track{background:var(--bg);border-radius:4px}
-  .btn-group-scroll::-webkit-scrollbar-thumb{background:#c1c5d0;border-radius:4px}
+  .btn-group-wrapper{position:relative;margin-bottom:16px}
+  .btn-group-wrapper:before,.btn-group-wrapper:after{content:"";position:absolute;top:0;bottom:4px;width:28px;pointer-events:none;z-index:2}
+  .btn-group-wrapper:before{left:0;background:linear-gradient(to right,var(--bg),transparent)}
+  .btn-group-wrapper:after{right:0;background:linear-gradient(to left,var(--bg),transparent)}
+  .btn-group-scroll{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding:4px 12px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;scroll-behavior:smooth;cursor:grab}
+  .btn-group-scroll.dragging{cursor:grabbing;scroll-behavior:auto}
+  .btn-group-scroll::-webkit-scrollbar{display:none}
   .filter-btn{background:var(--surface);border:2px solid var(--line);color:var(--text);padding:8px 16px;border-radius:99px;font-family:Poppins,sans-serif;font-weight:700;font-size:13px;cursor:pointer;text-transform:uppercase;letter-spacing:0.5px;transition:all 0.2s;white-space:nowrap}
   .filter-btn:hover{border-color:var(--blue);color:var(--blue)}
   .filter-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -682,7 +684,32 @@
     $('modal').classList.add('show');
   };
 
+  
+  // Smooth drag & trackpad scroll on filter pill bar (no ugly scrollbar)
+  let fDown = false, fStartX = 0, fScrollL = 0, fMoved = false;
+  btnGroup.addEventListener('mousedown', (e) => {
+    fDown = true; fMoved = false;
+    fStartX = e.pageX - btnGroup.offsetLeft;
+    fScrollL = btnGroup.scrollLeft;
+    btnGroup.classList.add('dragging');
+  });
+  window.addEventListener('mouseup', () => { fDown = false; btnGroup.classList.remove('dragging'); });
+  btnGroup.addEventListener('mousemove', (e) => {
+    if (!fDown) return;
+    e.preventDefault();
+    const x = e.pageX - btnGroup.offsetLeft;
+    if (Math.abs(x - fStartX) > 5) fMoved = true;
+    btnGroup.scrollLeft = fScrollL - (x - fStartX);
+  });
+  btnGroup.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      btnGroup.scrollLeft += e.deltaY;
+    }
+  }, { passive: false });
+
   btnGroup.addEventListener('click', (e) => {
+    if (fMoved) { fMoved = false; return; }
     if (!e.target.classList.contains('filter-btn')) return;
     btnGroup.querySelectorAll('.filter-btn').forEach(b => {
       b.classList.remove('active');
