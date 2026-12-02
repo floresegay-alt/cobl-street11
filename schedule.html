@@ -101,8 +101,12 @@ table.matrix td.diag{background:rgba(15,23,42,0.04)}
 table.list-tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:680px}
 table.list-tbl th,table.list-tbl td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
 table.list-tbl th{background:var(--bg);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-.team-link{color:var(--blue);font-weight:600}
+.team-link{color:var(--blue);font-weight:600;display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
 @media (prefers-color-scheme:dark){.team-link{color:var(--yellow)}}
+.team-link img,.team-hd-logo{width:18px;height:18px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid var(--line);flex-shrink:0}
+.team-card h3 a{color:var(--blue);display:inline-flex;align-items:center;gap:9px}
+@media (prefers-color-scheme:dark){.team-card h3 a{color:var(--yellow)}}
+.team-card h3 img,.team-card h3 .mcell-badge{width:26px;height:26px;font-size:12px}
 
 /* Team Summaries */
 .team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:14px;margin-top:8px}
@@ -230,7 +234,7 @@ footer{background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);border-radius
 const OFFICIAL={1:'Team 1 - Green',2:'Team 2 - Black',3:'Team 3 - White Kingsmen',4:'Team 4 - Blue',5:'Team 5 - Orange',6:'Team 6 - Red',7:'Team 7 - Team Aurum',8:'Team 8 - Gray',9:'Team 9 - Kumpadres',10:'Team 10 - Purple',11:'Team 11 - Maroon'};
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function teamName(id,fallback){if(id&&OFFICIAL[id])return OFFICIAL[id];return fallback||(id?('Team '+id):'TBD');}
-function teamLink(id,label){if(!id)return esc(label||'TBD');return '<a class="team-link" href="players.html?team='+id+'">'+esc(label||teamName(id))+'</a>';}
+function teamLink(id,label){if(!id)return esc(label||'TBD');return '<a class="team-link" href="players.html?team='+id+'">'+logoBadge(id)+'<span>'+esc(label||teamName(id))+'</span></a>';}
 function parseTeamIds(g){
   let a=g.teamA,b=g.teamB;
   if(a==null||b==null){
@@ -419,19 +423,12 @@ function renderMonthly(){
 }
 
 function renderTable(){
-  let rows=getFilteredGames();
+  let rows=getFilteredGames().slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||(a.num||0)-(b.num||0));
   if(stage!=='ALL') rows=rows.filter(g=>String(g.stage||g.phase||g.round||'').toUpperCase().includes(stage));
   const wrap=document.getElementById('table-wrap');
   if(!rows.length){wrap.innerHTML='<p class="note" style="padding:20px">No games match this filter.</p>';return;}
-  let h='<table class="list-tbl"><thead><tr><th>#</th><th>Date</th><th>Time</th><th>Stage</th><th>Matchup</th><th>Status</th></tr></thead><tbody>';
-  rows.forEach(g=>{
-    const ids=parseTeamIds(g);
-    const match=teamLink(ids.a,teamName(ids.a,g.nameA))+' vs '+teamLink(ids.b,teamName(ids.b,g.nameB));
-    const score=(g.scoreA!=null&&g.scoreB!=null)?(' ('+g.scoreA+'-'+g.scoreB+')'):'';
-    h+='<tr><td>'+esc(g.num||g.game||'')+'</td><td>'+esc(g.date||'')+(g.day?' · '+esc(g.day):'')+'</td><td>'+esc(g.time||'')+'</td><td>'+esc(g.stage||g.phase||'')+'</td><td>'+match+'</td><td>'+esc(g.status||'Scheduled')+score+'</td></tr>';
-  });
-  h+='</tbody></table>';
-  wrap.innerHTML=h;
+  wrap.className='week-group';
+  wrap.innerHTML='<div class="week-hd"><span>All Scheduled Games</span><span style="font-size:12px;color:var(--muted)">'+rows.length+' game'+(rows.length===1?'':'s')+'</span></div><div class="week-grid">'+rows.map(g=>matchCardHtml(g,parseTeamIds(g))).join('')+'</div>';
 }
 
 function renderTeamSummaries(){
@@ -452,26 +449,10 @@ function renderTeamSummaries(){
   grid.innerHTML=Object.keys(byTeam).map(id=>{
     const games=byTeam[id];
     const name=teamName(+id);
-    let lis=games.map(g=>{
-      const ids=parseTeamIds(g);
-      const oppId=ids.a===+id?ids.b:ids.a;
-      const opp=teamName(oppId);
-      const when=esc(g.date||'')+(g.day?' · '+esc(g.day):'')+'<br>'+esc(g.time||'')+(g.stage?' · '+esc(g.stage):'');
-      const vs='vs <a class="team-link" href="players.html?team='+oppId+'">'+esc(opp)+'</a>';
-      let result='';
-      if(g.scoreA!=null&&g.scoreB!=null){
-        const myScore=ids.a===+id?g.scoreA:g.scoreB;
-        const oppScore=ids.a===+id?g.scoreB:g.scoreA;
-        let wl='';
-        if(myScore>oppScore) wl='<span class="wl win">W</span>';
-        else if(myScore<oppScore) wl='<span class="wl loss">L</span>';
-        else wl='<span class="wl tie">T</span>';
-        result=' '+wl+' <span style="color:var(--muted)">('+myScore+'-'+oppScore+')</span>';
-      }
-      return '<li><div class="when">'+when+'</div><div class="vs">'+vs+result+'</div></li>';
-    }).join('');
-    if(!lis) lis='<li><div class="when">—</div><div class="vs">No games listed</div></li>';
-    return '<article class="team-card"><h3><a href="players.html?team='+id+'">'+esc(name)+'</a></h3><div class="count">'+games.length+' game'+(games.length===1?'':'s')+'</div><ul>'+lis+'</ul></article>';
+    const cards=games.length
+      ? '<div class="mcell-stack">'+games.map(g=>matchCardHtml(g,parseTeamIds(g))).join('')+'</div>'
+      : '<p class="note" style="margin:0">No games listed</p>';
+    return '<article class="team-card"><h3><a href="players.html?team='+id+'">'+logoBadge(+id)+'<span>'+esc(name)+'</span></a></h3><div class="count">'+games.length+' game'+(games.length===1?'':'s')+'</div>'+cards+'</article>';
   }).join('');
 }
 
