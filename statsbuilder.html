@@ -7,7 +7,13 @@ body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:20px
 h1{font-size:24px;margin:0 0 6px}.box{background:#fff;border:1px solid #dde2f0;border-radius:12px;padding:16px;margin:14px 0}
 button{background:#1b3fd8;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:600;cursor:pointer;font-size:15px}
 select{padding:6px;border-radius:6px}small{opacity:.75}
-</style></head><body>
+</style>
+<style id="cobl-court-background">
+html{background:#0b1226}body{background:transparent!important;position:relative;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(8,14,32,.48),rgba(8,14,32,.48)),url("img/bg-court-portrait.jpg") center/cover no-repeat}
+@media (orientation:landscape){body::before{background-image:linear-gradient(rgba(8,14,32,.48),rgba(8,14,32,.48)),url("img/bg-court-landscape.jpg")}}
+</style>
+</head><body>
 <h1>Season Stats Builder</h1>
 <p>Combine each game&rsquo;s <b>game-data.json</b> into one <b>season-stats.json</b> for the Players page. Private tool for the committee. Do not link it on the website.</p>
 <div class="box"><b>1. Choose files</b><br><small>Select this season&rsquo;s game-data.json files (rename each so you can tell them apart). To add a game to existing totals, also select your current season-stats.json.</small><br><br>

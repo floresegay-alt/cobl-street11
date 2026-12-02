@@ -28,6 +28,25 @@ footer a{margin:0 6px}
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{min-width:480px}
 @media (max-width:768px){.section{padding:16px}th,td{padding:7px 5px;font-size:12px}}
+:root:root:root{--text:#eef1fa;--muted:#c9d1ee;--a-focus:#ffd60a;--line:rgba(255,255,255,.2)}
+
+/* ===== A11Y BACKGROUND SYSTEM (readable text on a photo background) ===== */
+
+html{background:#0b1226}
+body{background:transparent;color:var(--text)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(8,14,32,.42),rgba(8,14,32,.42)),url("img/bg-court-portrait.jpg") center/cover no-repeat}
+@media (orientation:landscape){body::after{background-image:linear-gradient(rgba(8,14,32,.42),rgba(8,14,32,.42)),url("img/bg-court-landscape.jpg");}}
+body>.wrap{background:rgba(10,31,143,.95);border-radius:18px;margin:16px auto;width:calc(100% - 24px);padding-top:18px}
+@media (max-width:640px){body>.wrap{width:calc(100% - 16px);margin:8px auto;border-radius:14px}}
+footer{background:rgba(10,31,143,.95);color:var(--muted);border-radius:14px;margin:0 auto 16px;width:calc(100% - 24px);max-width:900px}
+
+nav a,nav .nav-links a{opacity:1!important}
+nav a:hover,nav .nav-links a:hover{text-decoration:underline;text-underline-offset:4px}
+p a,li a,.note a,.sub a,footer a{text-decoration:underline;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--a-focus);outline-offset:2px}
+.btn:hover{background:#f0c900}.btn:active{background:#dcb800}
+button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee;color:#4a5470;opacity:1;cursor:not-allowed}
+@media (prefers-color-scheme:dark){button:disabled,.btn[disabled],select:disabled,input:disabled{background:#222c4f;color:#b7c0da}}
 </style>
 </head>
 <body>

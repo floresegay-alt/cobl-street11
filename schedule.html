@@ -149,14 +149,33 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:13px;border-t
 
 /* Street 11 Court Background */
 body{background:transparent;position:relative;z-index:1}
-html{background:#0b1330}
-body::after{content:"";position:fixed;inset:0;z-index:-1;background:url('img/street11-bg.jpg') center center / cover no-repeat;pointer-events:none;filter:contrast(1.06) saturate(1.12)}
-@media (max-width:768px){body::after{background-position:center 60%}}
-nav{background:rgba(255,255,255,0.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:12px 18px!important;border-radius:14px;margin-top:12px;box-shadow:0 4px 20px rgba(0,0,0,0.15)}
+@media (max-width:768px){}
+nav{background:rgba(255,255,255,0.92);padding:12px 18px!important;border-radius:14px;margin-top:12px;box-shadow:0 4px 20px rgba(0,0,0,0.15)}
 @media (prefers-color-scheme:dark){nav{background:rgba(15,22,51,0.92)}}
-.hero{background:linear-gradient(135deg,rgba(10,31,143,0.78),rgba(6,17,107,0.82))!important;backdrop-filter:blur(4px);margin-top:12px;border-radius:16px}
-footer{background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);border-radius:14px 14px 0 0}
+.hero{background:linear-gradient(135deg,rgba(10,31,143,0.78),rgba(6,17,107,0.82))!important;margin-top:12px;border-radius:16px}
+footer{background:rgba(255,255,255,0.92);border-radius:14px 14px 0 0}
 @media (prefers-color-scheme:dark){footer{background:rgba(15,22,51,0.92)}}
+
+/* ===== A11Y BACKGROUND SYSTEM (readable text on a photo background) ===== */
+:root:root:root{--a-panel:rgba(247,249,253,.96);--a-focus:#1b3fd8;--text:#141c33;--muted:#4a5470;--surface:#fbfcfe;--line:#cfd6e8}
+@media (prefers-color-scheme:dark){:root:root:root{--a-panel:rgba(11,18,38,.96);--a-focus:#ffd60a;--text:#e6eaf4;--muted:#b7c0da;--surface:#131d3d;--line:#2d3a68}}
+html{background:#0b1226}
+body{background:transparent;color:var(--text)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(8,14,32,.42),rgba(8,14,32,.42)),url("img/bg-court-portrait.jpg") center/cover no-repeat}
+@media (orientation:landscape){body::after{background-image:linear-gradient(rgba(8,14,32,.42),rgba(8,14,32,.42)),url("img/bg-court-landscape.jpg");}}
+body>.wrap,body>section.wrap{background:var(--a-panel);border-radius:18px;margin:16px auto;width:calc(100% - 24px);padding-top:14px}
+@media (max-width:640px){body>.wrap,body>section.wrap{width:calc(100% - 16px);margin:8px auto;border-radius:14px}}
+footer{background:var(--a-panel);color:var(--muted);border-radius:14px;margin:0 auto 16px;width:calc(100% - 24px);max-width:1100px}
+
+nav a,nav .nav-links a{opacity:1!important}
+nav a:hover,nav .nav-links a:hover{text-decoration:underline;text-underline-offset:4px}
+p a,li a,.note a,.sub a,footer a{text-decoration:underline;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--a-focus);outline-offset:2px}
+.btn:hover{background:#f0c900}.btn:active{background:#dcb800}
+button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee;color:#4a5470;opacity:1;cursor:not-allowed}
+@media (prefers-color-scheme:dark){button:disabled,.btn[disabled],select:disabled,input:disabled{background:#222c4f;color:#b7c0da}}
+.hero{background:linear-gradient(135deg,rgba(10,31,143,.97),rgba(6,17,107,.98))!important;color:#eef1fa;margin:16px auto 0;border-radius:18px;width:calc(100% - 24px)}
+.hero p,.hero h1{color:#eef1fa;opacity:1}
 </style>
 </head>
 <body>

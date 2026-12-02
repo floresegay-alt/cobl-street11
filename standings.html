@@ -70,7 +70,7 @@
   .mcard.tb-narrow{max-width:760px}
 
   /* Full Team Analytics Modal */
-  #modal{position:fixed;inset:0;background:rgba(11,19,48,0.84);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+  #modal{position:fixed;inset:0;background:rgba(11,19,48,0.84);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
   #modal.show{display:flex}
   .mcard{background:var(--bg);border-radius:16px;max-width:1120px;width:100%;overflow-x:hidden;overflow-y:auto;border:2px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,0.45);position:relative;max-height:92vh}
   .mclose{position:sticky;top:12px;float:right;margin:12px 12px 0 0;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
@@ -190,6 +190,25 @@
   .nav-dd-badge{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:Anton,Impact,sans-serif;font-size:11px;flex-shrink:0}
   .nav-dd-item span{overflow:hidden;text-overflow:ellipsis}
   @media (max-width:768px){.nav-dd-menu{display:none!important}}
+
+/* ===== A11Y BACKGROUND SYSTEM (readable text on a photo background) ===== */
+:root:root:root{--a-panel:rgba(247,249,253,.96);--a-focus:#1b3fd8;--text:#141c33;--muted:#4a5470;--surface:#fbfcfe;--line:#cfd6e8}
+@media (prefers-color-scheme:dark){:root:root:root{--a-panel:rgba(11,18,38,.96);--a-focus:#ffd60a;--text:#e6eaf4;--muted:#b7c0da;--surface:#131d3d;--line:#2d3a68}}
+html{background:#0b1226}
+body{background:transparent;color:var(--text)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(8,14,32,.42),rgba(8,14,32,.42)),url("img/bg-court-portrait.jpg") center/cover no-repeat}
+@media (orientation:landscape){body::after{background-image:linear-gradient(rgba(8,14,32,.42),rgba(8,14,32,.42)),url("img/bg-court-landscape.jpg");}}
+body>.wrap,body>section.wrap{background:var(--a-panel);border-radius:18px;margin:16px auto;width:calc(100% - 24px);padding-top:14px}
+@media (max-width:640px){body>.wrap,body>section.wrap{width:calc(100% - 16px);margin:8px auto;border-radius:14px}}
+footer{background:var(--a-panel);color:var(--muted);border-radius:14px;margin:0 auto 16px;width:calc(100% - 24px);max-width:1100px}
+
+nav a,nav .nav-links a{opacity:1!important}
+nav a:hover,nav .nav-links a:hover{text-decoration:underline;text-underline-offset:4px}
+p a,li a,.note a,.sub a,footer a{text-decoration:underline;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--a-focus);outline-offset:2px}
+.btn:hover{background:#f0c900}.btn:active{background:#dcb800}
+button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee;color:#4a5470;opacity:1;cursor:not-allowed}
+@media (prefers-color-scheme:dark){button:disabled,.btn[disabled],select:disabled,input:disabled{background:#222c4f;color:#b7c0da}}
 </style>
 </head>
 <body>
