@@ -255,6 +255,42 @@ footer{margin-top:20px}
   .news-link{color:var(--blue);font-weight:600;display:inline-block;margin-top:6px}
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .news-link{color:var(--yellow)}}
   :root[data-theme="dark"] .news-link{color:var(--yellow)}
+
+  /* Headlines & Play-by-Play News Report Section */
+  .news-shell{display:grid;grid-template-columns:1.65fr 1fr;gap:18px;align-items:stretch;margin-top:16px}
+  .news-feature{background:linear-gradient(145deg,#07124a,#0b1330);color:#fff;border-radius:16px;padding:24px;border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 32px rgba(10,31,143,.18)}
+  .news-scorebar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+  .news-team-score{display:inline-flex;align-items:center;gap:8px;font-family:Anton,Impact,sans-serif;font-size:26px;letter-spacing:.03em}
+  .news-team-score img{width:28px;height:28px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid rgba(255,255,255,.35)}
+  .news-badge{background:var(--yellow);color:#0b1330;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;text-transform:uppercase;letter-spacing:.06em}
+  .news-feature h3{font-size:clamp(24px,3.2vw,34px);line-height:1.05;margin:4px 0 12px;color:#fff}
+  .news-actions{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px}
+  .news-actions a{display:inline-block;padding:8px 16px;border-radius:99px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;text-decoration:none}
+  .news-actions .nbtn-y{background:var(--yellow);color:#0b1330}
+  .news-actions .nbtn-o{border:1.5px solid rgba(255,255,255,.6);color:#fff}
+  .news-report{background:rgba(255,255,255,.07);border-left:3px solid var(--yellow);border-radius:10px;padding:14px 16px;font-size:13.5px;line-height:1.65;color:rgba(255,255,255,.92)}
+  .news-report p{margin:0 0 8px}
+  .news-report p:last-child{margin-bottom:0}
+  .news-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)}
+  .news-mini{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 11px;cursor:pointer;text-align:left;color:#fff;font:inherit;transition:border-color .15s,background .15s}
+  .news-mini:hover,.news-mini.on{background:rgba(255,214,10,.14);border-color:var(--yellow)}
+  .news-mini .nm-tag{font-size:10px;font-weight:700;color:var(--yellow);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px}
+  .news-mini .nm-ttl{font-size:11.5px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .news-sidebar{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column}
+  .news-sb-hd{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .news-sb-hd h3{font-size:20px;margin:0;color:var(--text)}
+  .news-sb-hd a{font-size:12px;font-weight:600;color:var(--blue)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .news-sb-hd a{color:var(--yellow)}}
+  :root[data-theme="dark"] .news-sb-hd a{color:var(--yellow)}
+  .hl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+  .hl-item{border-bottom:1px solid var(--line)}
+  .hl-item:last-child{border-bottom:0}
+  .hl-btn{width:100%;text-align:left;background:transparent;border:0;padding:10px 4px;font:inherit;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:color .15s}
+  .hl-btn:hover,.hl-btn.on{color:var(--blue)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hl-btn:hover,:root:not([data-theme="light"]) .hl-btn.on{color:var(--yellow)}}
+  :root[data-theme="dark"] .hl-btn:hover,:root[data-theme="dark"] .hl-btn.on{color:var(--yellow)}
+  .hl-meta{font-size:11px;font-weight:400;color:var(--muted)}
+  @media (max-width:900px){.news-shell{grid-template-columns:1fr}.news-strip{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -288,6 +324,38 @@ footer{margin-top:20px}
       <div class="card"><h3>Live Stats</h3><p>Real-time scoreboard, shot clock and play-by-play on every game.</p></div>
       <div class="card"><h3>Broadcast</h3><p>Livestreamed games with on-screen overlays and highlight reels.</p></div>
       <div class="card"><h3>Community</h3><p>Sponsors, supporters and families rallying behind the COBL hoops scene.</p></div>
+    </div>
+  </section>
+
+  <section id="news">
+    <h2>Headlines &amp; League News</h2>
+    <p class="lead">The latest game recaps, standout performances, and Season 3 updates from around the league.</p>
+    <div class="news-shell">
+      <article class="news-feature" id="newsFeature">
+        <div>
+          <div class="news-scorebar" id="newsScorebar">
+            <span class="news-badge">Season 3</span>
+          </div>
+          <h3 id="newsHeadline">Loading latest game report…</h3>
+          <div class="news-actions" id="newsActions">
+            <a class="nbtn-y" href="results.html">Box Score</a>
+            <a class="nbtn-o" href="schedule.html">Schedule</a>
+          </div>
+          <div class="news-report" id="newsReport">
+            <p>Loading the latest Season 3 stories…</p>
+          </div>
+        </div>
+        <div class="news-strip" id="newsStrip"></div>
+      </article>
+      <aside class="news-sidebar">
+        <div class="news-sb-hd">
+          <h3>Headlines</h3>
+          <a href="results.html">See more &rarr;</a>
+        </div>
+        <ul class="hl-list" id="headlinesList">
+          <li class="hl-item"><button type="button" class="hl-btn">Loading headlines…<span class="hl-meta">Season 3</span></button></li>
+        </ul>
+      </aside>
     </div>
   </section>
 
@@ -390,30 +458,7 @@ footer{margin-top:20px}
     <a class="btn" style="margin-left:0" href="https://floresegay-alt.github.io/cobl-street11/players.html">View All Players</a>
   </section>
 
-
-  <section id="news">
-    <h2>League News</h2>
-    <p class="lead">Latest updates, announcements, and milestones from COBL &times; Street 11 Basketball Season 3.</p>
-    <div class="grid">
-      <div class="card">
-        <h3>Season 3 Schedule &amp; Matrix Live</h3>
-        <p>The full Season 3 schedule—covering Regular Season Rounds 1–11 through Playoffs and Finals—is now live with Season, Weekly, Monthly, List, and Team Summaries views.</p>
-        <a class="news-link" href="schedule.html">View Schedule &rarr;</a>
-      </div>
-      <div class="card">
-        <h3>11 Teams Set for Season 3</h3>
-        <p>Nine drafted squads plus returning Team Maroon and expanding Team Purple (SEASL) headline Season 3. Explore full rosters, team cards, and player profiles.</p>
-        <a class="news-link" href="teams.html">Explore Teams &rarr;</a>
-      </div>
-      <div class="card">
-        <h3>Standings, Results &amp; Season Races</h3>
-        <p>Track the race to the top 8 playoff spots, full box scores, and Season Races after every game day.</p>
-        <a class="news-link" href="standings.html">Check Standings &rarr;</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="join">
+<section id="join">
     <div class="cta">
       <h2>Watch us. Join us.</h2>
       <p>Watch us on YouTube and join us next season! Follow our Facebook page to be the first to hear when the next season opens.</p>
@@ -712,6 +757,200 @@ loadAll(function(){
       `<span>${name}</span>` +
     `</a>`
   ).join('');
+})();
+</script>
+
+<script>
+(function(){
+  const OFFICIAL={1:'Team 1 - Green',2:'Team 2 - Black',3:'Team 3 - White Kingsmen',4:'Team 4 - Blue',5:'Team 5 - Orange',6:'Team 6 - Red',7:'Team 7 - Team Aurum',8:'Team 8 - Gray',9:'Team 9 - Kumpadres',10:'Team 10 - Purple',11:'Team 11 - Maroon'};
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const teamIdOf = name => { const m = String(name||'').match(/Team\s*(\d+)/i); return m ? +m[1] : null; };
+  const shortName = name => String(name||'TBD').replace(/^Team\s*\d+\s*-\s*/i, '');
+
+  function analyzePlayByPlay(raw){
+    const pbp = raw?.pbp || raw?.playByPlay || raw?.plays || raw?.events || [];
+    if (!Array.isArray(pbp) || !pbp.length) return null;
+    let bestRun = { team:'', pts:0, startQ:'', endQ:'' };
+    let curTeam = '', curPts = 0, curStartQ = '';
+    let leadChanges = 0, prevLeader = '';
+    let scoreA = 0, scoreB = 0;
+    let lastClutch = '';
+    const teamA = raw?.teams?.A?.name || raw?.home || 'Home';
+    const teamB = raw?.teams?.B?.name || raw?.away || 'Away';
+
+    for (const ev of pbp){
+      const pts = Number(ev.pts ?? ev.points ?? ev.val ?? 0) || 0;
+      const tm = ev.team || (ev.side === 'A' ? teamA : ev.side === 'B' ? teamB : '');
+      const q = ev.quarter || ev.q || ev.period || '';
+      const clock = ev.clock || ev.time || '';
+      const desc = ev.text || ev.desc || ev.description || ev.action || '';
+      if (pts > 0 && tm){
+        if (tm === teamA) scoreA += pts;
+        else if (tm === teamB) scoreB += pts;
+        const leader = scoreA > scoreB ? 'A' : (scoreB > scoreA ? 'B' : '');
+        if (leader && prevLeader && leader !== prevLeader) leadChanges++;
+        if (leader) prevLeader = leader;
+
+        if (tm === curTeam){
+          curPts += pts;
+        } else {
+          curTeam = tm; curPts = pts; curStartQ = q;
+        }
+        if (curPts > bestRun.pts){
+          bestRun = { team: curTeam, pts: curPts, startQ: curStartQ, endQ: q };
+        }
+        if (String(q).match(/4|OT/i) && desc){
+          lastClutch = `${ev.player ? ev.player + ' ' : ''}${desc}${clock ? ' (' + clock + ')' : ''}`.trim();
+        }
+      }
+    }
+    const parts = [];
+    if (bestRun.pts >= 5){
+      parts.push(`Momentum swung decisively when ${bestRun.team} strung together a ${bestRun.pts}-0 run${bestRun.startQ ? ' in ' + bestRun.startQ : ''}.`);
+    }
+    if (leadChanges >= 2){
+      parts.push(`The matchup stayed competitive with ${leadChanges} lead changes before the final buzzer.`);
+    }
+    if (lastClutch){
+      parts.push(`Down the stretch, key action included: ${lastClutch}.`);
+    }
+    return parts.length ? parts.join(' ') : null;
+  }
+
+  function buildGameNewsReport(g, raw){
+    const winner = g.scoreA >= g.scoreB ? g.teamA : g.teamB;
+    const loser = g.scoreA >= g.scoreB ? g.teamB : g.teamA;
+    const hi = Math.max(g.scoreA, g.scoreB), lo = Math.min(g.scoreA, g.scoreB);
+    const margin = hi - lo;
+    const verb = margin >= 15 ? 'ROLLED PAST' : margin >= 8 ? 'DEFEATED' : 'HELD OFF';
+    const headline = `${shortName(winner).toUpperCase()} ${verb} ${shortName(loser).toUpperCase()}, ${hi}-${lo}`;
+    const paras = [];
+    if (Array.isArray(g.narrative) && g.narrative.length){
+      g.narrative.forEach(p => paras.push(p));
+    } else {
+      const dateStr = g.dateLabel || g.date || 'Season 3';
+      paras.push(`${winner} defeated ${loser} ${hi}-${lo} on ${dateStr} at Street 11 Court, winning by a ${margin}-point margin.`);
+      if (g.pog){
+        paras.push(`${g.pog.name} paced ${g.pog.team} with ${g.pog.pts} points, ${g.pog.reb} rebounds, and ${g.pog.ast} assists (${g.pog.eff} EFF) to earn Player of the Game honors.`);
+      }
+      const pbpSummary = raw ? analyzePlayByPlay(raw) : null;
+      if (pbpSummary) paras.push(pbpSummary);
+    }
+    if (!paras.some(p => /run|quarter|stretch|play-by-play|buzzer/i.test(p)) && raw){
+      const extra = analyzePlayByPlay(raw);
+      if (extra) paras.push(extra);
+    }
+    return {
+      tag: 'FINAL · GAME RECAP',
+      headline,
+      shortTitle: g.pog ? `${shortName(winner)} ${hi}-${lo} ${shortName(loser)} (${g.pog.name} ${g.pog.pts} pts)` : `${shortName(winner)} tops ${shortName(loser)}, ${hi}-${lo}`,
+      meta: `${g.dateLabel || g.date || 'Season 3'} · Game Recap`,
+      teamA: g.teamA, teamB: g.teamB, scoreA: g.scoreA, scoreB: g.scoreB,
+      paras,
+      primaryUrl: 'results.html',
+      primaryLabel: 'Box Score',
+      secondaryUrl: 'standings.html',
+      secondaryLabel: 'Standings'
+    };
+  }
+
+  function renderNews(stories){
+    if (!stories.length) return;
+    let active = 0;
+    const scorebar = document.getElementById('newsScorebar');
+    const hlEl = document.getElementById('newsHeadline');
+    const actEl = document.getElementById('newsActions');
+    const repEl = document.getElementById('newsReport');
+    const stripEl = document.getElementById('newsStrip');
+    const listEl = document.getElementById('headlinesList');
+
+    function show(idx){
+      active = idx;
+      const s = stories[idx];
+      if (s.scoreA != null && s.scoreB != null){
+        const idA = teamIdOf(s.teamA), idB = teamIdOf(s.teamB);
+        scorebar.innerHTML =
+          `<span class="news-badge">${esc(s.tag)}</span>` +
+          `<span class="news-team-score">${idA ? `<img src="img/teams/team-${idA}.jpg" alt="" onerror="this.style.display='none'">` : ''}${esc(shortName(s.teamA))} ${esc(s.scoreA)}</span>` +
+          `<span style="opacity:.6;font-weight:700">VS</span>` +
+          `<span class="news-team-score">${idB ? `<img src="img/teams/team-${idB}.jpg" alt="" onerror="this.style.display='none'">` : ''}${esc(shortName(s.teamB))} ${esc(s.scoreB)}</span>`;
+      } else {
+        scorebar.innerHTML = `<span class="news-badge">${esc(s.tag)}</span><span style="font-size:12px;opacity:.8">${esc(s.meta)}</span>`;
+      }
+      hlEl.textContent = s.headline;
+      actEl.innerHTML = `<a class="nbtn-y" href="${esc(s.primaryUrl)}">${esc(s.primaryLabel)}</a><a class="nbtn-o" href="${esc(s.secondaryUrl)}">${esc(s.secondaryLabel)}</a>`;
+      repEl.innerHTML = s.paras.map(p => `<p>${esc(p)}</p>`).join('');
+      stripEl.querySelectorAll('.news-mini').forEach((b, i) => b.classList.toggle('on', i === idx));
+      listEl.querySelectorAll('.hl-btn').forEach((b, i) => b.classList.toggle('on', i === idx));
+    }
+
+    stripEl.innerHTML = stories.slice(0, 3).map((s, i) =>
+      `<button type="button" class="news-mini" data-i="${i}"><span class="nm-tag">${esc(s.tag)}</span><span class="nm-ttl">${esc(s.headline)}</span></button>`
+    ).join('');
+    stripEl.querySelectorAll('.news-mini').forEach(b => b.addEventListener('click', () => show(+b.dataset.i)));
+
+    listEl.innerHTML = stories.slice(0, 8).map((s, i) =>
+      `<li class="hl-item"><button type="button" class="hl-btn" data-i="${i}">${esc(s.shortTitle)}<span class="hl-meta">${esc(s.meta)}</span></button></li>`
+    ).join('');
+    listEl.querySelectorAll('.hl-btn').forEach(b => b.addEventListener('click', () => show(+b.dataset.i)));
+
+    show(0);
+  }
+
+  Promise.all([
+    fetch('game-recaps.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch('data/games.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch('data/incoming/index.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch('schedule.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
+  ]).then(async ([recapData, gamesData, incomingIdx, schedData]) => {
+    const stories = [];
+    const rawList = [];
+    if (Array.isArray(incomingIdx)){
+      const fetched = await Promise.all(incomingIdx.map(f => fetch('data/incoming/' + f + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)));
+      fetched.forEach(x => { if (x && x.teams) rawList.push(x); });
+    }
+    if (recapData && Array.isArray(recapData.recaps)){
+      recapData.recaps.slice().reverse().forEach((r, idx) => {
+        stories.push(buildGameNewsReport({
+          teamA: r.teamA, teamB: r.teamB, scoreA: r.scoreA, scoreB: r.scoreB,
+          date: r.date, dateLabel: r.dateLabel,
+          pog: r.playerOfGame, narrative: r.narrative
+        }, rawList[idx] || null));
+      });
+    }
+    if (!stories.length && Array.isArray(gamesData)){
+      gamesData.slice().reverse().forEach(g => {
+        if (g.homeScore != null && g.awayScore != null){
+          stories.push(buildGameNewsReport({
+            teamA: g.home, teamB: g.away, scoreA: g.homeScore, scoreB: g.awayScore,
+            date: g.date, pog: g.playerOfTheGame ? { name: g.playerOfTheGame.name, team: g.playerOfTheGame.team, ...g.playerOfTheGame.line } : null,
+            narrative: g.recap ? [g.recap] : null
+          }, g));
+        }
+      });
+    }
+    const schedGames = (schedData && schedData.games) ? schedData.games : (Array.isArray(schedData) ? schedData : []);
+    schedGames.filter(g => g.status !== 'Final').slice(0, Math.max(2, 6 - stories.length)).forEach(g => {
+      const nA = OFFICIAL[g.teamA] || ('Team ' + g.teamA);
+      const nB = OFFICIAL[g.teamB] || ('Team ' + g.teamB);
+      stories.push({
+        tag: 'UPCOMING · ' + (g.stage || 'SEASON 3'),
+        headline: `${shortName(nA).toUpperCase()} SET TO FACE ${shortName(nB).toUpperCase()}`,
+        shortTitle: `Preview: ${shortName(nA)} vs ${shortName(nB)} (${g.date || ''})`,
+        meta: `${g.date || ''}${g.day ? ' · ' + g.day : ''}${g.time ? ' · ' + g.time : ''}`,
+        teamA: nA, teamB: nB, scoreA: null, scoreB: null,
+        paras: [
+          `COBL × Street 11 Season 3 action continues as ${nA} meets ${nB} on ${g.date || 'the upcoming slate'}${g.time ? ' at ' + g.time : ''} (${g.stage || 'Regular Season'}).`,
+          `Full game coverage, box scores, and post-game recaps will be posted here after the final buzzer.`
+        ],
+        primaryUrl: 'schedule.html',
+        primaryLabel: 'View Schedule',
+        secondaryUrl: 'teams.html',
+        secondaryLabel: 'Team Rosters'
+      });
+    });
+    renderNews(stories);
+  });
 })();
 </script>
 </body>
