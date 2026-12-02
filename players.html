@@ -207,6 +207,21 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 .btn:hover{background:#f0c900}.btn:active{background:#dcb800}
 button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee;color:#4a5470;opacity:1;cursor:not-allowed}
 @media (prefers-color-scheme:dark){button:disabled,.btn[disabled],select:disabled,input:disabled{background:#222c4f;color:#b7c0da}}
+
+  /* Multi-item Navbar Hover Dropdowns */
+  .nav-dd-list {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 12px;
+    min-width: 225px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+  }
+
 </style>
 </head>
 <body>
@@ -218,17 +233,52 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     </a>
     <div class="nav-links">
       <a href="index.html">Home</a>
-      <a href="results.html">Results</a>
-      <div class="nav-dd"><a href="teams.html">Teams</a><div class="nav-dd-menu"><div class="nav-dd-card" id="teamsDropdownCard"></div></div></div>
-      <a href="standings.html">Standings</a>
-      <a href="season.html">Season Races</a>
-      <a href="players.html" class="active">Players</a>
+      <div class="nav-dd">
+        <a href="results.html">Results</a>
+        <div class="nav-dd-menu">
+          <div class="nav-dd-list">
+            <a class="nav-dd-item" href="results.html">Game Results &amp; Scores</a>
+            <a class="nav-dd-item" href="schedule.html">Season Schedule</a>
+            <a class="nav-dd-item" href="livestats.html">Live Stats</a>
+          </div>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a href="teams.html">Teams</a>
+        <div class="nav-dd-menu">
+          <div class="nav-dd-card" id="teamsDropdownCard"></div>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a href="standings.html">Standings</a>
+        <div class="nav-dd-menu">
+          <div class="nav-dd-list">
+            <a class="nav-dd-item" href="standings.html">League Standings</a>
+            <a class="nav-dd-item" href="season.html">Season Races (MVP &amp; Rookie)</a>
+          </div>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a href="players.html" class="active">Players</a>
+        <div class="nav-dd-menu">
+          <div class="nav-dd-list">
+            <a class="nav-dd-item" href="players.html?view=roster">League Roster</a>
+            <a class="nav-dd-item" href="players.html?view=stats">Player Stats</a>
+          </div>
+        </div>
+      </div>
       <a href="gallery.html">Gallery</a>
     </div>
   </nav>
 
   <h1>Player Profiles</h1>
   <p class="sub">Season statistics update automatically as games are uploaded. Click any player to open their full shooting &amp; match profile.</p>
+
+  
+  <div style="display:flex;gap:10px;margin-bottom:20px;border-bottom:1px solid var(--line);padding-bottom:12px;">
+    <button type="button" class="filter-btn active" id="viewRosterBtn">League Roster</button>
+    <button type="button" class="filter-btn" id="viewStatsBtn">Player Stats</button>
+  </div>
 
   <div class="top-controls">
     <input id="search" type="search" class="search-box" placeholder="Search player name…">
@@ -243,6 +293,31 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 
   <div id="countDisplay" class="count-text">Loading...</div>
   <div id="grid" class="grid">Loading…</div>
+
+  <div id="statsTableWrap" style="display:none;">
+    <div class="table-wrap">
+      <table class="mtable" id="seasonPlayerStatsTable">
+        <thead>
+          <tr>
+            <th style="text-align:left;padding-left:14px;">Player</th>
+            <th style="text-align:left;">Team</th>
+            <th data-sort="gp" style="cursor:pointer;">GP</th>
+            <th data-sort="ppg" style="cursor:pointer;">PPG</th>
+            <th data-sort="rpg" style="cursor:pointer;">RPG</th>
+            <th data-sort="apg" style="cursor:pointer;">APG</th>
+            <th data-sort="spg" style="cursor:pointer;">SPG</th>
+            <th data-sort="bpg" style="cursor:pointer;">BPG</th>
+            <th data-sort="fgPct" style="cursor:pointer;">FG%</th>
+            <th data-sort="tpPct" style="cursor:pointer;">3P%</th>
+            <th data-sort="ftPct" style="cursor:pointer;">FT%</th>
+            <th data-sort="effPg" style="cursor:pointer;">EFF</th>
+          </tr>
+        </thead>
+        <tbody id="seasonPlayerStatsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
 </div>
 
 <div id="modal">
@@ -374,6 +449,75 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     }
   }
 
+  
+  let activeView = urlParams.get('view') === 'stats' ? 'stats' : 'roster';
+  let sortCol = 'ppg';
+  let sortDir = -1;
+
+  function setPlayerView(view) {
+    activeView = view;
+    $('viewRosterBtn').classList.toggle('active', view === 'roster');
+    $('viewStatsBtn').classList.toggle('active', view === 'stats');
+    $('grid').style.display = view === 'roster' ? 'grid' : 'none';
+    $('statsTableWrap').style.display = view === 'stats' ? 'block' : 'none';
+    const nextUrl = new URL(window.location);
+    nextUrl.searchParams.set('view', view);
+    window.history.replaceState({}, '', nextUrl);
+    setPlayerView(activeView);
+  }
+
+  $('viewRosterBtn').addEventListener('click', () => setPlayerView('roster'));
+  $('viewStatsBtn').addEventListener('click', () => setPlayerView('stats'));
+
+  document.querySelectorAll('#seasonPlayerStatsTable th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.sort;
+      if (sortCol === col) sortDir *= -1;
+      else { sortCol = col; sortDir = -1; }
+      render();
+    });
+  });
+
+  function renderPlayerStatsTable(filteredEntries) {
+    const rows = filteredEntries.map(p => {
+      const key = `${p.team}::${p.number}::${norm(p.name)}`;
+      const st = statsByKey[key] || { gp:0, pts:0, reb:0, ast:0, stl:0, blk:0, fgm2:0, fga2:0, fgm3:0, fga3:0, ftm:0, fta:0, eff:0 };
+      const gp = st.gp || 0;
+      const fga = (st.fga2 || 0) + (st.fga3 || 0);
+      const fgm = (st.fgm2 || 0) + (st.fgm3 || 0);
+      return {
+        ...p,
+        gp,
+        ppg: gp ? st.pts / gp : 0,
+        rpg: gp ? st.reb / gp : 0,
+        apg: gp ? st.ast / gp : 0,
+        spg: gp ? st.stl / gp : 0,
+        bpg: gp ? st.blk / gp : 0,
+        effPg: gp ? st.eff / gp : 0,
+        fgPct: fga ? (fgm / fga) * 100 : 0,
+        tpPct: st.fga3 ? (st.fgm3 / st.fga3) * 100 : 0,
+        ftPct: st.fta ? (st.ftm / st.fta) * 100 : 0,
+      };
+    }).sort((a, b) => (a[sortCol] - b[sortCol]) * sortDir || a.name.localeCompare(b.name));
+
+    $('seasonPlayerStatsBody').innerHTML = rows.map(r => `
+      <tr style="cursor:pointer;" onclick="showStats('${esc(r.id)}')">
+        <td style="text-align:left;padding-left:14px;font-weight:700;">#${esc(r.number)} ${esc(r.name)} ${r.rookie ? '<span class="prof-tag">Rookie</span>' : ''}</td>
+        <td style="text-align:left;color:var(--muted);">${esc(r.team)}</td>
+        <td>${r.gp}</td>
+        <td><b>${r.ppg.toFixed(1)}</b></td>
+        <td>${r.rpg.toFixed(1)}</td>
+        <td>${r.apg.toFixed(1)}</td>
+        <td>${r.spg.toFixed(1)}</td>
+        <td>${r.bpg.toFixed(1)}</td>
+        <td>${r.fgPct.toFixed(1)}%</td>
+        <td>${r.tpPct.toFixed(1)}%</td>
+        <td>${r.ftPct.toFixed(1)}%</td>
+        <td><b>${r.effPg.toFixed(1)}</b></td>
+      </tr>
+    `).join('');
+  }
+
   function render(){
     const q = $('search').value.trim().toLowerCase();
     const filtered = entries.filter(p => {
@@ -386,7 +530,8 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     });
 
     $('countDisplay').textContent = `Showing ${filtered.length} player${filtered.length === 1 ? '' : 's'}`;
-    if (!filtered.length){ $('grid').innerHTML = '<div class="empty">No players match.</div>'; return; }
+    if (!filtered.length){ $('grid').innerHTML = '<div class="empty">No players match.</div>'; $('seasonPlayerStatsBody').innerHTML = '<tr><td colspan="12" class="empty">No players match.</td></tr>'; return; }
+    renderPlayerStatsTable(filtered);
 
     $('grid').innerHTML = filtered.map(p => {
       const teamNum = p.team.split(' ')[1];

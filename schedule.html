@@ -176,6 +176,21 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 @media (prefers-color-scheme:dark){button:disabled,.btn[disabled],select:disabled,input:disabled{background:#222c4f;color:#b7c0da}}
 .hero{background:linear-gradient(135deg,rgba(10,31,143,.97),rgba(6,17,107,.98))!important;color:#eef1fa;margin:16px auto 0;border-radius:18px;width:calc(100% - 24px)}
 .hero p,.hero h1{color:#eef1fa;opacity:1}
+
+  /* Multi-item Navbar Hover Dropdowns */
+  .nav-dd-list {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 12px;
+    min-width: 225px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+  }
+
 </style>
 </head>
 <body>
@@ -187,12 +202,40 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     </a>
     <div class="nav-links">
       <a href="index.html">Home</a>
-      <a href="schedule.html" class="active">Schedule</a>
-      <div class="nav-dd"><a href="teams.html">Teams</a><div class="nav-dd-menu"><div class="nav-dd-card" id="teamsDropdownCard"></div></div></div>
-      <a href="standings.html">Standings</a>
-      <a href="results.html">Results</a>
-      <a href="players.html">Players</a>
-      <a href="season.html">Season Races</a>
+      <div class="nav-dd">
+        <a href="results.html" class="active">Results</a>
+        <div class="nav-dd-menu">
+          <div class="nav-dd-list">
+            <a class="nav-dd-item" href="results.html">Game Results &amp; Scores</a>
+            <a class="nav-dd-item" href="schedule.html">Season Schedule</a>
+            <a class="nav-dd-item" href="livestats.html">Live Stats</a>
+          </div>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a href="teams.html">Teams</a>
+        <div class="nav-dd-menu">
+          <div class="nav-dd-card" id="teamsDropdownCard"></div>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a href="standings.html">Standings</a>
+        <div class="nav-dd-menu">
+          <div class="nav-dd-list">
+            <a class="nav-dd-item" href="standings.html">League Standings</a>
+            <a class="nav-dd-item" href="season.html">Season Races (MVP &amp; Rookie)</a>
+          </div>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a href="players.html">Players</a>
+        <div class="nav-dd-menu">
+          <div class="nav-dd-list">
+            <a class="nav-dd-item" href="players.html?view=roster">League Roster</a>
+            <a class="nav-dd-item" href="players.html?view=stats">Player Stats</a>
+          </div>
+        </div>
+      </div>
       <a href="gallery.html">Gallery</a>
     </div>
   </nav>
