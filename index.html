@@ -964,7 +964,9 @@ loadAll(function(){
     fetch('data/games.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
     fetch('data/incoming/index.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
     fetch('schedule.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
-  ]).then(async ([recapData, gamesData, incomingIdx, schedData]) => {
+  ,
+    fetch('data/league-report.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
+  ]).then(async ([recapData, gamesData, incomingIdx, schedData, leagueReport]) => {
     const stories = [];
     const rawList = [];
     if (Array.isArray(incomingIdx)){
@@ -1011,6 +1013,25 @@ loadAll(function(){
         secondaryLabel: 'Team Rosters'
       });
     });
+    if (leagueReport && leagueReport.games_count > 0 && leagueReport.headline) {
+      const potwTxt = leagueReport.player_of_the_week && leagueReport.player_of_the_week.name !== 'N/A'
+        ? `Player of the Week: ${leagueReport.player_of_the_week.name} (${leagueReport.player_of_the_week.team}) — ${leagueReport.player_of_the_week.stat_line}.`
+        : '';
+      const leaderTxt = leagueReport.standings && leagueReport.standings.length
+        ? `Top Standings: ${leagueReport.standings.slice(0,3).map(r => `#${r.rank} ${r.team} (${r.w}-${r.l})`).join(' · ')}.`
+        : '';
+      stories.unshift({
+        badge: 'WEEKLY LEAGUE REPORT',
+        matchup: 'Season 3 Desk',
+        headline: leagueReport.headline,
+        dateLabel: 'Auto-Generated Report',
+        primaryUrl: 'standings.html',
+        primaryLabel: 'Standings',
+        secondaryUrl: 'players.html?view=stats',
+        secondaryLabel: 'Player Stats',
+        paragraphs: [leagueReport.summary, potwTxt, leaderTxt].filter(Boolean)
+      });
+    }
     renderNews(stories);
   });
 })();
