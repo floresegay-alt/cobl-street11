@@ -239,7 +239,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
           <div class="nav-dd-list">
             <a class="nav-dd-item" href="results.html">Game Results &amp; Scores</a>
             <a class="nav-dd-item" href="schedule.html">Season Schedule</a>
-            <a class="nav-dd-item" href="livestats.html">Live Stats</a>
+            <a class="nav-dd-item" href="boxscore.html">Live Stats</a>
           </div>
         </div>
       </div>
@@ -463,8 +463,9 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     const nextUrl = new URL(window.location);
     nextUrl.searchParams.set('view', view);
     window.history.replaceState({}, '', nextUrl);
-    setPlayerView(activeView);
   }
+
+  setPlayerView(activeView);
 
   $('viewRosterBtn').addEventListener('click', () => setPlayerView('roster'));
   $('viewStatsBtn').addEventListener('click', () => setPlayerView('stats'));
