@@ -291,6 +291,61 @@ footer{margin-top:20px}
   :root[data-theme="dark"] .hl-btn:hover,:root[data-theme="dark"] .hl-btn.on{color:var(--yellow)}
   .hl-meta{font-size:11px;font-weight:400;color:var(--muted)}
   @media (max-width:900px){.news-shell{grid-template-columns:1fr}.news-strip{grid-template-columns:1fr}}
+
+  /* Featured Players NBA-Style Report */
+  .fp-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .fp-actions .btn{margin:0}
+  .fp-wrap{margin-top:24px;display:grid;gap:18px}
+  .fp-hero{background:linear-gradient(135deg,#0a1f8f 0%,#06116b 100%);color:#fff;border:1px solid rgba(255,214,10,.38);border-radius:18px;padding:24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:center;box-shadow:0 14px 36px rgba(6,17,107,.22)}
+  .fp-badge{display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:#0b1330;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
+  .fp-head{display:flex;align-items:center;gap:16px;margin-top:14px}
+  .fp-avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--yellow);background:#0b1330;flex-shrink:0}
+  .fp-avatar-fb{width:76px;height:76px;border-radius:50%;border:3px solid var(--yellow);display:none;align-items:center;justify-content:center;font-family:Anton,Impact,sans-serif;font-size:26px;flex-shrink:0}
+  .fp-name{font-family:Anton,Impact,sans-serif;font-size:clamp(26px,3.2vw,36px);line-height:1.02;letter-spacing:.02em;text-transform:uppercase}
+  .fp-meta{font-size:13px;color:rgba(255,255,255,.82);margin-top:4px;font-weight:600}
+  .fp-report{margin-top:14px;font-size:14px;line-height:1.6;color:rgba(255,255,255,.92);border-left:3px solid var(--yellow);padding-left:12px}
+  .fp-stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .fp-stat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 10px;text-align:center}
+  .fp-stat b{display:block;font-family:Anton,Impact,sans-serif;font-size:24px;color:var(--yellow);line-height:1.05}
+  .fp-stat span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.78);margin-top:4px;font-weight:700}
+  .fp-ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .fp-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:10px;transition:transform .15s ease,border-color .15s ease}
+  .fp-card:hover{transform:translateY(-2px);border-color:var(--blue)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fp-card:hover{border-color:var(--yellow)}}
+  :root[data-theme="dark"] .fp-card:hover{border-color:var(--yellow)}
+  .fp-card-top{display:flex;align-items:center;gap:10px}
+  .fp-rank{width:28px;height:28px;border-radius:8px;background:var(--blue);color:#fff;font-family:Anton,Impact,sans-serif;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  .fp-card:first-child .fp-rank{background:var(--yellow);color:#0b1330}
+  .fp-mini-av{width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid var(--line);flex-shrink:0}
+  .fp-mini-fb{width:38px;height:38px;border-radius:50%;display:none;align-items:center;justify-content:center;font-family:Anton,Impact,sans-serif;font-size:13px;flex-shrink:0}
+  .fp-card-name{font-weight:800;font-size:14px;line-height:1.2}
+  .fp-card-team{font-size:12px;color:var(--muted);font-weight:600}
+  .fp-card-line{font-size:12.5px;font-weight:700;color:var(--blue)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fp-card-line{color:var(--yellow)}}
+  :root[data-theme="dark"] .fp-card-line{color:var(--yellow)}
+  .fp-card-note{font-size:12.5px;color:var(--muted);line-height:1.45}
+  .fp-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .fp-cat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .fp-cat-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .fp-cat-val{font-family:Anton,Impact,sans-serif;font-size:24px;color:var(--blue);margin:4px 0 2px;line-height:1.05}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fp-cat-val{color:var(--yellow)}}
+  :root[data-theme="dark"] .fp-cat-val{color:var(--yellow)}
+  .fp-cat-who{font-size:13px;font-weight:700}
+  .fp-empty{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;color:var(--muted);font-size:14px;line-height:1.55}
+  @media (max-width:860px){.fp-hero{grid-template-columns:1fr}.fp-cats{grid-template-columns:1fr 1fr}}
+  @media (max-width:520px){.fp-cats{grid-template-columns:1fr}.fp-stats-grid{grid-template-columns:repeat(2,1fr)}}
+
+
+  .fp-poster-box{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;align-items:center}
+  .fp-poster-canvas-wrap{position:relative;width:100%;aspect-ratio:4/5;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#06116b;box-shadow:0 14px 32px rgba(0,0,0,.22)}
+  .fp-poster-canvas-wrap canvas{width:100%;height:100%;display:block}
+  .fp-poster-controls{display:flex;flex-direction:column;gap:12px}
+  .fp-poster-controls h3{margin:0;font-family:Anton,Impact,sans-serif;font-size:26px;letter-spacing:.02em;text-transform:uppercase}
+  .fp-poster-controls p{margin:0;font-size:14px;color:var(--muted);line-height:1.55}
+  .fp-poster-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .fp-select{padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:13px;font-weight:600}
+  @media (max-width:860px){.fp-poster-box{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -453,9 +508,16 @@ footer{margin-top:20px}
   </section>
 
   <section id="players">
-    <h2>Players</h2>
-    <p class="lead">Meet the Season 3 players. Browse every team, search by name or jersey number, and filter by position.</p>
-    <a class="btn" style="margin-left:0" href="https://floresegay-alt.github.io/cobl-street11/players.html">View All Players</a>
+    <h2>Featured Players</h2>
+    <p class="lead">Season 3 league leaders and MVP race frontrunners ranked by team standings, box score production, and overall efficiency.</p>
+    <div class="fp-actions">
+      <a class="btn" href="https://floresegay-alt.github.io/cobl-street11/players.html">View All Players</a>
+      <a class="btn" style="background:var(--blue);color:#fff" href="players.html?view=stats">Player Stats</a>
+      <a class="btn" style="background:var(--surface);color:var(--text);border:1px solid var(--line)" href="season.html">MVP &amp; Rookie Race</a>
+    </div>
+    <div class="fp-wrap" id="featuredPlayersBoard">
+      <div class="fp-empty">Loading Season 3 player leaders and scouting reports…</div>
+    </div>
   </section>
 
 <section id="join">
@@ -953,5 +1015,430 @@ loadAll(function(){
   });
 })();
 </script>
+
+<script>
+(function(){
+  const board = document.getElementById('featuredPlayersBoard');
+  if (!board) return;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const OFFICIAL = {1:'Team 1 - Green',2:'Team 2 - Black',3:'Team 3 - White Kingsmen',4:'Team 4 - Blue',5:'Team 5 - Orange',6:'Team 6 - Red',7:'Team 7 - Team Aurum',8:'Team 8 - Gray',9:'Team 9 - Kumpadres',10:'Team 10 - SEASL - Purple',11:'Team 11 - Maroon'};
+  const TEAM_COLORS = {1:['#22c55e','#fff'],2:['#111111','#fff'],3:['#ffffff','#0b1330'],4:['#1b3fd8','#fff'],5:['#f97316','#fff'],6:['#ef4444','#fff'],7:['#eab308','#0b1330'],8:['#6b7280','#fff'],9:['#ec4899','#fff'],10:['#7c3aed','#fff'],11:['#7f1d1d','#fff']};
+
+  function resolveTeam(raw) {
+    const s = String(raw || '').trim();
+    const m = s.match(/team\s*(\d+)/i);
+    if (m && OFFICIAL[+m[1]]) return OFFICIAL[+m[1]];
+    return s;
+  }
+  function teamNum(name) {
+    const m = String(name || '').match(/team\s*(\d+)/i);
+    return m ? +m[1] : 0;
+  }
+  async function getJson(paths) {
+    for (const p of paths) {
+      try {
+        const r = await fetch(p + '?t=' + Date.now(), { cache: 'no-store' });
+        if (r.ok) return await r.json();
+      } catch {}
+    }
+    return null;
+  }
+
+  function extractGames(seasonData, gamesData, incomingGames) {
+    const out = [];
+    const seen = new Set();
+    const pushGame = g => {
+      if (!g) return;
+      const status = String(g.status || (g.gameOver ? 'final' : 'final')).toLowerCase();
+      if (status !== 'final' && !g.gameOver) return;
+      const home = resolveTeam(g.home || g.teams?.A?.name);
+      const away = resolveTeam(g.away || g.teams?.B?.name);
+      if (!home || !away) return;
+      const date = g.date || g.meta?.date || '';
+      const key = g.id || `${date}::${home}::${away}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+
+      let box = Array.isArray(g.boxScore) ? g.boxScore : [];
+      let homeScore = g.homeScore, awayScore = g.awayScore;
+      if (!box.length && g.teams?.A?.players && g.teams?.B?.players) {
+        const mapSide = (side, tName) => (side.players || []).map(p => {
+          const pts = (p.fgm2||0)*2 + (p.fgm3||0)*3 + (p.ftm||0) + (p.manualPts||0);
+          const reb = (p.oreb||0) + (p.dreb||0);
+          const fgm = (p.fgm2||0) + (p.fgm3||0);
+          const fga = (p.fga2||0) + (p.fga3||0);
+          const eff = pts + reb + (p.ast||0) + (p.stl||0) + (p.blk||0) - (fga - fgm) - ((p.fta||0) - (p.ftm||0)) - (p.to||0);
+          return { team: tName, number: p.num ?? p.number ?? '', name: p.name, min: Math.floor((p.secondsPlayed||0)/60), pts, reb, ast: p.ast||0, stl: p.stl||0, blk: p.blk||0, to: p.to||0, fgm2: p.fgm2||0, fga2: p.fga2||0, fgm3: p.fgm3||0, fga3: p.fga3||0, ftm: p.ftm||0, fta: p.fta||0, eff };
+        });
+        const hBox = mapSide(g.teams.A, home);
+        const aBox = mapSide(g.teams.B, away);
+        box = [...hBox, ...aBox];
+        if (homeScore == null) homeScore = hBox.reduce((s,x)=>s+x.pts, 0);
+        if (awayScore == null) awayScore = aBox.reduce((s,x)=>s+x.pts, 0);
+      }
+      out.push({ id: key, date, home, away, homeScore: +homeScore||0, awayScore: +awayScore||0, boxScore: box, playByPlay: Array.isArray(g.playByPlay) ? g.playByPlay : [] });
+    };
+    (seasonData?.games || []).forEach(pushGame);
+    (Array.isArray(gamesData) ? gamesData : (gamesData?.games || [])).forEach(pushGame);
+    (incomingGames || []).forEach(pushGame);
+    return out;
+  }
+
+  (async () => {
+    const [seasonData, gamesData, incIndex] = await Promise.all([
+      getJson(['season-stats.json', 'season_stats.json']),
+      getJson(['data/games.json']),
+      getJson(['data/incoming/index.json'])
+    ]);
+    let incomingGames = [];
+    if (Array.isArray(incIndex) && incIndex.length) {
+      incomingGames = (await Promise.all(incIndex.slice(0, 20).map(f => getJson(['data/incoming/' + f])))).filter(Boolean);
+    }
+    const games = extractGames(seasonData, gamesData, incomingGames);
+    if (!games.length) {
+      board.innerHTML = '<div class="fp-empty"><b>Season 3 Leaders Watch:</b> Official player leaderboards, standings-weighted MVP rankings, and play-by-play performance reports will appear here as soon as Season 3 box scores are recorded.</div>';
+      return;
+    }
+
+    // 1. Compute team standings
+    const standings = {};
+    Object.values(OFFICIAL).forEach(t => standings[t] = { team: t, w: 0, l: 0, pf: 0, pa: 0 });
+    games.forEach(g => {
+      if (!standings[g.home]) standings[g.home] = { team: g.home, w: 0, l: 0, pf: 0, pa: 0 };
+      if (!standings[g.away]) standings[g.away] = { team: g.away, w: 0, l: 0, pf: 0, pa: 0 };
+      standings[g.home].pf += g.homeScore; standings[g.home].pa += g.awayScore;
+      standings[g.away].pf += g.awayScore; standings[g.away].pa += g.homeScore;
+      if (g.homeScore > g.awayScore) { standings[g.home].w++; standings[g.away].l++; }
+      else if (g.awayScore > g.homeScore) { standings[g.away].w++; standings[g.home].l++; }
+    });
+    const rankedTeams = Object.values(standings)
+      .map(s => ({ ...s, gp: s.w + s.l, pct: (s.w + s.l) ? s.w / (s.w + s.l) : 0, diff: s.pf - s.pa }))
+      .sort((a,b) => b.pct - a.pct || b.w - a.w || b.diff - a.diff);
+    const teamRankMap = {};
+    rankedTeams.forEach((t, i) => { teamRankMap[t.team] = { ...t, rank: i + 1 }; });
+
+    // 2. Tally player box scores + play-by-play highlights
+    const players = new Map();
+    games.forEach(g => {
+      const pbp = g.playByPlay || [];
+      (g.boxScore || []).forEach(p => {
+        const team = resolveTeam(p.team);
+        const key = `${team}::${p.number}::${String(p.name||'').trim().toLowerCase()}`;
+        if (!players.has(key)) {
+          players.set(key, {
+            team, number: p.number, name: p.name, gp: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, to: 0,
+            fgm2: 0, fga2: 0, fgm3: 0, fga3: 0, ftm: 0, fta: 0, eff: 0, bestPts: 0, pbpPlays: 0, pbpThrees: 0, pbpClutch: 0
+          });
+        }
+        const row = players.get(key);
+        row.gp++;
+        row.pts += p.pts||0; row.reb += p.reb||0; row.ast += p.ast||0;
+        row.stl += p.stl||0; row.blk += p.blk||0; row.to += p.to||0;
+        row.fgm2 += p.fgm2||0; row.fga2 += p.fga2||0; row.fgm3 += p.fgm3||0; row.fga3 += p.fga3||0;
+        row.ftm += p.ftm||0; row.fta += p.fta||0; row.eff += p.eff||0;
+        if ((p.pts||0) > row.bestPts) row.bestPts = p.pts||0;
+
+        // Match play-by-play events
+        pbp.forEach(ev => {
+          const numMatch = ev.playerNum != null && String(ev.playerNum) === String(p.number);
+          const nameMatch = ev.playerName && String(ev.playerName).trim().toLowerCase() === String(p.name||'').trim().toLowerCase();
+          if (numMatch || nameMatch) {
+            row.pbpPlays++;
+            const d = String(ev.desc || '').toLowerCase();
+            if (d.includes('3pt') || d.includes('three')) row.pbpThrees++;
+            if (String(ev.time || '').includes('Q4') || String(ev.time || '').includes('OT')) row.pbpClutch++;
+          }
+        });
+      });
+    });
+
+    const list = Array.from(players.values()).filter(p => p.gp > 0).map(p => {
+      const fga = p.fga2 + p.fga3, fgm = p.fgm2 + p.fgm3;
+      const fgPct = fga ? (fgm / fga) * 100 : 0;
+      const ppg = p.pts / p.gp, rpg = p.reb / p.gp, apg = p.ast / p.gp, spg = p.stl / p.gp, bpg = p.blk / p.gp, effPg = p.eff / p.gp;
+      const tr = teamRankMap[p.team] || { rank: 11, w: 0, l: 0, pct: 0 };
+      const standingBonus = tr.pct * 6 + Math.max(0, 12 - tr.rank) * 0.45;
+      const composite = effPg + ppg * 0.25 + standingBonus;
+      return { ...p, fgPct, ppg, rpg, apg, spg, bpg, effPg, tr, composite };
+    }).sort((a,b) => b.composite - a.composite || b.effPg - a.effPg || b.ppg - a.ppg);
+
+    if (!list.length) {
+      board.innerHTML = '<div class="fp-empty"><b>Season 3 Leaders Watch:</b> Player leaderboards and performance reports will appear once final box scores are published.</div>';
+      return;
+    }
+
+    const top = list[0];
+    const topTid = teamNum(top.team);
+    const [topBg, topFg] = TEAM_COLORS[topTid] || ['#1b3fd8','#fff'];
+    const topImg = topTid ? `img/players/${topTid}-${top.number}.jpg` : '';
+    const ord = n => n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`;
+    const pbpClause = top.pbpClutch > 0
+      ? ` Play-by-play logs highlight ${top.pbpClutch} fourth-quarter/overtime impact play${top.pbpClutch===1?'':'s'} across ${top.gp} game${top.gp===1?'':'s'}.`
+      : (top.pbpPlays > 0 ? ` Logged ${top.pbpPlays} tracked play-by-play impact moments across ${top.gp} appearance${top.gp===1?'':'s'}.` : '');
+    const report = `${top.name} (#${top.number}) sets the Season 3 pace for ${ord(top.tr.rank)}-place ${top.team} (${top.tr.w}-${top.tr.l}), averaging ${top.ppg.toFixed(1)} PPG, ${top.rpg.toFixed(1)} RPG, and ${top.apg.toFixed(1)} APG on ${top.fgPct.toFixed(1)}% shooting with a league-leading ${top.effPg.toFixed(1)} EFF per game (season high ${top.bestPts} PTS).${pbpClause}`;
+
+    const leaderPts = [...list].sort((a,b) => b.ppg - a.ppg)[0];
+    const leaderReb = [...list].sort((a,b) => b.rpg - a.rpg)[0];
+    const leaderAst = [...list].sort((a,b) => b.apg - a.apg)[0];
+    const leaderEff = [...list].sort((a,b) => b.effPg - a.effPg)[0];
+
+    const ladderHtml = list.slice(0, 5).map((p, idx) => {
+      const tid = teamNum(p.team);
+      const [bg, fg] = TEAM_COLORS[tid] || ['#1b3fd8','#fff'];
+      const img = tid ? `img/players/${tid}-${p.number}.jpg` : '';
+      const note = `Anchoring ${ord(p.tr.rank)}-place ${p.team} (${p.tr.w}-${p.tr.l}) on ${p.fgPct.toFixed(1)}% FG${p.spg + p.bpg >= 1.5 ? ` and ${(p.spg + p.bpg).toFixed(1)} stocks/G` : ''}.`;
+      return `
+        <a class="fp-card" href="players.html?view=stats">
+          <div class="fp-card-top">
+            <span class="fp-rank">#${idx + 1}</span>
+            ${img ? `<img class="fp-mini-av" src="${img}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">` : ''}
+            <span class="fp-mini-fb" style="${img?'':'display:inline-flex;'}background:${bg};color:${fg};${bg==='#ffffff'?'border:1px solid #cbd5e1':''}">#${esc(p.number)}</span>
+            <div>
+              <div class="fp-card-name">${esc(p.name)}</div>
+              <div class="fp-card-team">${esc(p.team)} &middot; ${p.tr.w}-${p.tr.l}</div>
+            </div>
+          </div>
+          <div class="fp-card-line">${p.ppg.toFixed(1)} PPG &middot; ${p.rpg.toFixed(1)} RPG &middot; ${p.apg.toFixed(1)} APG &middot; ${p.effPg.toFixed(1)} EFF</div>
+          <div class="fp-card-note">${esc(note)}</div>
+        </a>`;
+    }).join('');
+
+    board.innerHTML = `
+      <div class="fp-hero">
+        <div>
+          <span class="fp-badge">&#9733; #1 MVP Pace &middot; ${ord(top.tr.rank)} in Standings (${top.tr.w}-${top.tr.l})</span>
+          <div class="fp-head">
+            ${topImg ? `<img class="fp-avatar" src="${topImg}" alt="${esc(top.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
+            <div class="fp-avatar-fb" style="${topImg?'':'display:flex;'}background:${topBg};color:${topFg}">#${esc(top.number)}</div>
+            <div>
+              <div class="fp-name">${esc(top.name)}</div>
+              <div class="fp-meta">#${esc(top.number)} &middot; ${esc(top.team)} &middot; ${top.gp} GP</div>
+            </div>
+          </div>
+          <p class="fp-report">${esc(report)}</p>
+        </div>
+        <div class="fp-stats-grid">
+          <div class="fp-stat"><b>${top.ppg.toFixed(1)}</b><span>PPG</span></div>
+          <div class="fp-stat"><b>${top.rpg.toFixed(1)}</b><span>RPG</span></div>
+          <div class="fp-stat"><b>${top.apg.toFixed(1)}</b><span>APG</span></div>
+          <div class="fp-stat"><b>${top.fgPct.toFixed(1)}%</b><span>FG%</span></div>
+          <div class="fp-stat"><b>${top.effPg.toFixed(1)}</b><span>EFF / G</span></div>
+          <div class="fp-stat"><b>${top.tr.w}-${top.tr.l}</b><span>Team W-L</span></div>
+        </div>
+      </div>
+      <div class="fp-ladder">${ladderHtml}</div>
+      <div class="fp-cats">
+        <div class="fp-cat"><div class="fp-cat-lbl">Scoring Leader</div><div class="fp-cat-val">${leaderPts.ppg.toFixed(1)} PPG</div><div class="fp-cat-who">${esc(leaderPts.name)} (${esc(leaderPts.team)})</div></div>
+        <div class="fp-cat"><div class="fp-cat-lbl">Rebounding Leader</div><div class="fp-cat-val">${leaderReb.rpg.toFixed(1)} RPG</div><div class="fp-cat-who">${esc(leaderReb.name)} (${esc(leaderReb.team)})</div></div>
+        <div class="fp-cat"><div class="fp-cat-lbl">Playmaking Leader</div><div class="fp-cat-val">${leaderAst.apg.toFixed(1)} APG</div><div class="fp-cat-who">${esc(leaderAst.name)} (${esc(leaderAst.team)})</div></div>
+        <div class="fp-cat"><div class="fp-cat-lbl">Efficiency Leader</div><div class="fp-cat-val">${leaderEff.effPg.toFixed(1)} EFF</div><div class="fp-cat-who">${esc(leaderEff.name)} (${esc(leaderEff.team)})</div></div>
+      </div>
+      <div class="fp-poster-box">
+        <div class="fp-poster-canvas-wrap"><canvas id="fpPosterCanvas" width="1080" height="1350"></canvas></div>
+        <div class="fp-poster-controls">
+          <h3>Weekly Top 5 Poster</h3>
+          <p>Auto-generated 4:5 poster featuring the current Top 5 players, jersey numbers, and headline stats from Season 3 standings and box scores.</p>
+          <div class="fp-poster-row">
+            <select id="fpConceptSelect" class="fp-select" aria-label="Poster Concept">
+              <option value="0">1. Night Street Court</option>
+              <option value="1">2. Championship Arena</option>
+              <option value="2">3. Retro 90s Trading Card</option>
+              <option value="3">4. Cyberpunk City</option>
+              <option value="4">5. Film Noir B&amp;W + Red</option>
+              <option value="5">6. Anime-Inspired Action</option>
+              <option value="6">7. Sunset Playground</option>
+              <option value="7">8. Superhero One-Sheet</option>
+              <option value="8">9. Streetwear Magazine Cover</option>
+            </select>
+            <button type="button" class="btn" id="fpDownloadPosterBtn" style="margin:0">Download Poster (PNG)</button>
+            <button type="button" class="btn" id="fpCopyPromptBtn" style="margin:0;background:var(--blue);color:#fff">Copy AI Prompt</button>
+          </div>
+          <span id="fpCopyStatus" style="font-size:12px;color:var(--muted);min-height:18px"></span>
+        </div>
+      </div>`;
+    renderFeaturedPoster(list.slice(0, 5));
+  })();
+
+  function renderFeaturedPoster(top5) {
+    const canvas = document.getElementById('fpPosterCanvas');
+    const sel = document.getElementById('fpConceptSelect');
+    const dlBtn = document.getElementById('fpDownloadPosterBtn');
+    const cpBtn = document.getElementById('fpCopyPromptBtn');
+    const cpStat = document.getElementById('fpCopyStatus');
+    if (!canvas || !top5.length) return;
+    const ctx = canvas.getContext('2d');
+
+    const CONCEPTS = [
+      { name: 'Night Street Court', bg1: '#070b24', bg2: '#0f2557', accent: '#ffd60a', text: '#ffffff', sub: '#93c5fd' },
+      { name: 'Championship Arena', bg1: '#0a1f8f', bg2: '#040b3c', accent: '#ffd60a', text: '#ffffff', sub: '#fde68a' },
+      { name: 'Retro 90s Trading Card', bg1: '#1e1b4b', bg2: '#7c2d12', accent: '#facc15', text: '#ffffff', sub: '#fed7aa' },
+      { name: 'Cyberpunk City', bg1: '#090d1f', bg2: '#3b0764', accent: '#22d3ee', text: '#ffffff', sub: '#f472b6' },
+      { name: 'Film Noir B&W + Red', bg1: '#09090b', bg2: '#27272a', accent: '#ef4444', text: '#ffffff', sub: '#d4d4d8' },
+      { name: 'Anime-Inspired Action', bg1: '#0c1445', bg2: '#1d4ed8', accent: '#fde047', text: '#ffffff', sub: '#bfdbfe' },
+      { name: 'Sunset Playground', bg1: '#431407', bg2: '#9a3412', accent: '#fbbf24', text: '#fff7ed', sub: '#fdba74' },
+      { name: 'Superhero One-Sheet', bg1: '#0f172a', bg2: '#1e3a8a', accent: '#f59e0b', text: '#ffffff', sub: '#fca5a5' },
+      { name: 'Streetwear Magazine Cover', bg1: '#111827', bg2: '#030712', accent: '#ffd60a', text: '#ffffff', sub: '#e5e7eb' }
+    ];
+
+    const weekNum = Math.max(1, Math.ceil((new Date() - new Date(new Date().getFullYear(), 0, 1)) / 604800000));
+    const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    sel.value = String(weekNum % CONCEPTS.length);
+
+    function loadImg(src) {
+      return new Promise(res => {
+        if (!src) return res(null);
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => res(im);
+        im.onerror = () => res(null);
+        im.src = src;
+      });
+    }
+
+    async function draw() {
+      const c = CONCEPTS[+sel.value || 0];
+      const W = 1080, H = 1350;
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, c.bg1);
+      g.addColorStop(1, c.bg2);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      // Spotlight glow
+      const rg = ctx.createRadialGradient(W/2, 560, 40, W/2, 560, 560);
+      rg.addColorStop(0, c.accent + '44');
+      rg.addColorStop(1, 'transparent');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Frame border
+      ctx.strokeStyle = c.accent;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(26, 26, W - 52, H - 52);
+
+      // Header branding
+      ctx.fillStyle = c.accent;
+      ctx.font = 'bold 28px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('COBL x STREET 11 BASKETBALL', W/2, 86);
+
+      ctx.fillStyle = c.text;
+      ctx.font = 'bold 74px Anton, Impact, sans-serif';
+      ctx.fillText('SEASON 3 FEATURED PLAYERS', W/2, 168);
+
+      ctx.fillStyle = c.sub;
+      ctx.font = 'bold 24px Arial, sans-serif';
+      ctx.fillText(`TOP RANKINGS COMBINE  •  ${dateStr.toUpperCase()}  •  ${c.name.toUpperCase()}`, W/2, 212);
+
+      // Layout: #1 center largest, #2/#3 flanks, #4/#5 behind
+      const slots = [
+        { idx: 3, x: 310, y: 470, r: 105 },
+        { idx: 4, x: 770, y: 470, r: 105 },
+        { idx: 1, x: 225, y: 745, r: 130 },
+        { idx: 2, x: 855, y: 745, r: 130 },
+        { idx: 0, x: 540, y: 675, r: 175 }
+      ];
+
+      const imgs = await Promise.all(top5.map(p => {
+        const tid = teamNum(p.team);
+        return loadImg(tid ? `img/players/${tid}-${p.number}.jpg` : '');
+      }));
+
+      for (const s of slots) {
+        const p = top5[s.idx];
+        if (!p) continue;
+        const tid = teamNum(p.team);
+        const [tBg, tFg] = TEAM_COLORS[tid] || ['#1b3fd8', '#fff'];
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.fillStyle = tBg;
+        ctx.fill();
+        ctx.clip();
+
+        if (imgs[s.idx]) {
+          const im = imgs[s.idx];
+          const sc = Math.max((s.r*2)/im.width, (s.r*2)/im.height);
+          ctx.drawImage(im, s.x - (im.width*sc)/2, s.y - (im.height*sc)/2, im.width*sc, im.height*sc);
+        } else {
+          ctx.fillStyle = tFg;
+          ctx.font = `bold ${Math.round(s.r*0.68)}px Anton, Impact, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('#' + p.number, s.x, s.y);
+        }
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.strokeStyle = s.idx === 0 ? c.accent : '#ffffff';
+        ctx.lineWidth = s.idx === 0 ? 10 : 6;
+        ctx.stroke();
+
+        // Rank pill
+        ctx.fillStyle = s.idx === 0 ? c.accent : '#0b1330';
+        ctx.beginPath();
+        ctx.roundRect(s.x - 42, s.y - s.r - 18, 84, 38, 19);
+        ctx.fill();
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = s.idx === 0 ? '#0b1330' : '#ffffff';
+        ctx.font = 'bold 22px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('#' + (s.idx + 1), s.x, s.y - s.r + 1);
+      }
+
+      // Bottom roster & stats strip
+      ctx.fillStyle = 'rgba(0,0,0,0.58)';
+      ctx.beginPath();
+      ctx.roundRect(56, 945, W - 112, 345, 22);
+      ctx.fill();
+      ctx.strokeStyle = c.accent + '88';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      top5.forEach((p, i) => {
+        const y = 998 + i * 62;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = i === 0 ? c.accent : '#ffffff';
+        ctx.font = 'bold 28px Anton, Impact, sans-serif';
+        ctx.fillText(`#${i + 1}  ${String(p.name || '').toUpperCase()}  (#${p.number})`, 90, y);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = c.sub;
+        ctx.font = 'bold 23px Arial, sans-serif';
+        ctx.fillText(`${p.ppg.toFixed(1)} PPG • ${p.rpg.toFixed(1)} RPG • ${p.apg.toFixed(1)} APG • ${p.effPg.toFixed(1)} EFF`, W - 90, y);
+      });
+    }
+
+    sel.addEventListener('change', draw);
+    dlBtn.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = `cobl-street11-featured-players-${new Date().toISOString().slice(0,10)}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+    cpBtn.addEventListener('click', async () => {
+      const cName = CONCEPTS[+sel.value || 0].name;
+      const lines = top5.map((p, i) => `#${i+1} ${p.name} (#${p.number}, ${p.team} ${p.tr.w}-${p.tr.l}) — ${p.ppg.toFixed(1)} PPG, ${p.rpg.toFixed(1)} RPG, ${p.apg.toFixed(1)} APG, ${p.effPg.toFixed(1)} EFF`).join('\n');
+      const promptTxt = `You are the creative director for COBL x Street 11. Create ONE vertical 4:5 cinematic NBA-style poster (${cName}) of our Top 5 Featured Players:\n${lines}\n\nComposition: #1 largest in center, #2 and #3 on flanks, #4 and #5 behind. Show "COBL x Street 11" prominently, headline "SEASON 3 FEATURED PLAYERS", tagline "TOP RANKINGS COMBINE", and date ${dateStr}.`;
+      try {
+        await navigator.clipboard.writeText(promptTxt);
+        cpStat.textContent = 'Poster prompt copied with live Top 5 stats.';
+      } catch {
+        cpStat.textContent = 'Copy failed — please allow clipboard access.';
+      }
+    });
+    draw();
+  }
+
+})();
+</script>
+
 </body>
 </html>
