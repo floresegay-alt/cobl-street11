@@ -39,7 +39,7 @@ OFFICIAL = {
     1: "Team 1 - Green",
     2: "Team 2 - Black",
     3: "Team 3 - White",
-    4: "Team 4 - Blue",
+    4: "Team 4 - Blue Lions",
     5: "Team 5 - Orange",
     6: "Team 6 - Red Rebels",
     7: "Team 7 - Gold",
