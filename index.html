@@ -811,7 +811,7 @@ loadAll(function(){
     [3,'Team 3 - White Kingsmen','#ffffff','#0b1330'],
     [4,'Team 4 - Blue','#1b3fd8','#fff'],
     [5,'Team 5 - Orange','#f97316','#fff'],
-    [6,'Team 6 - Red','#ef4444','#fff'],
+    [6,'Team 6 - Red Rebels','#ef4444','#fff'],
     [7,'Team 7 - Team Aurum','#eab308','#0b1330'],
     [8,'Team 8 - Gray','#9ca3af','#fff'],
     [9,'Team 9 - Kumpadres','#14b8a6','#fff'],
@@ -830,7 +830,7 @@ loadAll(function(){
 
 <script>
 (function(){
-  const OFFICIAL={1:'Team 1 - Green',2:'Team 2 - Black',3:'Team 3 - White Kingsmen',4:'Team 4 - Blue',5:'Team 5 - Orange',6:'Team 6 - Red',7:'Team 7 - Team Aurum',8:'Team 8 - Gray',9:'Team 9 - Kumpadres',10:'Team 10 - Purple',11:'Team 11 - Maroon'};
+  const OFFICIAL={1:'Team 1 - Green',2:'Team 2 - Black',3:'Team 3 - White Kingsmen',4:'Team 4 - Blue',5:'Team 5 - Orange',6:'Team 6 - Red Rebels',7:'Team 7 - Team Aurum',8:'Team 8 - Gray',9:'Team 9 - Kumpadres',10:'Team 10 - Purple',11:'Team 11 - Maroon'};
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const teamIdOf = name => { const m = String(name||'').match(/Team\s*(\d+)/i); return m ? +m[1] : null; };
   const shortName = name => String(name||'TBD').replace(/^Team\s*\d+\s*-\s*/i, '');
@@ -1048,7 +1048,7 @@ loadAll(function(){
   const board = document.getElementById('featuredPlayersBoard');
   if (!board) return;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const OFFICIAL = {1:'Team 1 - Green',2:'Team 2 - Black',3:'Team 3 - White Kingsmen',4:'Team 4 - Blue',5:'Team 5 - Orange',6:'Team 6 - Red',7:'Team 7 - Team Aurum',8:'Team 8 - Gray',9:'Team 9 - Kumpadres',10:'Team 10 - SEASL - Purple',11:'Team 11 - Maroon'};
+  const OFFICIAL = {1:'Team 1 - Green',2:'Team 2 - Black',3:'Team 3 - White Kingsmen',4:'Team 4 - Blue',5:'Team 5 - Orange',6:'Team 6 - Red Rebels',7:'Team 7 - Team Aurum',8:'Team 8 - Gray',9:'Team 9 - Kumpadres',10:'Team 10 - SEASL - Purple',11:'Team 11 - Maroon'};
   const TEAM_COLORS = {1:['#22c55e','#fff'],2:['#111111','#fff'],3:['#ffffff','#0b1330'],4:['#1b3fd8','#fff'],5:['#f97316','#fff'],6:['#ef4444','#fff'],7:['#eab308','#0b1330'],8:['#6b7280','#fff'],9:['#ec4899','#fff'],10:['#7c3aed','#fff'],11:['#7f1d1d','#fff']};
 
   function resolveTeam(raw) {
