@@ -299,7 +299,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 <footer><div class="wrap">&copy; 2026 COBL Committee · <a href="results.html">Results</a></div></footer>
 
 <script>
-const OFFICIAL={1:'Team 1 - Green',2:'Team 2 - Black',3:'Team 3 - White Kingsmen',4:'Team 4 - Blue',5:'Team 5 - Orange',6:'Team 6 - Red Rebels',7:'Team 7 - Team Aurum',8:'Team 8 - Gray',9:'Team 9 - Kumpadres',10:'Team 10 - Purple',11:'Team 11 - Maroon'};
+const OFFICIAL={1:'Team 1 - Green',2:'Team 2 - Black',3:'Team 3 - White Kingsmen',4:'Team 4 - Blue Lions',5:'Team 5 - Orange',6:'Team 6 - Red Rebels',7:'Team 7 - Team Aurum',8:'Team 8 - Gray',9:'Team 9 - Kumpadres',10:'Team 10 - Purple',11:'Team 11 - Maroon'};
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function teamName(id,fallback){if(id&&OFFICIAL[id])return OFFICIAL[id];return fallback||(id?('Team '+id):'TBD');}
 function teamLink(id,label){if(!id)return esc(label||'TBD');return '<a class="team-link" href="players.html?team='+id+'">'+logoBadge(id)+'<span>'+esc(label||teamName(id))+'</span></a>';}
@@ -568,7 +568,7 @@ Promise.all([
     [1,'Team 1 - Green','#22c55e','#fff'],
     [2,'Team 2 - Black','#111111','#fff'],
     [3,'Team 3 - White Kingsmen','#ffffff','#0b1330'],
-    [4,'Team 4 - Blue','#1b3fd8','#fff'],
+    [4,'Team 4 - Blue Lions','#1b3fd8','#fff'],
     [5,'Team 5 - Orange','#f97316','#fff'],
     [6,'Team 6 - Red Rebels','#ef4444','#fff'],
     [7,'Team 7 - Team Aurum','#eab308','#0b1330'],
