@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COBL × Street 11 — Visitor Analytics Dashboard</title>
+<style>
+  :root{--bg:#06116b;--surface:#0d1a82;--card:#102096;--line:rgba(255,255,255,.16);--text:#ffffff;--muted:#cbd5ff;--yellow:#ffd60a;--green:#22c55e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(135deg,#0a1f8f,#06116b);color:var(--text);min-height:100vh}
+  .gate{position:fixed;inset:0;background:rgba(4,9,45,.96);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .gate-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px;max-width:400px;width:100%;text-align:center}
+  .gate-card h2{margin:0 0 8px}
+  .gate-card p{margin:0 0 18px;color:var(--muted);font-size:13px;line-height:1.5}
+  .gate-card input{width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:#06116b;color:#fff;font-size:14px;margin-bottom:12px}
+  .btn{background:var(--yellow);color:#0b1330;border:0;border-radius:999px;padding:10px 18px;font-weight:800;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .btn.alt{background:transparent;color:#fff;border:1px solid var(--line)}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+  .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+  .top h1{margin:0;font-size:26px}
+  .live-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(34,197,94,.16);border:1px solid rgba(34,197,94,.5);color:#86efac;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(34,197,94,.25)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .kpi span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  .kpi b{display:block;font-size:28px;color:var(--yellow);margin-top:6px}
+  .kpi small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+  .grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:16px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .panel-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+  .panel-hd h2{margin:0;font-size:16px}
+  .tabs{display:flex;gap:6px}
+  .tab{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
+  .tab.active{background:var(--yellow);color:#0b1330;border-color:var(--yellow)}
+  canvas{width:100%;height:240px;display:block}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .log-scroll{max-height:340px;overflow-y:auto}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <h2>🔒 Analytics Dashboard</h2>
+    <p>Enter the admin password to view COBL × Street 11 live visitor stats and logs.</p>
+    <input type="password" id="pwInput" placeholder="Admin password" autocomplete="current-password">
+    <button class="btn" id="pwBtn" style="width:100%;justify-content:center">Unlock Dashboard</button>
+    <p id="pwErr" style="color:#fca5a5;margin-top:10px;min-height:18px"></p>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <div class="top">
+    <div>
+      <h1>COBL × Street 11 — Visitor Analytics</h1>
+      <span style="font-size:13px;color:var(--muted)">Real-time traffic, locations, and privacy-safe session logs</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <div class="live-pill"><span class="dot"></span><span id="liveCount">0</span> active (5m)</div>
+      <button class="btn" id="csvBtn">Export CSV</button>
+      <a class="btn alt" href="index.html">Back to Site</a>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><span>Today</span><b id="kTodayU">0</b><small id="kTodayV">0 page views</small></div>
+    <div class="kpi"><span>This Week</span><b id="kWeekU">0</b><small id="kWeekV">0 page views</small></div>
+    <div class="kpi"><span>This Month</span><b id="kMonthU">0</b><small id="kMonthV">0 page views</small></div>
+    <div class="kpi"><span>All-Time</span><b id="kAllU">0</b><small id="kAllV">0 page views</small></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-hd">
+        <h2>Visitors Over Time</h2>
+        <div class="tabs">
+          <button class="tab active" data-gran="hour">Hour</button>
+          <button class="tab" data-gran="day">Day</button>
+          <button class="tab" data-gran="week">Week</button>
+        </div>
+      </div>
+      <canvas id="trendChart" width="700" height="240"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-hd"><h2>Top Countries &amp; Cities</h2></div>
+      <div class="log-scroll">
+        <table><thead><tr><th>Location</th><th>Views</th><th>Unique</th></tr></thead><tbody id="geoBody"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-hd"><h2>Most Visited Pages</h2></div>
+      <div class="log-scroll">
+        <table><thead><tr><th>Page</th><th>Views</th><th>Unique</th></tr></thead><tbody id="pagesBody"></tbody></table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-hd"><h2>Real-Time Visit Log</h2></div>
+      <div class="log-scroll">
+        <table><thead><tr><th>Time</th><th>Page</th><th>Location</th><th>Device / Browser</th></tr></thead><tbody id="logBody"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const DB_URL = 'https://cobl-street11-default-rtdb.asia-southeast1.firebasedatabase.app';
+  // Change this default password before deploying
+  const ADMIN_PASS = 'cobl2026';
+
+  const gate = document.getElementById('gate');
+  const app = document.getElementById('app');
+  const pwInput = document.getElementById('pwInput');
+  const pwErr = document.getElementById('pwErr');
+
+  function unlock() {
+    if (pwInput.value === ADMIN_PASS) {
+      sessionStorage.setItem('cobl_analytics_auth', '1');
+      gate.style.display = 'none';
+      app.style.display = 'block';
+      startStream();
+    } else {
+      pwErr.textContent = 'Incorrect password.';
+    }
+  }
+  document.getElementById('pwBtn').addEventListener('click', unlock);
+  pwInput.addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+  if (sessionStorage.getItem('cobl_analytics_auth') === '1') {
+    gate.style.display = 'none';
+    app.style.display = 'block';
+    startStream();
+  }
+
+  let visitsMap = {};
+  let activeMap = {};
+  let gran = 'hour';
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  function getBuckets(now) {
+    const d = new Date(now);
+    const day = d.toISOString().slice(0, 10);
+    const month = day.slice(0, 7);
+    const tmp = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    tmp.setUTCDate(tmp.getUTCDate() + 4 - (tmp.getUTCDay() || 7));
+    const ys = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+    const week = `${tmp.getUTCFullYear()}-W${String(Math.ceil((((tmp - ys) / 86400000) + 1) / 7)).padStart(2, '0')}`;
+    return { day, week, month };
+  }
+
+  function renderAll() {
+    const cutoff = Date.now() - 5 * 60 * 1000;
+    const activeCount = Object.values(activeMap || {}).filter(v => v && Number(v.ts) >= cutoff).length;
+    document.getElementById('liveCount').textContent = activeCount;
+
+    const list = Object.values(visitsMap || {}).filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    const nowBuckets = getBuckets(Date.now());
+
+    const tally = (fn) => {
+      const sub = list.filter(fn);
+      const uniq = new Set(sub.map(v => v.visitorId || v.sessionId));
+      return { views: sub.length, unique: uniq.size };
+    };
+    const tDay = tally(v => v.day === nowBuckets.day);
+    const tWeek = tally(v => v.week === nowBuckets.week);
+    const tMonth = tally(v => v.month === nowBuckets.month);
+    const tAll = tally(() => true);
+
+    document.getElementById('kTodayU').textContent = tDay.unique;
+    document.getElementById('kTodayV').textContent = `${tDay.views} page views`;
+    document.getElementById('kWeekU').textContent = tWeek.unique;
+    document.getElementById('kWeekV').textContent = `${tWeek.views} page views`;
+    document.getElementById('kMonthU').textContent = tMonth.unique;
+    document.getElementById('kMonthV').textContent = `${tMonth.views} page views`;
+    document.getElementById('kAllU').textContent = tAll.unique;
+    document.getElementById('kAllV').textContent = `${tAll.views} page views`;
+
+    // Pages table
+    const pMap = {};
+    const gMap = {};
+    list.forEach(v => {
+      const pg = v.page || '/';
+      if (!pMap[pg]) pMap[pg] = { views: 0, uniq: new Set() };
+      pMap[pg].views++; pMap[pg].uniq.add(v.visitorId || v.sessionId);
+
+      const loc = `${v.city || 'Unknown'}, ${v.country || 'Unknown'}`;
+      if (!gMap[loc]) gMap[loc] = { views: 0, uniq: new Set() };
+      gMap[loc].views++; gMap[loc].uniq.add(v.visitorId || v.sessionId);
+    });
+
+    document.getElementById('pagesBody').innerHTML = Object.entries(pMap)
+      .sort((a, b) => b[1].views - a[1].views).slice(0, 15)
+      .map(([pg, d]) => `<tr><td>${esc(pg)}</td><td>${d.views}</td><td>${d.uniq.size}</td></tr>`).join('') || '<tr><td colspan="3">No visits yet</td></tr>';
+
+    document.getElementById('geoBody').innerHTML = Object.entries(gMap)
+      .sort((a, b) => b[1].views - a[1].views).slice(0, 15)
+      .map(([loc, d]) => `<tr><td>${esc(loc)}</td><td>${d.views}</td><td>${d.uniq.size}</td></tr>`).join('') || '<tr><td colspan="3">No location data yet</td></tr>';
+
+    document.getElementById('logBody').innerHTML = list.slice(0, 50).map(v => {
+      const tm = v.ts ? new Date(v.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
+      const loc = [v.city, v.country].filter(Boolean).join(', ') || 'Unknown';
+      return `<tr><td>${esc(tm)}</td><td>${esc(v.page)}</td><td>${esc(loc)}</td><td>${esc(v.device)} · ${esc(v.browser)}</td></tr>`;
+    }).join('') || '<tr><td colspan="4">Waiting for visits…</td></tr>';
+
+    drawChart(list);
+  }
+
+  function drawChart(list) {
+    const c = document.getElementById('trendChart');
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const buckets = {};
+    list.forEach(v => {
+      if (!v.ts) return;
+      const d = new Date(v.ts);
+      const key = gran === 'hour' ? d.toISOString().slice(0, 13) + ':00' : (gran === 'day' ? v.day : v.week);
+      if (!buckets[key]) buckets[key] = new Set();
+      buckets[key].add(v.visitorId || v.sessionId);
+    });
+    const keys = Object.keys(buckets).sort().slice(-14);
+    if (!keys.length) {
+      ctx.fillStyle = '#cbd5ff';
+      ctx.font = '14px Inter, sans-serif';
+      ctx.fillText('Chart will appear once visits are recorded.', 20, H / 2);
+      return;
+    }
+    const vals = keys.map(k => buckets[k].size);
+    const maxV = Math.max(1, ...vals);
+    const padL = 42, padR = 20, padT = 20, padB = 34;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+
+    ctx.strokeStyle = 'rgba(255,255,255,.15)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (plotH * i) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#ffd60a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    keys.forEach((k, i) => {
+      const x = padL + (keys.length === 1 ? plotW / 2 : (plotW * i) / (keys.length - 1));
+      const y = padT + plotH - (vals[i] / maxV) * plotH;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffd60a';
+    ctx.font = '11px Inter, sans-serif';
+    keys.forEach((k, i) => {
+      const x = padL + (keys.length === 1 ? plotW / 2 : (plotW * i) / (keys.length - 1));
+      const y = padT + plotH - (vals[i] / maxV) * plotH;
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+      if (i % Math.ceil(keys.length / 6) === 0 || i === keys.length - 1) {
+        ctx.fillStyle = '#cbd5ff';
+        ctx.fillText(k.slice(-5), x - 14, H - 10);
+        ctx.fillStyle = '#ffd60a';
+      }
+    });
+  }
+
+  document.querySelectorAll('.tab[data-gran]').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.tab[data-gran]').forEach(x => x.classList.toggle('active', x === b));
+      gran = b.dataset.gran;
+      renderAll();
+    });
+  });
+
+  document.getElementById('csvBtn').addEventListener('click', () => {
+    const list = Object.values(visitsMap || {}).filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    const header = ['timestamp','page','referrer','country','city','device','browser','sessionId'];
+    const rows = list.map(v => header.map(h => `"${String(v[h] || '').replace(/"/g, '""')}"`).join(','));
+    const blob = new Blob([header.join(',') + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `cobl-street11-visits-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+  });
+
+  function startStream() {
+    const esA = new EventSource(`${DB_URL}/analytics/active.json`);
+    esA.addEventListener('put', e => { const m = JSON.parse(e.data); if (m.path === '/') activeMap = m.data || {}; else activeMap[m.path.slice(1)] = m.data; renderAll(); });
+    esA.addEventListener('patch', e => { const m = JSON.parse(e.data); Object.assign(activeMap, m.data || {}); renderAll(); });
+
+    const esV = new EventSource(`${DB_URL}/analytics/visits.json`);
+    esV.addEventListener('put', e => { const m = JSON.parse(e.data); if (m.path === '/') visitsMap = m.data || {}; else visitsMap[m.path.slice(1)] = m.data; renderAll(); });
+    esV.addEventListener('patch', e => { const m = JSON.parse(e.data); Object.assign(visitsMap, m.data || {}); renderAll(); });
+    setInterval(renderAll, 15000);
+  }
+})();
+</script>
+</body>
+</html>
