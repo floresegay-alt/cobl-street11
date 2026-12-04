@@ -41,7 +41,7 @@ OFFICIAL = {
     3: "Team 3 - White",
     4: "Team 4 - Blue",
     5: "Team 5 - Orange",
-    6: "Team 6 - Red",
+    6: "Team 6 - Red Rebels",
     7: "Team 7 - Gold",
     8: "Team 8 - Gray",
     9: "Team 9 - Teal",
