@@ -65,31 +65,43 @@
     }
     #coblBottomTabs {
       display: none;
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      z-index: 9990;
-      background: rgba(6, 17, 107, 0.97);
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      position: fixed !important;
+      left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important;
+      width: 100% !important;
+      height: auto !important;
+      margin: 0 !important;
+      z-index: 9990 !important;
+      background: rgba(6, 17, 107, 0.97) !important;
       backdrop-filter: blur(10px);
-      border-top: 1px solid rgba(255,255,255,0.16);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
-      justify-content: space-around;
-      align-items: center;
-      font-family: system-ui, -apple-system, sans-serif;
+      border-top: 1px solid rgba(255,255,255,0.16) !important;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+      justify-content: space-around !important;
+      align-items: center !important;
+      box-sizing: border-box !important;
+      font-family: system-ui, -apple-system, sans-serif !important;
     }
     #coblBottomTabs a, #coblBottomTabs button {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      color: rgba(255,255,255,0.72);
-      text-decoration: none;
-      background: none;
-      border: none;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 4px 2px;
-      cursor: pointer;
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      width: auto !important;
+      margin: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 2px !important;
+      color: rgba(255,255,255,0.76) !important;
+      text-decoration: none !important;
+      background: transparent !important;
+      border: none !important;
+      font-size: 10px !important;
+      line-height: 1.1 !important;
+      font-weight: 700 !important;
+      padding: 4px 2px !important;
+      cursor: pointer !important;
+      white-space: nowrap !important;
     }
     #coblBottomTabs a.active { color: #facc15; }
     #coblBottomTabs svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
@@ -106,7 +118,8 @@
       { href: 'players.html', label: 'Players', match: ['players.html'], icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' },
       { href: 'schedule.html', label: 'Schedule', match: ['schedule.html', 'results.html'], icon: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>' }
     ];
-    const nav = document.createElement('nav');
+    const nav = document.createElement('div');
+    nav.setAttribute('role', 'navigation');
     nav.id = 'coblBottomTabs';
     nav.setAttribute('aria-label', 'Mobile App Navigation');
     nav.innerHTML = tabs.map((t) => {
