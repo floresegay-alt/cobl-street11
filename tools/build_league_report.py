@@ -22,7 +22,7 @@ OFFICIAL = {
     7: "Team 7 - Team Aurum",
     8: "Team 8 - Gray",
     9: "Team 9 - Kumpadres",
-    10: "Team 10 - SEASL - Purple",
+    10: "Team 10 - SAESL - Purple",
     11: "Team 11 - Maroon",
 }
 
