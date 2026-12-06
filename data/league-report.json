@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T13:24:04.118167+00:00",
+  "generated_at": "2026-12-06T13:45:27.881148+00:00",
   "games_count": 0,
   "headline": "COBL x Street 11 Season 3 Tip-Off Watch",
   "summary": "Season 3 rosters and schedules are locked in. Official game recaps, recalculated standings, and league leaders will populate automatically as soon as the first box scores are recorded.",
@@ -48,7 +48,7 @@
       "status": "Playoff Seed"
     },
     {
-      "team": "Team 2 - Black",
+      "team": "Team 2 - Pareng Bay",
       "w": 0,
       "l": 0,
       "win_pct": 0.0,
@@ -183,9 +183,9 @@
       "outlook": "Awaiting opening tip-off."
     },
     {
-      "team": "Team 2 - Black",
+      "team": "Team 2 - Pareng Bay",
       "record": "0-0",
-      "status": "Team 2 - Black has not tipped off yet in Season 3.",
+      "status": "Team 2 - Pareng Bay has not tipped off yet in Season 3.",
       "key_player": "N/A",
       "outlook": "Awaiting opening tip-off."
     },
@@ -280,7 +280,7 @@
     },
     {
       "rank": 4,
-      "team": "Team 2 - Black",
+      "team": "Team 2 - Pareng Bay",
       "record": "0-0",
       "justification": "Pre-season baseline ranking pending opening tip-off."
     },
@@ -356,5 +356,5 @@
   "validation_notes": [
     "No final games found in season-stats.json yet."
   ],
-  "website_html": "<h2>COBL x Street 11 Season 3 Tip-Off Watch</h2><p>Season 3 rosters and schedules are locked in. Official game recaps, recalculated standings, and league leaders will populate automatically as soon as the first box scores are recorded.</p><h3>Game Recaps</h3><p>No completed games recorded yet.</p><h3>Standings</h3><table><thead><tr><th>#</th><th>Team</th><th>W</th><th>L</th><th>Win%</th><th>PF</th><th>PA</th><th>Diff</th><th>Streak</th><th>Chg</th><th>Status</th></tr></thead><tbody><tr><td>1</td><td>Team 1 - Green</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Playoff Seed</td></tr><tr><td>2</td><td>Team 10 - SAESL - Purple</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Playoff Seed</td></tr><tr><td>3</td><td>Team 11 - Maroon</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Playoff Seed</td></tr><tr><td>4</td><td>Team 2 - Black</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Playoff Seed</td></tr><tr><td>5</td><td>Team 3 - White Kingsmen</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Playoff Bubble</td></tr><tr><td>6</td><td>Team 4 - Blue Lions</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Playoff Bubble</td></tr><tr><td>7</td><td>Team 5 - Orange</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Playoff Bubble</td></tr><tr><td>8</td><td>Team 6 - Red Rebels</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Playoff Bubble</td></tr><tr><td>9</td><td>Team 7 - Team Aurum</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Outside Top 8</td></tr><tr><td>10</td><td>Team 8 - Gray</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Outside Top 8</td></tr><tr><td>11</td><td>Team 9 - Kumpadres</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Outside Top 8</td></tr></tbody></table><h3>Player of the Week</h3><p><b>N/A</b> (N/A) — N/A. No final games recorded yet.</p>"
+  "website_html": "<h2>COBL x Street 11 Season 3 Tip-Off Watch</h2><p>Season 3 rosters and schedules are locked in. Official game recaps, recalculated standings, and league leaders will populate automatically as soon as the first box scores are recorded.</p><h3>Game Recaps</h3><p>No completed games recorded yet.</p><h3>Standings</h3><table><thead><tr><th>#</th><th>Team</th><th>W</th><th>L</th><th>Win%</th><th>PF</th><th>PA</th><th>Diff</th><th>Streak</th><th>Chg</th><th>Status</th></tr></thead><tbody><tr><td>1</td><td>Team 1 - Green</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Playoff Seed</td></tr><tr><td>2</td><td>Team 10 - SAESL - Purple</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Playoff Seed</td></tr><tr><td>3</td><td>Team 11 - Maroon</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Playoff Seed</td></tr><tr><td>4</td><td>Team 2 - Pareng Bay</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Playoff Seed</td></tr><tr><td>5</td><td>Team 3 - White Kingsmen</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Playoff Bubble</td></tr><tr><td>6</td><td>Team 4 - Blue Lions</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Playoff Bubble</td></tr><tr><td>7</td><td>Team 5 - Orange</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Playoff Bubble</td></tr><tr><td>8</td><td>Team 6 - Red Rebels</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Playoff Bubble</td></tr><tr><td>9</td><td>Team 7 - Team Aurum</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Outside Top 8</td></tr><tr><td>10</td><td>Team 8 - Gray</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Outside Top 8</td></tr><tr><td>11</td><td>Team 9 - Kumpadres</td><td>0</td><td>0</td><td>0.000</td><td>0</td><td>0</td><td>+0</td><td>–</td><td>–</td><td>Outside Top 8</td></tr></tbody></table><h3>Player of the Week</h3><p><b>N/A</b> (N/A) — N/A. No final games recorded yet.</p>"
 }
