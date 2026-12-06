@@ -18,66 +18,27 @@
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   let deferredInstallPrompt = null;
 
-  // 1. Register Service Worker & actively alert on app updates (v1.0.3)
-  const APP_VERSION = 'v1.0.5';
+  // 1. Register Service Worker silently (no app/website update popups)
+  const APP_VERSION = 'v1.0.6';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').then((reg) => {
         swRegRef = reg;
-
-        // If an updated worker is already waiting, alert right away
-        if (reg.waiting) {
-          notifyAppUpdate(reg, () => reg.waiting.postMessage({ type: 'SKIP_WAITING' }));
-        }
-
-        reg.addEventListener('updatefound', () => {
-          const nw = reg.installing;
-          if (!nw) return;
-          nw.addEventListener('statechange', () => {
-            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-              notifyAppUpdate(reg, () => nw.postMessage({ type: 'SKIP_WAITING' }));
-            }
-          });
-        });
-
-        // Check for updates whenever the user returns to the app or every 3 minutes
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') reg.update().catch(() => {});
         });
-        setInterval(() => reg.update().catch(() => {}), 3 * 60 * 1000);
       }).catch(() => {});
-
-      let refreshing = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!refreshing) {
-          refreshing = true;
-          window.location.reload();
-        }
-      });
     });
   }
 
-  function notifyAppUpdate(reg, onUpdate) {
-    showUpdateToast(onUpdate);
-    if (localStorage.getItem(LS_NOTIF_KEY) === '1' && 'Notification' in window && Notification.permission === 'granted' && reg && reg.showNotification) {
-      reg.showNotification('COBLxStreet 11 Basketball Update', {
-        body: 'New standings, news, or features are ready. Open the app and tap Update Now!',
-        icon: './icons/icon-192.png',
-        tag: 'cobl-app-update',
-        data: { url: './index.html' }
-      }).catch(() => {});
-    }
-  }
-
-  function showUpdateToast(onUpdate, titleText, subText) {
+  function showNewsAlertToast(titleText, subText) {
     if (document.getElementById('coblUpdateBanner')) return;
     const toast = document.createElement('div');
     toast.id = 'coblUpdateBanner';
     toast.style.cssText = 'position:fixed;top:calc(12px + env(safe-area-inset-top, 0px));left:50%;transform:translateX(-50%);z-index:10002;width:min(92vw,420px);background:#06116b;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:system-ui,sans-serif;font-size:13px;border:2px solid #facc15;';
-    toast.innerHTML = '<div><strong style="color:#facc15;display:block;font-size:13px;">${titleText || "COBLxStreet 11 Basketball Update"}</strong><span style="font-size:12px;color:#e2e8f0;">${subText || "Tap Update Now to load the latest updates."}</span></div><div style="display:flex;align-items:center;gap:6px;flex-shrink:0;"><button type="button" id="coblDoUpdate" style="background:#facc15;color:#06116b;border:none;padding:7px 12px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;">Update Now</button><button type="button" id="coblDismissUpdate" aria-label="Dismiss" style="background:rgba(255,255,255,0.12);color:#fff;border:none;width:26px;height:26px;border-radius:50%;font-weight:800;cursor:pointer;">&times;</button></div>';
-    toast.querySelector('#coblDoUpdate').onclick = onUpdate;
+    toast.innerHTML = `<div><strong style="color:#facc15;display:block;font-size:13px;">${titleText}</strong><span style="font-size:12px;color:#e2e8f0;">${subText}</span></div><div style="display:flex;align-items:center;gap:6px;flex-shrink:0;"><a href="./index.html#league-news" id="coblViewNewsBtn" style="background:#facc15;color:#06116b;border:none;padding:7px 12px;border-radius:9px;font-weight:800;font-size:12px;text-decoration:none;white-space:nowrap;">View News</a><button type="button" id="coblDismissUpdate" aria-label="Dismiss" style="background:rgba(255,255,255,0.12);color:#fff;border:none;width:26px;height:26px;border-radius:50%;font-weight:800;cursor:pointer;">&times;</button></div>`;
     toast.querySelector('#coblDismissUpdate').onclick = () => toast.remove();
     document.body.appendChild(toast);
   }
@@ -251,7 +212,7 @@
           <input type="checkbox" id="coblNotifToggle" ${enabled ? 'checked' : ''} style="width:18px;height:18px;accent-color:#facc15;">
         </label>
         ${!isStandalone ? '<button type="button" id="coblModalInstall" style="width:100%;padding:10px;border:none;border-radius:10px;background:#facc15;color:#06116b;font-weight:800;cursor:pointer;margin-bottom:8px;">Install COBL App</button>' : ''}
-        <button type="button" id="coblCheckUpdateBtn" style="width:100%;padding:9px;border:1px solid rgba(250,204,21,0.5);border-radius:10px;background:rgba(250,204,21,0.12);color:#facc15;font-weight:800;cursor:pointer;margin-bottom:10px;font-size:13px;">Check for App Update</button><div id="coblUpdateStatus" style="font-size:11px;color:#94a3b8;text-align:center;">COBLxStreet 11 Basketball &middot; v1.0.3 &middot; Offline &amp; Auto-Sync Ready</div>
+        <button type="button" id="coblCheckUpdateBtn" style="width:100%;padding:9px;border:1px solid rgba(250,204,21,0.5);border-radius:10px;background:rgba(250,204,21,0.12);color:#facc15;font-weight:800;cursor:pointer;margin-bottom:10px;font-size:13px;">Check for League News Updates</button><div id="coblUpdateStatus" style="font-size:11px;color:#94a3b8;text-align:center;">COBLxStreet 11 Basketball &middot; v1.0.3 &middot; Offline &amp; Auto-Sync Ready</div>
       </div>
     `;
     document.body.appendChild(modal);
@@ -260,17 +221,9 @@
     const stEl = modal.querySelector('#coblUpdateStatus');
     if (chkBtn) chkBtn.onclick = async () => {
       stEl.textContent = 'Checking for updates...';
-      if (swRegRef) {
-        await swRegRef.update().catch(() => {});
-        if (swRegRef.waiting) {
-          modal.remove();
-          showUpdateToast(() => swRegRef.waiting.postMessage({ type: 'SKIP_WAITING' }));
-          return;
-        }
-      }
-      const foundSiteUpdate = await checkSiteOrNewsUpdate(true);
-      if (foundSiteUpdate) { modal.remove(); return; }
-      stEl.textContent = `You are on the latest version (${APP_VERSION}).`;
+      const foundNews = await checkSiteOrNewsUpdate();
+      if (foundNews) { modal.remove(); return; }
+      stEl.textContent = 'You are up to date with the latest League News.';
     };
     const instBtn = modal.querySelector('#coblModalInstall');
     if (instBtn) instBtn.onclick = () => { modal.remove(); triggerInstall(); };
@@ -332,8 +285,8 @@
   }
 
 
-  // 6. Automatic Website & League News Change Detector (no manual version bump needed)
-  const LS_SITE_SIG = 'cobl_site_sig_v1';
+  // 6. League News & Stats Update Detector ONLY (ignores website/HTML/app code updates)
+  const LS_NEWS_SIG = 'cobl_league_news_sig_v1';
 
   async function fetchSignature(url) {
     try {
@@ -345,32 +298,29 @@
     }
   }
 
-  async function checkSiteOrNewsUpdate(manual) {
-    const [idxSig, repSig, statsSig] = await Promise.all([
-      fetchSignature('./index.html'),
+  async function checkSiteOrNewsUpdate() {
+    const [repSig, recapSig, statsSig] = await Promise.all([
       fetchSignature('./data/league-report.json'),
+      fetchSignature('./data/game-recaps.json'),
       fetchSignature('./season-stats.json')
     ]);
-    const combined = [idxSig, repSig, statsSig].join('|');
+    const combined = [repSig, recapSig, statsSig].join('|');
     if (!combined.replace(/\|/g, '')) return false;
 
-    const prev = localStorage.getItem(LS_SITE_SIG);
+    const prev = localStorage.getItem(LS_NEWS_SIG);
     if (!prev) {
-      localStorage.setItem(LS_SITE_SIG, combined);
+      localStorage.setItem(LS_NEWS_SIG, combined);
       return false;
     }
     if (prev !== combined) {
-      const doRefresh = () => {
-        localStorage.setItem(LS_SITE_SIG, combined);
-        window.location.reload();
-      };
-      showUpdateToast(doRefresh, 'COBLxStreet 11 Basketball Update', 'New league news, standings, or site updates are live.');
+      localStorage.setItem(LS_NEWS_SIG, combined);
+      showNewsAlertToast('COBLxStreet 11 League News Update', 'New league news, game recaps, or standings are live.');
       if (localStorage.getItem(LS_NOTIF_KEY) === '1' && 'Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
         navigator.serviceWorker.ready.then((reg) => {
-          reg.showNotification('COBLxStreet 11 Basketball Update', {
-            body: 'New League News, stats, or website updates are now live!',
+          reg.showNotification('COBLxStreet 11 League News Update', {
+            body: 'New league news, game recaps, or standings are now live!',
             icon: './icons/icon-192.png',
-            tag: 'cobl-site-news-update',
+            tag: 'cobl-league-news-update',
             data: { url: './index.html#league-news' }
           }).catch(() => {});
         }).catch(() => {});

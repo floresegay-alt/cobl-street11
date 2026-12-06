@@ -111,7 +111,8 @@
         page: pagePath,
         country: geo.country,
         city: geo.city,
-        device: getDeviceType()
+        device: getDeviceType(),
+        browser: getBrowser()
       })
     }).catch(() => {});
 
