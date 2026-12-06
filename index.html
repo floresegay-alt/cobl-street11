@@ -946,7 +946,38 @@ loadAll(function(){
         scorebar.innerHTML = `<span class="news-badge">${esc(s.tag)}</span><span style="font-size:12px;opacity:.8">${esc(s.meta)}</span>`;
       }
       hlEl.textContent = s.headline;
-      actEl.innerHTML = `<a class="nbtn-y" href="${esc(s.primaryUrl)}">${esc(s.primaryLabel)}</a><a class="nbtn-o" href="${esc(s.secondaryUrl)}">${esc(s.secondaryLabel)}</a>`;
+      const shareUrl = 'https://floresegay-alt.github.io/cobl-street11/#league-news';
+      const shareQuote = `${s.headline} — COBL x Street 11 Basketball`;
+      const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(shareQuote)}`;
+      actEl.innerHTML =
+        `<a class="nbtn-y" href="${esc(s.primaryUrl)}">${esc(s.primaryLabel)}</a>` +
+        `<a class="nbtn-o" href="${esc(s.secondaryUrl)}">${esc(s.secondaryLabel)}</a>` +
+        `<a class="nbtn-fb" id="coblFbShareBtn" href="${fbHref}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;background:#1877f2;color:#fff;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;">` +
+        `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg>` +
+        `<span>Share to Facebook</span></a>`;
+      const fbBtn = document.getElementById('coblFbShareBtn');
+      if (fbBtn) {
+        fbBtn.addEventListener('click', () => {
+          const bodyTxt = (repEl.innerText || (s.paras || []).join('\n\n')).trim();
+          const fullPost = `${s.headline}\n\n${bodyTxt}\n\nRead more: ${shareUrl}\n#COBLxStreet11 #COBLSeason3`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(fullPost).catch(() => {});
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = fullPost;
+            ta.style.cssText = 'position:fixed;opacity:0;';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (_) {}
+            ta.remove();
+          }
+          const lbl = fbBtn.querySelector('span');
+          if (lbl) {
+            lbl.textContent = 'Copied! Paste in Facebook';
+            setTimeout(() => { lbl.textContent = 'Share to Facebook'; }, 3500);
+          }
+        });
+      }
       repEl.innerHTML = s.html ? s.html : s.paras.map(p => `<p>${esc(p)}</p>`).join('');
       stripEl.querySelectorAll('.news-mini').forEach((b, i) => b.classList.toggle('on', i === idx));
       listEl.querySelectorAll('.hl-btn').forEach((b, i) => b.classList.toggle('on', i === idx));
@@ -969,7 +1000,7 @@ loadAll(function(){
     (async () => { for (const p of ['data/game-recaps.json', 'game-recaps.json']) { try { const r = await fetch(p + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) return await r.json(); } catch {} } return null; })(),
     fetch('data/games.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
     fetch('data/incoming/index.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
-    fetch('schedule.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
+    (async () => { for (const p of ['schedule.json', 'data/schedule.json']) { try { const r = await fetch(p + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) return await r.json(); } catch {} } return null; })()
   ,
     fetch('data/league-report.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
   ]).then(async ([recapData, gamesData, incomingIdx, schedData, leagueReport]) => {
@@ -999,8 +1030,17 @@ loadAll(function(){
         }
       });
     }
-    const schedGames = (schedData && schedData.games) ? schedData.games : (Array.isArray(schedData) ? schedData : []);
-    schedGames.filter(g => g.status !== 'Final').slice(0, Math.max(2, 6 - stories.length)).forEach(g => {
+    const FALLBACK_SCHED = [
+      { date: '2027-01-30', day: 'Saturday', time: '6:00 PM', stage: 'Regular Season - Round 1', teamA: 2, teamB: 11 },
+      { date: '2027-01-30', day: 'Saturday', time: '4:30 PM', stage: 'Regular Season - Round 1', teamA: 3, teamB: 10 },
+      { date: '2027-01-31', day: 'Sunday', time: '6:00 PM', stage: 'Regular Season - Round 1', teamA: 4, teamB: 9 },
+      { date: '2027-01-31', day: 'Sunday', time: '4:30 PM', stage: 'Regular Season - Round 1', teamA: 5, teamB: 8 },
+      { date: '2027-02-06', day: 'Saturday', time: '4:30 PM', stage: 'Regular Season - Round 1', teamA: 6, teamB: 7 },
+      { date: '2027-02-06', day: 'Saturday', time: '6:00 PM', stage: 'Regular Season - Round 1', teamA: 1, teamB: 11 }
+    ];
+    const rawSched = (schedData && schedData.games) ? schedData.games : (Array.isArray(schedData) ? schedData : []);
+    const schedGames = (rawSched && rawSched.length) ? rawSched : FALLBACK_SCHED;
+    schedGames.filter(g => g.status !== 'Final').slice(0, Math.max(5, 7 - stories.length)).forEach(g => {
       const nA = OFFICIAL[g.teamA] || ('Team ' + g.teamA);
       const nB = OFFICIAL[g.teamB] || ('Team ' + g.teamB);
       stories.push({
