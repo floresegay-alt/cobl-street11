@@ -418,6 +418,21 @@ footer{margin-top:20px}
         </ul>
       </aside>
     </div>
+  
+    <!-- COBL-KTV-START -->
+    <div id="ktvWeeklyWrap" style="margin-top:24px;background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:22px;color:#e2e8f0;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:14px;">
+        <div>
+          <span id="ktvRoundBadge" style="display:inline-block;background:#facc15;color:#111827;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:3px 10px;border-radius:999px;margin-bottom:6px;">WEEKLY PREVIEW &middot; KEYS TO VICTORY</span>
+          <h3 id="ktvTitle" style="margin:0;font-size:20px;color:#fff;">Keys to Victory &mdash; Opening Week (Round 1)</h3>
+          <p id="ktvSub" style="margin:4px 0 0;font-size:13px;color:#94a3b8;">Auto-updates every Monday, one week before each round's schedule.</p>
+        </div>
+        <a href="schedule.html" class="nbtn-o" style="font-size:12px;padding:7px 14px;">Full Schedule &rarr;</a>
+      </div>
+      <div id="ktvGamesGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;"></div>
+      <div id="ktvHeadlinesBox" style="margin-top:18px;padding:16px 18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;"></div>
+    </div>
+    <!-- COBL-KTV-END -->
   </section>
 
   <section id="season3">
@@ -1510,5 +1525,226 @@ loadAll(function(){
 
   <script src="js/tracker.js" defer></script>
   <script src="js/app-shell.js" defer></script>
+<!-- COBL-KTV-SCRIPT-START -->
+<script>
+(function(){
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  const HISTORY_NOTES = {
+    11: { tag: '2x Defending Champs', note: 'Season 1 Champions (Maroon Lightnings) and Season 2 Champions (Champs, 6-3, back-to-back Game 3 wins).', mvp: '#13 Gerard Carl Basnillo (SG/PG, Season 1 MVP)' },
+    10: { tag: 'Visiting Squad', note: 'Visiting newcomer squad joining the 11-team Season 3 field at Street 11 Court.', mvp: '#74 Lynrd Skynrd Sanchez (PG)' },
+    9:  { tag: 'Season 3 Drafted', note: 'Newly drafted Season 3 squad featuring #89 John Henry Lumactud (Season 2 Play-in standout for Eagles).', mvp: '#89 John Henry Lumactud (C)' }
+  };
+
+  function parseTimeMinutes(t){
+    const m = String(t || '').match(/(\d+):(\d+)\s*(AM|PM)/i);
+    if (!m) return 0;
+    let h = parseInt(m[1], 10), min = parseInt(m[2], 10);
+    const ap = m[3].toUpperCase();
+    if (ap === 'PM' && h !== 12) h += 12;
+    if (ap === 'AM' && h === 12) h = 0;
+    return h * 60 + min;
+  }
+
+  function mondayBeforeWeek(dateStr){
+    const d = new Date(dateStr + 'T00:00:00');
+    const day = d.getDay(); // 0=Sun..6=Sat
+    const diffToMon = (day === 0 ? -6 : 1 - day);
+    const mon = new Date(d);
+    mon.setDate(d.getDate() + diffToMon - 7); // Monday one week prior to the round's week
+    return mon;
+  }
+
+  function formatDateLabel(dateStr){
+    const d = new Date(dateStr + 'T00:00:00');
+    return isNaN(d) ? dateStr : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function buildTeamStats(games, teamsMap, playersMap){
+    const stats = {};
+    Object.keys(teamsMap).forEach(id => {
+      stats[id] = {
+        id: Number(id), name: teamsMap[id].name, short: teamsMap[id].short || teamsMap[id].name,
+        w: 0, l: 0, pf: 0, pa: 0, streak: [], h2h: {},
+        roster: [], vets: 0, rookies: 0, guards: 0, pg: 0, sg: 0, forwards: 0, centers: 0
+      };
+    });
+    Object.values(playersMap || {}).forEach(p => {
+      const tid = Object.keys(teamsMap).find(id => teamsMap[id].name === p.team || teamsMap[id].short === p.team);
+      if (!tid || !stats[tid]) return;
+      const st = stats[tid];
+      st.roster.push(p);
+      if (p.rookie) st.rookies++; else st.vets++;
+      const pos = String(p.position || '').toLowerCase();
+      if (pos.includes('point guard')) st.pg++;
+      if (pos.includes('shooting guard')) st.sg++;
+      if (pos.includes('guard')) st.guards++;
+      if (pos.includes('forward')) st.forwards++;
+      if (pos.includes('center')) st.centers++;
+    });
+
+    const completed = (games || []).filter(g => g.scoreA != null && g.scoreB != null);
+    completed.forEach(g => {
+      const a = stats[g.teamA], b = stats[g.teamB];
+      if (!a || !b) return;
+      const sa = Number(g.scoreA), sb = Number(g.scoreB);
+      a.pf += sa; a.pa += sb; b.pf += sb; b.pa += sa;
+      if (sa > sb) { a.w++; b.l++; a.streak.push('W'); b.streak.push('L'); }
+      else { b.w++; a.l++; b.streak.push('W'); a.streak.push('L'); }
+      a.h2h[b.id] = (a.h2h[b.id] || []).concat(`${sa}-${sb}`);
+      b.h2h[a.id] = (b.h2h[a.id] || []).concat(`${sb}-${sa}`);
+    });
+
+    // Rank by win pct then point diff
+    const ranked = Object.values(stats).sort((x, y) => {
+      const px = (x.w + x.l) ? x.w / (x.w + x.l) : 0;
+      const py = (y.w + y.l) ? y.w / (y.w + y.l) : 0;
+      if (py !== px) return py - px;
+      return (y.pf - y.pa) - (x.pf - x.pa);
+    });
+    ranked.forEach((s, i) => { s.rank = (s.w + s.l) ? `#${i + 1}` : 'T-1st (0-0)'; });
+    return stats;
+  }
+
+  function makeKeys(team, opp, hasStats){
+    const keys = [];
+    const gp = team.w + team.l;
+    if (hasStats && gp > 0){
+      const ppg = (team.pf / gp).toFixed(1);
+      const papg = (team.pa / gp).toFixed(1);
+      const oppPapg = (opp.w + opp.l) ? (opp.pa / (opp.w + opp.l)).toFixed(1) : 'N/A';
+      keys.push(`Sustain scoring output (${ppg} PPG) against ${opp.short}'s defense (${oppPapg} PAPG).`);
+      keys.push(`Tighten perimeter & paint defense to hold below their ${papg} PPG allowed average.`);
+      const last3 = team.streak.slice(-3).join('-') || 'N/A';
+      keys.push(`Build on recent form (${team.w}-${team.l}, last 3: ${last3}) with clean ball security.`);
+    } else {
+      if (team.vets >= opp.vets + 3) {
+        keys.push(`Lean on experience: ${team.vets} veterans vs ${opp.short}'s ${opp.vets} to control half-court tempo.`);
+      } else if (team.rookies >= 7) {
+        keys.push(`Push the pace: ${team.rookies} rookies give fresh legs to speed up ${opp.short}'s veterans.`);
+      } else {
+        keys.push(`Balance veteran poise (${team.vets} vets) with ${team.roster.length}-man rotation depth.`);
+      }
+      if (team.centers > opp.centers) {
+        keys.push(`Control the paint: ${team.centers} listed Centers vs ${opp.short}'s ${opp.centers} creates a rebounding edge.`);
+      } else if (team.guards >= 9) {
+        keys.push(`Attack with guard depth: ${team.guards} listed guards (${team.pg} PG, ${team.sg} SG) to pressure the ball.`);
+      } else {
+        keys.push(`Win the wing battle: ${team.forwards} listed forwards provide versatility on both ends.`);
+      }
+      if (team.id === 11) {
+        keys.push(`Trust championship chemistry from back-to-back titles and Season 1 MVP #13 Gerard Carl Basnillo.`);
+      } else if (team.id === 9) {
+        keys.push(`Feed #89 John Henry Lumactud inside after his Season 2 Play-in scoring run.`);
+      } else {
+        keys.push(`Establish early chemistry across a newly drafted Season 3 lineup (${team.roster.length} players).`);
+      }
+    }
+    return keys;
+  }
+
+  function watchPlayer(team){
+    if (HISTORY_NOTES[team.id] && HISTORY_NOTES[team.id].mvp) return HISTORY_NOTES[team.id].mvp;
+    const p = team.roster.find(r => /center|point guard/i.test(r.position || '')) || team.roster[0];
+    return p ? `#${p.number} ${p.name} (${p.position})` : 'Insufficient data';
+  }
+
+  function renderKTV(schedData, teamsData, playersData){
+    const grid = document.getElementById('ktvGamesGrid');
+    const hlBox = document.getElementById('ktvHeadlinesBox');
+    const titleEl = document.getElementById('ktvTitle');
+    const badgeEl = document.getElementById('ktvRoundBadge');
+    if (!grid || !hlBox) return;
+
+    const teamsMap = {};
+    ((teamsData && teamsData.teams) || []).forEach(t => { teamsMap[t.id] = t; });
+    const games = (schedData && schedData.games) ? schedData.games : [];
+    if (!games.length) return;
+
+    const stats = buildTeamStats(games, teamsMap, playersData);
+
+    // Group by stage in chronological order
+    const byStage = new Map();
+    games.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '') || parseTimeMinutes(a.time) - parseTimeMinutes(b.time))
+      .forEach(g => {
+        const st = g.stage || 'Upcoming Round';
+        if (!byStage.has(st)) byStage.set(st, []);
+        byStage.get(st).push(g);
+      });
+
+    const now = new Date();
+    const stages = Array.from(byStage.entries()).map(([stage, list]) => ({
+      stage,
+      games: list,
+      startDate: list[0].date,
+      releaseMonday: mondayBeforeWeek(list[0].date),
+      allFinal: list.every(g => g.scoreA != null && g.scoreB != null)
+    }));
+
+    // Pick the active upcoming round: latest unplayed round whose releaseMonday <= now, else first unplayed round
+    const unplayed = stages.filter(s => !s.allFinal);
+    let chosen = unplayed.filter(s => s.releaseMonday <= now).pop() || unplayed[0] || stages[0];
+    if (!chosen) return;
+
+    const startLbl = formatDateLabel(chosen.games[0].date);
+    const endLbl = formatDateLabel(chosen.games[chosen.games.length - 1].date);
+    badgeEl.textContent = `WEEKLY PREVIEW · ${chosen.stage.toUpperCase()}`;
+    titleEl.textContent = `Keys to Victory — ${chosen.stage} (${startLbl} – ${endLbl})`;
+
+    const headlines = [];
+    grid.innerHTML = chosen.games.map(g => {
+      const a = stats[g.teamA] || { id: g.teamA, name: g.matchup.split(' vs ')[0], short: 'Team A', w:0, l:0, pf:0, pa:0, streak:[], h2h:{}, roster:[], vets:0, rookies:0, guards:0, pg:0, sg:0, forwards:0, centers:0, rank:'0-0' };
+      const b = stats[g.teamB] || { id: g.teamB, name: g.matchup.split(' vs ')[1] || 'Team B', short: 'Team B', w:0, l:0, pf:0, pa:0, streak:[], h2h:{}, roster:[], vets:0, rookies:0, guards:0, pg:0, sg:0, forwards:0, centers:0, rank:'0-0' };
+      const hasStats = (a.w + a.l > 0) || (b.w + b.l > 0);
+      const keysA = makeKeys(a, b, hasStats);
+      const keysB = makeKeys(b, a, hasStats);
+      const h2h = (a.h2h[b.id] && a.h2h[b.id].length)
+        ? `Season 3 meetings: ${a.h2h[b.id].join(', ')}`
+        : 'Insufficient data (newly drafted Season 3 rosters / no prior Season 1–2 direct matchup).';
+
+      const hl = (a.id === 11 || b.id === 11) ? 'Defending Champs Maroon Test New-Look Challenger'
+        : (a.id === 10 || b.id === 10) ? `${a.id === 10 ? b.short : a.short} Welcomes Visiting SEASL Squad`
+        : `${a.short} and ${b.short} Clash in ${chosen.stage}`;
+      headlines.push({ title: hl, summary: `${a.name} (${a.w}-${a.l}) meets ${b.name} (${b.w}-${b.l}) on ${formatDateLabel(g.date)} at ${g.time}.` });
+
+      const fav = (a.w - a.l !== b.w - b.l) ? (a.w - a.l > b.w - b.l ? a.name : b.name)
+        : (a.vets !== b.vets ? (a.vets > b.vets ? a.name : b.name) : a.name);
+      const edgeReason = hasStats
+        ? `based on current record (${a.w}-${a.l} vs ${b.w}-${b.l}) and scoring differential`
+        : `based on roster veteran experience (${a.vets} vs ${b.vets} veterans) and positional balance`;
+
+      return `<article style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:16px;font-size:13px;line-height:1.5;">
+        <div style="font-size:11px;font-weight:700;color:#facc15;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px;">${esc(formatDateLabel(g.date))} &middot; ${esc(g.time)} &middot; Street 11 Court</div>
+        <h4 style="margin:0 0 6px;font-size:15px;color:#fff;">${esc(a.name)} vs ${esc(b.name)}</h4>
+        <div style="font-weight:700;color:#93c5fd;margin-bottom:8px;">${esc(hl)}</div>
+        <p style="margin:0 0 8px;color:#cbd5e1;"><b>Snapshot:</b> ${esc(a.short)} (${a.w}-${a.l}, ${esc(a.rank)}) vs ${esc(b.short)} (${b.w}-${b.l}, ${esc(b.rank)})${hasStats ? '' : ' — Season 3 not yet started'}.</p>
+        <div style="margin-bottom:8px;">
+          <b style="color:#fff;">Keys – ${esc(a.short)}:</b>
+          <ul style="margin:4px 0 0 16px;padding:0;color:#cbd5e1;">${keysA.map(k => `<li>${esc(k)}</li>`).join('')}</ul>
+        </div>
+        <div style="margin-bottom:8px;">
+          <b style="color:#fff;">Keys – ${esc(b.short)}:</b>
+          <ul style="margin:4px 0 0 16px;padding:0;color:#cbd5e1;">${keysB.map(k => `<li>${esc(k)}</li>`).join('')}</ul>
+        </div>
+        <p style="margin:0 0 4px;color:#94a3b8;"><b>Head-to-Head:</b> ${esc(h2h)}</p>
+        <p style="margin:0 0 4px;color:#cbd5e1;"><b>Players to Watch:</b> ${esc(a.short)}: ${esc(watchPlayer(a))} | ${esc(b.short)}: ${esc(watchPlayer(b))}${hasStats ? '' : ' (no Season 3 stats yet)'}</p>
+        <p style="margin:0;color:#fde68a;"><b>Analyst's Edge (opinion):</b> Slight lean to ${esc(fav)} ${esc(edgeReason)}.</p>
+      </article>`;
+    }).join('');
+
+    hlBox.innerHTML = `<div style="font-size:12px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#facc15;margin-bottom:8px;">Headlines of the Week</div>` +
+      `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.55;color:#cbd5e1;">` +
+      headlines.slice(0, 3).map(h => `<li><b style="color:#fff;">${esc(h.title)}:</b> ${esc(h.summary)}</li>`).join('') +
+      `</ul>`;
+  }
+
+  Promise.all([
+    fetch('schedule.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch('teams.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch('players.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
+  ]).then(([s, t, p]) => { if (s) renderKTV(s, t, p); });
+})();
+</script>
+<!-- COBL-KTV-SCRIPT-END -->
 </body>
 </html>
