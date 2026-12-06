@@ -72,6 +72,19 @@
     <div class="kpi"><span>All-Time</span><b id="kAllU">0</b><small id="kAllV">0 page views</small></div>
   </div>
 
+  <div class="panel" style="margin-bottom:16px;">
+    <div class="panel-hd">
+      <h2>Live Visitors Online Now (Last 5 Min)</h2>
+      <span class="sub" id="livePanelSub">0 active</span>
+    </div>
+    <div class="log-scroll" style="max-height:220px;">
+      <table>
+        <thead><tr><th>Visitor</th><th>Current Page</th><th>Location</th><th>Device / Browser</th><th>Last Active</th></tr></thead>
+        <tbody id="liveUsersBody"></tbody>
+      </table>
+    </div>
+  </div>
+
   <div class="grid">
     <div class="panel">
       <div class="panel-hd">
@@ -155,9 +168,26 @@
   }
 
   function renderAll() {
-    const cutoff = Date.now() - 5 * 60 * 1000;
-    const activeCount = Object.values(activeMap || {}).filter(v => v && Number(v.ts) >= cutoff).length;
-    document.getElementById('liveCount').textContent = activeCount;
+    const nowMs = Date.now();
+    const cutoff = nowMs - 5 * 60 * 1000;
+    const activeEntries = Object.entries(activeMap || {})
+      .filter(([, v]) => v && Number(v.ts) >= cutoff)
+      .sort((a, b) => Number(b[1].ts) - Number(a[1].ts));
+    document.getElementById('liveCount').textContent = activeEntries.length;
+    const liveSub = document.getElementById('livePanelSub');
+    if (liveSub) liveSub.textContent = `${activeEntries.length} online`;
+    const liveBody = document.getElementById('liveUsersBody');
+    if (liveBody) {
+      liveBody.innerHTML = activeEntries.length
+        ? activeEntries.map(([sid, v]) => {
+            const sec = Math.max(0, Math.round((nowMs - Number(v.ts)) / 1000));
+            const ago = sec < 60 ? `${sec}s ago` : `${Math.floor(sec / 60)}m ago`;
+            const loc = [v.city, v.country].filter(Boolean).join(', ') || 'Unknown';
+            const dev = [v.device, v.browser].filter(Boolean).join(' / ') || 'Unknown';
+            return `<tr><td><span class="pill">${esc(sid.slice(0, 10))}</span></td><td>${esc(v.page || '/')}</td><td>${esc(loc)}</td><td>${esc(dev)}</td><td>${ago}</td></tr>`;
+          }).join('')
+        : '<tr><td colspan="5" style="color:var(--muted);">No visitors active in the last 5 minutes.</td></tr>';
+    }
 
     const list = Object.values(visitsMap || {}).filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0));
     const nowBuckets = getBuckets(Date.now());
