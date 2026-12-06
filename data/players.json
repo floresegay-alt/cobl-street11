@@ -832,9 +832,9 @@
     "photo": "",
     "rookie": false
   },
-  "team-6-9": {
+  "team-6-0-2": {
     "team": "Team 6 - Red Rebels",
-    "number": 9,
+    "number": 0,
     "name": "Sakinto",
     "position": "Shooting Guard",
     "photo": "",
@@ -1292,7 +1292,7 @@
     "logo": "img/teams/team-9.jpg"
   },
   "team-10-74": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 74,
     "name": "Lynrd Skynrd SANCHEZ",
     "position": "Point Guard",
@@ -1300,7 +1300,7 @@
     "rookie": false
   },
   "team-10-0": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 0,
     "name": "CARL JOE GALARITA",
     "position": "Small Forward",
@@ -1308,7 +1308,7 @@
     "rookie": true
   },
   "team-10-3": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 3,
     "name": "ELMAR FORONDA",
     "position": "Point Guard",
@@ -1316,7 +1316,7 @@
     "rookie": false
   },
   "team-10-1": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 1,
     "name": "ADAM DIZON",
     "position": "Power Forward",
@@ -1324,7 +1324,7 @@
     "rookie": true
   },
   "team-10-20": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 20,
     "name": "Renz Pangan",
     "position": "Power Forward",
@@ -1332,7 +1332,7 @@
     "rookie": true
   },
   "team-10-17": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 17,
     "name": "HERO BANAAG",
     "position": "Center",
@@ -1340,7 +1340,7 @@
     "rookie": true
   },
   "team-10-22": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 22,
     "name": "RAYMART SOLEDAD",
     "position": "Forward",
@@ -1348,7 +1348,7 @@
     "rookie": true
   },
   "team-10-9": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 9,
     "name": "CHRIS TOM DE LEON",
     "position": "Power Forward",
@@ -1356,7 +1356,7 @@
     "rookie": true
   },
   "team-10-4": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 4,
     "name": "JOSH ROI DELA CRUZ",
     "position": "Point Guard",
@@ -1364,7 +1364,7 @@
     "rookie": true
   },
   "team-10-19": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 19,
     "name": "ORLANDO PARIÑAS",
     "position": "Forward",
@@ -1372,7 +1372,7 @@
     "rookie": true
   },
   "team-10-21": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 21,
     "name": "CARLO TAMAYO",
     "position": "Shooting Guard",
@@ -1380,7 +1380,7 @@
     "rookie": true
   },
   "team-10-12": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 12,
     "name": "MARK LESTER TRINIDAD",
     "position": "Guard",
@@ -1388,7 +1388,7 @@
     "rookie": true
   },
   "team-10-10": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 10,
     "name": "REXEN MARAMBA",
     "position": "Point Guard",
@@ -1396,7 +1396,7 @@
     "rookie": true
   },
   "team-10-25": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 25,
     "name": "JOHN CHRISTIAN CAPANANG",
     "position": "Guard",
@@ -1404,7 +1404,7 @@
     "rookie": true
   },
   "team-10-7": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 7,
     "name": "DANIELLE FLOR TABULDAN",
     "position": "Small Forward/Power Forward",
@@ -1412,7 +1412,7 @@
     "rookie": true
   },
   "team-10-2": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 2,
     "name": "PRINCE MACARAEG",
     "position": "Guard",
@@ -1420,7 +1420,7 @@
     "rookie": true
   },
   "team-10-26": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 26,
     "name": "John Rey Corpuz",
     "position": "Power Forward",
