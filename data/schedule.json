@@ -7,7 +7,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 1",
       "phase": "Single Group",
-      "matchup": "Team 2 - Black vs Team 11 - Maroon",
+      "matchup": "Team 2 - Pareng Bay vs Team 11 - Maroon",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -15,7 +15,7 @@
       "winner": null,
       "teamA": 2,
       "teamB": 11,
-      "matchupShort": "Black vs Maroon"
+      "matchupShort": "Pareng Bay vs Maroon"
     },
     {
       "num": 2,
@@ -109,7 +109,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 2",
       "phase": "Single Group",
-      "matchup": "Team 2 - Black vs Team 9 - Teal",
+      "matchup": "Team 2 - Pareng Bay vs Team 9 - Teal",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -117,7 +117,7 @@
       "winner": null,
       "teamA": 2,
       "teamB": 9,
-      "matchupShort": "Black vs Teal"
+      "matchupShort": "Pareng Bay vs Teal"
     },
     {
       "num": 8,
@@ -211,7 +211,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 3",
       "phase": "Single Group",
-      "matchup": "Team 2 - Black vs Team 7 - Gold",
+      "matchup": "Team 2 - Pareng Bay vs Team 7 - Gold",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -219,7 +219,7 @@
       "winner": null,
       "teamA": 2,
       "teamB": 7,
-      "matchupShort": "Black vs Gold"
+      "matchupShort": "Pareng Bay vs Gold"
     },
     {
       "num": 14,
@@ -313,7 +313,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 4",
       "phase": "Single Group",
-      "matchup": "Team 2 - Black vs Team 5 - Orange",
+      "matchup": "Team 2 - Pareng Bay vs Team 5 - Orange",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -321,7 +321,7 @@
       "winner": null,
       "teamA": 2,
       "teamB": 5,
-      "matchupShort": "Black vs Orange"
+      "matchupShort": "Pareng Bay vs Orange"
     },
     {
       "num": 20,
@@ -415,7 +415,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 5",
       "phase": "Single Group",
-      "matchup": "Team 2 - Black vs Team 3 - White",
+      "matchup": "Team 2 - Pareng Bay vs Team 3 - White",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -423,7 +423,7 @@
       "winner": null,
       "teamA": 2,
       "teamB": 3,
-      "matchupShort": "Black vs White"
+      "matchupShort": "Pareng Bay vs White"
     },
     {
       "num": 26,
@@ -585,7 +585,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 7",
       "phase": "Single Group",
-      "matchup": "Team 10 - Purple vs Team 2 - Black",
+      "matchup": "Team 10 - Purple vs Team 2 - Pareng Bay",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -593,7 +593,7 @@
       "winner": null,
       "teamA": 10,
       "teamB": 2,
-      "matchupShort": "Purple vs Black"
+      "matchupShort": "Purple vs Pareng Bay"
     },
     {
       "num": 36,
@@ -653,7 +653,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 8",
       "phase": "Single Group",
-      "matchup": "Team 8 - Gray vs Team 2 - Black",
+      "matchup": "Team 8 - Gray vs Team 2 - Pareng Bay",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -661,7 +661,7 @@
       "winner": null,
       "teamA": 8,
       "teamB": 2,
-      "matchupShort": "Gray vs Black"
+      "matchupShort": "Gray vs Pareng Bay"
     },
     {
       "num": 40,
@@ -721,7 +721,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 9",
       "phase": "Single Group",
-      "matchup": "Team 6 - Red Rebels vs Team 2 - Black",
+      "matchup": "Team 6 - Red Rebels vs Team 2 - Pareng Bay",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -729,7 +729,7 @@
       "winner": null,
       "teamA": 6,
       "teamB": 2,
-      "matchupShort": "Red vs Black"
+      "matchupShort": "Red vs Pareng Bay"
     },
     {
       "num": 44,
@@ -789,7 +789,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 10",
       "phase": "Single Group",
-      "matchup": "Team 4 - Blue Lions vs Team 2 - Black",
+      "matchup": "Team 4 - Blue Lions vs Team 2 - Pareng Bay",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -797,7 +797,7 @@
       "winner": null,
       "teamA": 4,
       "teamB": 2,
-      "matchupShort": "Blue vs Black"
+      "matchupShort": "Blue vs Pareng Bay"
     },
     {
       "num": 48,
@@ -857,7 +857,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 11",
       "phase": "Single Group",
-      "matchup": "Team 1 - Green vs Team 2 - Black",
+      "matchup": "Team 1 - Green vs Team 2 - Pareng Bay",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -865,7 +865,7 @@
       "winner": null,
       "teamA": 1,
       "teamB": 2,
-      "matchupShort": "Green vs Black"
+      "matchupShort": "Green vs Pareng Bay"
     },
     {
       "num": 52,
