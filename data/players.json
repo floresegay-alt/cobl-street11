@@ -994,7 +994,7 @@
     "logo": "img/teams/team-7.jpg"
   },
   "team-8-8": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 8,
     "name": "Cj Maclang",
     "position": "Point Guard",
@@ -1002,7 +1002,7 @@
     "rookie": false
   },
   "team-8-26": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 26,
     "name": "Klark Serafica",
     "position": "Shooting Guard",
@@ -1010,7 +1010,7 @@
     "rookie": true
   },
   "team-8-9": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 9,
     "name": "Paule Marco",
     "position": "Center",
@@ -1018,7 +1018,7 @@
     "rookie": false
   },
   "team-8-18": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 18,
     "name": "John Paul Agcarao",
     "position": "Point Guard",
@@ -1026,7 +1026,7 @@
     "rookie": false
   },
   "team-8-7": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 7,
     "name": "Aris Serrano",
     "position": "Shooting Guard",
@@ -1034,7 +1034,7 @@
     "rookie": false
   },
   "team-8-8-2": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 8,
     "name": "Audal John Paul",
     "position": "Shooting Guard",
@@ -1042,7 +1042,7 @@
     "rookie": false
   },
   "team-8-7-2": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 7,
     "name": "Seth Lorenz Ligason",
     "position": "Small Forward",
@@ -1050,7 +1050,7 @@
     "rookie": true
   },
   "team-8-11": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 11,
     "name": "Wenson Roldan",
     "position": "Small Forward",
@@ -1058,7 +1058,7 @@
     "rookie": true
   },
   "team-8-12": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 12,
     "name": "Canapi Wilmar",
     "position": "Forward",
@@ -1066,7 +1066,7 @@
     "rookie": false
   },
   "team-8-6": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 6,
     "name": "Dhaeniel Justin Soto Dacaimat",
     "position": "Center",
@@ -1074,7 +1074,7 @@
     "rookie": true
   },
   "team-8-13": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 13,
     "name": "Buri Lexter deza",
     "position": "Point Guard",
@@ -1082,7 +1082,7 @@
     "rookie": true
   },
   "team-8-8-3": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 8,
     "name": "Ciriaco George Gepiga",
     "position": "Point Guard",
@@ -1090,7 +1090,7 @@
     "rookie": false
   },
   "team-8-26-2": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 26,
     "name": "Jig Bibat",
     "position": "Shooting Guard",
@@ -1098,7 +1098,7 @@
     "rookie": false
   },
   "team-8-28": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 28,
     "name": "John Sibayan",
     "position": "Shooting Guard",
@@ -1106,7 +1106,7 @@
     "rookie": true
   },
   "team-8-3": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 3,
     "name": "JBlite Del rosario",
     "position": "Small Forward",
@@ -1114,7 +1114,7 @@
     "rookie": false
   },
   "team-8-24": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 24,
     "name": "Nathan Dale Elep",
     "position": "Forward",
@@ -1122,7 +1122,7 @@
     "rookie": false
   },
   "team-8-0": {
-    "team": "Team 8 - Gray",
+    "team": "Team 8 - Greyhounds",
     "number": 0,
     "name": "Rene Peralta",
     "position": "Point Guard",
@@ -1428,7 +1428,7 @@
     "rookie": true
   },
   "team-11-13": {
-    "team": "Team 11 - Maroon",
+    "team": "Team 11 - The Champs",
     "number": 13,
     "name": "Gerard Carl Basnillo",
     "position": "Shooting Guard/Point Guard",
@@ -1436,7 +1436,7 @@
     "rookie": false
   },
   "team-11-4": {
-    "team": "Team 11 - Maroon",
+    "team": "Team 11 - The Champs",
     "number": 4,
     "name": "Egay Flores",
     "position": "Shooting Guard",
@@ -1444,7 +1444,7 @@
     "rookie": false
   },
   "team-11-22": {
-    "team": "Team 11 - Maroon",
+    "team": "Team 11 - The Champs",
     "number": 22,
     "name": "Jr Villegas",
     "position": "Center",
@@ -1452,7 +1452,7 @@
     "rookie": false
   },
   "team-11-7": {
-    "team": "Team 11 - Maroon",
+    "team": "Team 11 - The Champs",
     "number": 7,
     "name": "MiKail",
     "position": "Power Forward",
@@ -1460,7 +1460,7 @@
     "rookie": false
   },
   "team-11-35": {
-    "team": "Team 11 - Maroon",
+    "team": "Team 11 - The Champs",
     "number": 35,
     "name": "Jhon Papa",
     "position": "Shooting Guard",
@@ -1468,7 +1468,7 @@
     "rookie": false
   },
   "team-11-16": {
-    "team": "Team 11 - Maroon",
+    "team": "Team 11 - The Champs",
     "number": 16,
     "name": "Wilson Wong",
     "position": "Power Forward",
@@ -1476,7 +1476,7 @@
     "rookie": false
   },
   "team-11-77": {
-    "team": "Team 11 - Maroon",
+    "team": "Team 11 - The Champs",
     "number": 77,
     "name": "Kim Aleligay",
     "position": "Center",
@@ -1484,7 +1484,7 @@
     "rookie": false
   },
   "team-11-12": {
-    "team": "Team 11 - Maroon",
+    "team": "Team 11 - The Champs",
     "number": 12,
     "name": "Louie Pielago",
     "position": "Point Guard",
@@ -1492,7 +1492,7 @@
     "rookie": false
   },
   "team-11-11": {
-    "team": "Team 11 - Maroon",
+    "team": "Team 11 - The Champs",
     "number": 11,
     "name": "Vernel Clemente",
     "position": "Point Guard",
@@ -1500,7 +1500,7 @@
     "rookie": false
   },
   "team-11-44": {
-    "team": "Team 11 - Maroon",
+    "team": "Team 11 - The Champs",
     "number": 44,
     "name": "Erickson Cleofe",
     "position": "Power Forward",
@@ -1508,7 +1508,7 @@
     "rookie": false
   },
   "team-11-6": {
-    "team": "Team 11 - Maroon",
+    "team": "Team 11 - The Champs",
     "number": 6,
     "name": "Charles Edward Padilla",
     "position": "Forward/Center",
@@ -1516,7 +1516,7 @@
     "rookie": false
   },
   "team-11-2": {
-    "team": "Team 11 - Maroon",
+    "team": "Team 11 - The Champs",
     "number": 2,
     "name": "Bien Calderon",
     "position": "Point Guard",
@@ -1524,7 +1524,7 @@
     "rookie": false
   },
   "team-11-10": {
-    "team": "Team 11 - Maroon",
+    "team": "Team 11 - The Champs",
     "number": 10,
     "name": "Ron Galimba",
     "position": "Shooting Guard",
@@ -1532,7 +1532,7 @@
     "rookie": false
   },
   "team-11-29": {
-    "team": "Team 11 - Maroon",
+    "team": "Team 11 - The Champs",
     "number": 29,
     "name": "Joven Orpilla",
     "position": "Power Forward",
@@ -1540,7 +1540,7 @@
     "rookie": false
   },
   "team-11-1-2": {
-    "team": "Team 11 - Maroon",
+    "team": "Team 11 - The Champs",
     "number": 1,
     "name": "Mark Giovanni Prado",
     "position": "Small Forward",
@@ -1548,7 +1548,7 @@
     "rookie": true
   },
   "team-11-30": {
-    "team": "Team 11 - Maroon",
+    "team": "Team 11 - The Champs",
     "number": 30,
     "name": "Paragas Ramil De Guzman",
     "position": "Point Guard",
