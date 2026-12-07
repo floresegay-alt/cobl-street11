@@ -136,7 +136,7 @@
     "rookie": true
   },
   "team-2-6": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 6,
     "name": "Kendrick ramos",
     "position": "Shooting Guard",
@@ -144,7 +144,7 @@
     "rookie": false
   },
   "team-2-11": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 11,
     "name": "Travel Zi Han",
     "position": "Small Forward",
@@ -152,7 +152,7 @@
     "rookie": true
   },
   "team-2-15": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 15,
     "name": "Carlos Añober Jr.",
     "position": "Small Forward",
@@ -160,7 +160,7 @@
     "rookie": false
   },
   "team-2-22": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 22,
     "name": "Cabatuan Mark Anthony B",
     "position": "Point Guard",
@@ -168,7 +168,7 @@
     "rookie": false
   },
   "team-2-13": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 13,
     "name": "Andrie San Juan",
     "position": "Shooting Guard",
@@ -176,7 +176,7 @@
     "rookie": true
   },
   "team-2-27": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 27,
     "name": "Miguel Angelo R. Aguillon",
     "position": "Shooting Guard",
@@ -184,7 +184,7 @@
     "rookie": false
   },
   "team-2-21": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 21,
     "name": "Steven Luis Manalo Domingo",
     "position": "Small Forward",
@@ -192,7 +192,7 @@
     "rookie": false
   },
   "team-2-14": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 14,
     "name": "Carlo Apil",
     "position": "Forward",
@@ -200,7 +200,7 @@
     "rookie": false
   },
   "team-2-22-2": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 22,
     "name": "Marco Antonio Alabado",
     "position": "Forward",
@@ -208,7 +208,7 @@
     "rookie": true
   },
   "team-2-5": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 5,
     "name": "Glenn Sombillo",
     "position": "Shooting Guard",
@@ -216,7 +216,7 @@
     "rookie": true
   },
   "team-2-1": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 1,
     "name": "John Calvin Delos Santos",
     "position": "Shooting Guard",
@@ -224,7 +224,7 @@
     "rookie": false
   },
   "team-2-22-3": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 22,
     "name": "Ronald Sabando Setubal",
     "position": "Small Forward",
@@ -232,7 +232,7 @@
     "rookie": true
   },
   "team-2-94": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 94,
     "name": "Angelo Jordan Dimailig Atienza",
     "position": "Small Forward",
@@ -240,7 +240,7 @@
     "rookie": false
   },
   "team-2-39": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 39,
     "name": "James Raymond Nuñez",
     "position": "Point Guard",
@@ -248,7 +248,7 @@
     "rookie": true
   },
   "team-2-0": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 0,
     "name": "Ralph Derrick Somoza",
     "position": "Forward",
@@ -256,7 +256,7 @@
     "rookie": true
   },
   "team-2-0-2": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 0,
     "name": "Nikki",
     "position": "Point Guard",
@@ -264,7 +264,7 @@
     "rookie": false
   },
   "team-2-17": {
-    "team": "Team 2 - Black",
+    "team": "Team 2 - Pareng Bay",
     "number": 17,
     "name": "Jerry Marzan Luis",
     "position": "Center",
@@ -424,16 +424,16 @@
     "rookie": true,
     "logo": "img/teams/team-3.jpg"
   },
-  "team-4-8": {
-    "team": "Team 4 - Blue",
-    "number": 8,
+  "team-4-14": {
+    "team": "Team 4 - Blue Lions",
+    "number": 14,
     "name": "Karl Quiminiano",
     "position": "Point Guard",
     "photo": "",
     "rookie": false
   },
   "team-4-19": {
-    "team": "Team 4 - Blue",
+    "team": "Team 4 - Blue Lions",
     "number": 19,
     "name": "Wilkins Alcantara",
     "position": "Shooting Guard",
@@ -441,7 +441,7 @@
     "rookie": false
   },
   "team-4-24": {
-    "team": "Team 4 - Blue",
+    "team": "Team 4 - Blue Lions",
     "number": 24,
     "name": "Yohan Espino",
     "position": "Center",
@@ -449,7 +449,7 @@
     "rookie": false
   },
   "team-4-0": {
-    "team": "Team 4 - Blue",
+    "team": "Team 4 - Blue Lions",
     "number": 0,
     "name": "John Mallari",
     "position": "Point Guard",
@@ -457,7 +457,7 @@
     "rookie": false
   },
   "team-4-18": {
-    "team": "Team 4 - Blue",
+    "team": "Team 4 - Blue Lions",
     "number": 18,
     "name": "Khen DG. Sarmiento",
     "position": "Shooting Guard",
@@ -465,7 +465,7 @@
     "rookie": true
   },
   "team-4-7": {
-    "team": "Team 4 - Blue",
+    "team": "Team 4 - Blue Lions",
     "number": 7,
     "name": "Mark Angelo Verceles Tabiano",
     "position": "Shooting Guard",
@@ -473,7 +473,7 @@
     "rookie": false
   },
   "team-4-67": {
-    "team": "Team 4 - Blue",
+    "team": "Team 4 - Blue Lions",
     "number": 67,
     "name": "Justin Torres",
     "position": "Small Forward",
@@ -481,23 +481,23 @@
     "rookie": false
   },
   "team-4-26": {
-    "team": "Team 4 - Blue",
+    "team": "Team 4 - Blue Lions",
     "number": 26,
     "name": "Wilbert Emil",
     "position": "Forward",
     "photo": "",
     "rookie": false
   },
-  "team-4-18-2": {
-    "team": "Team 4 - Blue",
-    "number": 18,
+  "team-4-88": {
+    "team": "Team 4 - Blue Lions",
+    "number": 88,
     "name": "Archie Colonia",
     "position": "Shooting Guard",
     "photo": "",
     "rookie": true
   },
   "team-4-8-2": {
-    "team": "Team 4 - Blue",
+    "team": "Team 4 - Blue Lions",
     "number": 8,
     "name": "Locsin bernie",
     "position": "Shooting Guard",
@@ -505,31 +505,31 @@
     "rookie": false
   },
   "team-4-47": {
-    "team": "Team 4 - Blue",
+    "team": "Team 4 - Blue Lions",
     "number": 47,
     "name": "Michael Bongo",
     "position": "Shooting Guard",
     "photo": "",
     "rookie": true
   },
-  "team-4-11": {
-    "team": "Team 4 - Blue",
-    "number": 11,
+  "team-4-1": {
+    "team": "Team 4 - Blue Lions",
+    "number": 1,
     "name": "Guillermo Cuizon Auxtero",
     "position": "Small Forward",
     "photo": "",
     "rookie": false
   },
-  "team-4-26-2": {
-    "team": "Team 4 - Blue",
-    "number": 26,
+  "team-4-6": {
+    "team": "Team 4 - Blue Lions",
+    "number": 6,
     "name": "Enrico O. Quijano",
     "position": "Forward",
     "photo": "",
     "rookie": true
   },
   "team-4-12": {
-    "team": "Team 4 - Blue",
+    "team": "Team 4 - Blue Lions",
     "number": 12,
     "name": "Vincent C. Viliran",
     "position": "Forward",
@@ -537,7 +537,7 @@
     "rookie": true
   },
   "team-4-11-2": {
-    "team": "Team 4 - Blue",
+    "team": "Team 4 - Blue Lions",
     "number": 11,
     "name": "Iyyappan Krishnamoorthy",
     "position": "Center",
@@ -545,7 +545,7 @@
     "rookie": false
   },
   "team-4-28": {
-    "team": "Team 4 - Blue",
+    "team": "Team 4 - Blue Lions",
     "number": 28,
     "name": "Michael Banta",
     "position": "Small Forward",
@@ -553,7 +553,7 @@
     "rookie": true
   },
   "team-4-17": {
-    "team": "Team 4 - Blue",
+    "team": "Team 4 - Blue Lions",
     "number": 17,
     "name": "ALLEN FERRERAS",
     "position": "Shooting Guard",
@@ -705,7 +705,7 @@
     "rookie": false
   },
   "team-6-28": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 28,
     "name": "Harold Aranduque",
     "position": "Point Guard",
@@ -713,7 +713,7 @@
     "rookie": false
   },
   "team-6-4": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 4,
     "name": "Pon Neil Joseph G",
     "position": "Forward",
@@ -721,7 +721,7 @@
     "rookie": false
   },
   "team-6-7": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 7,
     "name": "Amista Michael Raymond S.",
     "position": "Center",
@@ -729,7 +729,7 @@
     "rookie": false
   },
   "team-6-11-2": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 11,
     "name": "Dunhill Golisao",
     "position": "Shooting Guard",
@@ -737,7 +737,7 @@
     "rookie": false
   },
   "team-6-29": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 29,
     "name": "Norman Magbanua",
     "position": "Shooting Guard",
@@ -745,7 +745,7 @@
     "rookie": false
   },
   "team-6-16": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 16,
     "name": "Manalastas Laurence Arceo",
     "position": "Small Forward",
@@ -753,7 +753,7 @@
     "rookie": false
   },
   "team-6-13": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 13,
     "name": "Nick Ruiz",
     "position": "Small Forward",
@@ -761,7 +761,7 @@
     "rookie": false
   },
   "team-6-3": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 3,
     "name": "Jude Padilla",
     "position": "Forward",
@@ -769,7 +769,7 @@
     "rookie": true
   },
   "team-6-91": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 91,
     "name": "John Carlo Escario",
     "position": "Center",
@@ -777,7 +777,7 @@
     "rookie": false
   },
   "team-6-21": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 21,
     "name": "Geoffrey Boholst",
     "position": "Point Guard",
@@ -785,7 +785,7 @@
     "rookie": false
   },
   "team-6-79": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 79,
     "name": "Ryan",
     "position": "Point Guard",
@@ -793,7 +793,7 @@
     "rookie": true
   },
   "team-6-29-2": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 29,
     "name": "Aldrich Ruzzel Beltran Singh",
     "position": "Shooting Guard",
@@ -801,7 +801,7 @@
     "rookie": false
   },
   "team-6-14": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 14,
     "name": "Jeff Verdan",
     "position": "Shooting Guard",
@@ -809,7 +809,7 @@
     "rookie": false
   },
   "team-6-8": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 8,
     "name": "Ramil Dave Laureles",
     "position": "Shooting Guard",
@@ -817,7 +817,7 @@
     "rookie": false
   },
   "team-6-25": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 25,
     "name": "Jay Dax Andrada",
     "position": "Small Forward",
@@ -825,7 +825,7 @@
     "rookie": false
   },
   "team-6-0": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 0,
     "name": "Ador Louie Salac",
     "position": "Point Guard",
@@ -833,7 +833,7 @@
     "rookie": false
   },
   "team-6-0-2": {
-    "team": "Team 6 - Red",
+    "team": "Team 6 - Red Rebels",
     "number": 0,
     "name": "Sakinto",
     "position": "Shooting Guard",
@@ -1292,7 +1292,7 @@
     "logo": "img/teams/team-9.jpg"
   },
   "team-10-74": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 74,
     "name": "Lynrd Skynrd SANCHEZ",
     "position": "Point Guard",
@@ -1300,7 +1300,7 @@
     "rookie": false
   },
   "team-10-0": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 0,
     "name": "CARL JOE GALARITA",
     "position": "Small Forward",
@@ -1308,7 +1308,7 @@
     "rookie": true
   },
   "team-10-3": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 3,
     "name": "ELMAR FORONDA",
     "position": "Point Guard",
@@ -1316,7 +1316,7 @@
     "rookie": false
   },
   "team-10-1": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 1,
     "name": "ADAM DIZON",
     "position": "Power Forward",
@@ -1324,7 +1324,7 @@
     "rookie": true
   },
   "team-10-20": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 20,
     "name": "Renz Pangan",
     "position": "Power Forward",
@@ -1332,7 +1332,7 @@
     "rookie": true
   },
   "team-10-17": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 17,
     "name": "HERO BANAAG",
     "position": "Center",
@@ -1340,7 +1340,7 @@
     "rookie": true
   },
   "team-10-22": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 22,
     "name": "RAYMART SOLEDAD",
     "position": "Forward",
@@ -1348,7 +1348,7 @@
     "rookie": true
   },
   "team-10-9": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 9,
     "name": "CHRIS TOM DE LEON",
     "position": "Power Forward",
@@ -1356,7 +1356,7 @@
     "rookie": true
   },
   "team-10-4": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 4,
     "name": "JOSH ROI DELA CRUZ",
     "position": "Point Guard",
@@ -1364,7 +1364,7 @@
     "rookie": true
   },
   "team-10-19": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 19,
     "name": "ORLANDO PARIÑAS",
     "position": "Forward",
@@ -1372,7 +1372,7 @@
     "rookie": true
   },
   "team-10-21": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 21,
     "name": "CARLO TAMAYO",
     "position": "Shooting Guard",
@@ -1380,7 +1380,7 @@
     "rookie": true
   },
   "team-10-12": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 12,
     "name": "MARK LESTER TRINIDAD",
     "position": "Guard",
@@ -1388,7 +1388,7 @@
     "rookie": true
   },
   "team-10-10": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 10,
     "name": "REXEN MARAMBA",
     "position": "Point Guard",
@@ -1396,7 +1396,7 @@
     "rookie": true
   },
   "team-10-25": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 25,
     "name": "JOHN CHRISTIAN CAPANANG",
     "position": "Guard",
@@ -1404,7 +1404,7 @@
     "rookie": true
   },
   "team-10-7": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 7,
     "name": "DANIELLE FLOR TABULDAN",
     "position": "Small Forward/Power Forward",
@@ -1412,7 +1412,7 @@
     "rookie": true
   },
   "team-10-2": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 2,
     "name": "PRINCE MACARAEG",
     "position": "Guard",
@@ -1420,7 +1420,7 @@
     "rookie": true
   },
   "team-10-26": {
-    "team": "Team 10 - SEASL - Purple",
+    "team": "Team 10 - SAESL - Purple",
     "number": 26,
     "name": "John Rey Corpuz",
     "position": "Power Forward",
