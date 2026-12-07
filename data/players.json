@@ -424,9 +424,9 @@
     "rookie": true,
     "logo": "img/teams/team-3.jpg"
   },
-  "team-4-8": {
+  "team-4-14": {
     "team": "Team 4 - Blue Lions",
-    "number": 8,
+    "number": 14,
     "name": "Karl Quiminiano",
     "position": "Point Guard",
     "photo": "",
@@ -646,7 +646,7 @@
     "name": "Paul Philip Lavilla",
     "position": "Point Guard",
     "photo": "",
-    "rookie": false
+    "rookie": true
   },
   "team-5-5": {
     "team": "Team 5 - Orange",
@@ -832,9 +832,9 @@
     "photo": "",
     "rookie": false
   },
-  "team-6-9": {
+  "team-6-0-2": {
     "team": "Team 6 - Red Rebels",
-    "number": 9,
+    "number": 0,
     "name": "Sakinto",
     "position": "Shooting Guard",
     "photo": "",
