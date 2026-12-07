@@ -43,10 +43,10 @@ OFFICIAL = {
     5: "Team 5 - Orange",
     6: "Team 6 - Red Rebels",
     7: "Team 7 - Gold",
-    8: "Team 8 - Gray",
+    8: "Team 8 - Greyhounds",
     9: "Team 9 - Teal",
     10: "Team 10 - Purple",
-    11: "Team 11 - Maroon",
+    11: "Team 11 - The Champs",
 }
 
 
