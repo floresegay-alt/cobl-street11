@@ -7,7 +7,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 1",
       "phase": "Single Group",
-      "matchup": "Team 2 - Black vs Team 11 - Maroon",
+      "matchup": "Team 2 - Pareng Bay vs Team 11 - The Champs",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -15,7 +15,7 @@
       "winner": null,
       "teamA": 2,
       "teamB": 11,
-      "matchupShort": "Black vs Maroon"
+      "matchupShort": "Pareng Bay vs The Champs"
     },
     {
       "num": 2,
@@ -41,7 +41,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 1",
       "phase": "Single Group",
-      "matchup": "Team 4 - Blue vs Team 9 - Teal",
+      "matchup": "Team 4 - Blue Lions vs Team 9 - Teal",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -58,7 +58,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 1",
       "phase": "Single Group",
-      "matchup": "Team 5 - Orange vs Team 8 - Gray",
+      "matchup": "Team 5 - Orange vs Team 8 - Greyhounds",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -66,7 +66,7 @@
       "winner": null,
       "teamA": 5,
       "teamB": 8,
-      "matchupShort": "Orange vs Gray"
+      "matchupShort": "Orange vs Greyhounds"
     },
     {
       "num": 5,
@@ -75,7 +75,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 1",
       "phase": "Single Group",
-      "matchup": "Team 6 - Red vs Team 7 - Gold",
+      "matchup": "Team 6 - Red Rebels vs Team 7 - Gold",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -92,7 +92,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 2",
       "phase": "Single Group",
-      "matchup": "Team 1 - Green vs Team 11 - Maroon",
+      "matchup": "Team 1 - Green vs Team 11 - The Champs",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -100,7 +100,7 @@
       "winner": null,
       "teamA": 1,
       "teamB": 11,
-      "matchupShort": "Green vs Maroon"
+      "matchupShort": "Green vs The Champs"
     },
     {
       "num": 7,
@@ -109,7 +109,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 2",
       "phase": "Single Group",
-      "matchup": "Team 2 - Black vs Team 9 - Teal",
+      "matchup": "Team 2 - Pareng Bay vs Team 9 - Teal",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -117,7 +117,7 @@
       "winner": null,
       "teamA": 2,
       "teamB": 9,
-      "matchupShort": "Black vs Teal"
+      "matchupShort": "Pareng Bay vs Teal"
     },
     {
       "num": 8,
@@ -126,7 +126,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 2",
       "phase": "Single Group",
-      "matchup": "Team 3 - White vs Team 8 - Gray",
+      "matchup": "Team 3 - White vs Team 8 - Greyhounds",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -134,7 +134,7 @@
       "winner": null,
       "teamA": 3,
       "teamB": 8,
-      "matchupShort": "White vs Gray"
+      "matchupShort": "White vs Greyhounds"
     },
     {
       "num": 9,
@@ -143,7 +143,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 2",
       "phase": "Single Group",
-      "matchup": "Team 4 - Blue vs Team 7 - Gold",
+      "matchup": "Team 4 - Blue Lions vs Team 7 - Gold",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -160,7 +160,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 2",
       "phase": "Single Group",
-      "matchup": "Team 5 - Orange vs Team 6 - Red",
+      "matchup": "Team 5 - Orange vs Team 6 - Red Rebels",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -194,7 +194,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 3",
       "phase": "Single Group",
-      "matchup": "Team 11 - Maroon vs Team 9 - Teal",
+      "matchup": "Team 11 - The Champs vs Team 9 - Teal",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -202,7 +202,7 @@
       "winner": null,
       "teamA": 11,
       "teamB": 9,
-      "matchupShort": "Maroon vs Teal"
+      "matchupShort": "The Champs vs Teal"
     },
     {
       "num": 13,
@@ -211,7 +211,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 3",
       "phase": "Single Group",
-      "matchup": "Team 2 - Black vs Team 7 - Gold",
+      "matchup": "Team 2 - Pareng Bay vs Team 7 - Gold",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -219,7 +219,7 @@
       "winner": null,
       "teamA": 2,
       "teamB": 7,
-      "matchupShort": "Black vs Gold"
+      "matchupShort": "Pareng Bay vs Gold"
     },
     {
       "num": 14,
@@ -228,7 +228,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 3",
       "phase": "Single Group",
-      "matchup": "Team 3 - White vs Team 6 - Red",
+      "matchup": "Team 3 - White vs Team 6 - Red Rebels",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -245,7 +245,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 3",
       "phase": "Single Group",
-      "matchup": "Team 4 - Blue vs Team 5 - Orange",
+      "matchup": "Team 4 - Blue Lions vs Team 5 - Orange",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -279,7 +279,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 4",
       "phase": "Single Group",
-      "matchup": "Team 10 - Purple vs Team 8 - Gray",
+      "matchup": "Team 10 - Purple vs Team 8 - Greyhounds",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -287,7 +287,7 @@
       "winner": null,
       "teamA": 10,
       "teamB": 8,
-      "matchupShort": "Purple vs Gray"
+      "matchupShort": "Purple vs Greyhounds"
     },
     {
       "num": 18,
@@ -296,7 +296,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 4",
       "phase": "Single Group",
-      "matchup": "Team 11 - Maroon vs Team 7 - Gold",
+      "matchup": "Team 11 - The Champs vs Team 7 - Gold",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -304,7 +304,7 @@
       "winner": null,
       "teamA": 11,
       "teamB": 7,
-      "matchupShort": "Maroon vs Gold"
+      "matchupShort": "The Champs vs Gold"
     },
     {
       "num": 19,
@@ -313,7 +313,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 4",
       "phase": "Single Group",
-      "matchup": "Team 2 - Black vs Team 5 - Orange",
+      "matchup": "Team 2 - Pareng Bay vs Team 5 - Orange",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -321,7 +321,7 @@
       "winner": null,
       "teamA": 2,
       "teamB": 5,
-      "matchupShort": "Black vs Orange"
+      "matchupShort": "Pareng Bay vs Orange"
     },
     {
       "num": 20,
@@ -330,7 +330,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 4",
       "phase": "Single Group",
-      "matchup": "Team 3 - White vs Team 4 - Blue",
+      "matchup": "Team 3 - White vs Team 4 - Blue Lions",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -347,7 +347,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 5",
       "phase": "Single Group",
-      "matchup": "Team 1 - Green vs Team 8 - Gray",
+      "matchup": "Team 1 - Green vs Team 8 - Greyhounds",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -355,7 +355,7 @@
       "winner": null,
       "teamA": 1,
       "teamB": 8,
-      "matchupShort": "Green vs Gray"
+      "matchupShort": "Green vs Greyhounds"
     },
     {
       "num": 22,
@@ -381,7 +381,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 5",
       "phase": "Single Group",
-      "matchup": "Team 10 - Purple vs Team 6 - Red",
+      "matchup": "Team 10 - Purple vs Team 6 - Red Rebels",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -398,7 +398,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 5",
       "phase": "Single Group",
-      "matchup": "Team 11 - Maroon vs Team 5 - Orange",
+      "matchup": "Team 11 - The Champs vs Team 5 - Orange",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -406,7 +406,7 @@
       "winner": null,
       "teamA": 11,
       "teamB": 5,
-      "matchupShort": "Maroon vs Orange"
+      "matchupShort": "The Champs vs Orange"
     },
     {
       "num": 25,
@@ -415,7 +415,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 5",
       "phase": "Single Group",
-      "matchup": "Team 2 - Black vs Team 3 - White",
+      "matchup": "Team 2 - Pareng Bay vs Team 3 - White",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -423,7 +423,7 @@
       "winner": null,
       "teamA": 2,
       "teamB": 3,
-      "matchupShort": "Black vs White"
+      "matchupShort": "Pareng Bay vs White"
     },
     {
       "num": 26,
@@ -449,7 +449,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 6",
       "phase": "Single Group",
-      "matchup": "Team 8 - Gray vs Team 6 - Red",
+      "matchup": "Team 8 - Greyhounds vs Team 6 - Red Rebels",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -457,7 +457,7 @@
       "winner": null,
       "teamA": 8,
       "teamB": 6,
-      "matchupShort": "Gray vs Red"
+      "matchupShort": "Greyhounds vs Red"
     },
     {
       "num": 28,
@@ -483,7 +483,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 6",
       "phase": "Single Group",
-      "matchup": "Team 10 - Purple vs Team 4 - Blue",
+      "matchup": "Team 10 - Purple vs Team 4 - Blue Lions",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -500,7 +500,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 6",
       "phase": "Single Group",
-      "matchup": "Team 11 - Maroon vs Team 3 - White",
+      "matchup": "Team 11 - The Champs vs Team 3 - White",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -508,7 +508,7 @@
       "winner": null,
       "teamA": 11,
       "teamB": 3,
-      "matchupShort": "Maroon vs White"
+      "matchupShort": "The Champs vs White"
     },
     {
       "num": 31,
@@ -517,7 +517,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 7",
       "phase": "Single Group",
-      "matchup": "Team 1 - Green vs Team 6 - Red",
+      "matchup": "Team 1 - Green vs Team 6 - Red Rebels",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -551,7 +551,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 7",
       "phase": "Single Group",
-      "matchup": "Team 8 - Gray vs Team 4 - Blue",
+      "matchup": "Team 8 - Greyhounds vs Team 4 - Blue Lions",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -559,7 +559,7 @@
       "winner": null,
       "teamA": 8,
       "teamB": 4,
-      "matchupShort": "Gray vs Blue"
+      "matchupShort": "Greyhounds vs Blue"
     },
     {
       "num": 34,
@@ -585,7 +585,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 7",
       "phase": "Single Group",
-      "matchup": "Team 10 - Purple vs Team 2 - Black",
+      "matchup": "Team 10 - Purple vs Team 2 - Pareng Bay",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -593,7 +593,7 @@
       "winner": null,
       "teamA": 10,
       "teamB": 2,
-      "matchupShort": "Purple vs Black"
+      "matchupShort": "Purple vs Pareng Bay"
     },
     {
       "num": 36,
@@ -619,7 +619,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 8",
       "phase": "Single Group",
-      "matchup": "Team 6 - Red vs Team 4 - Blue",
+      "matchup": "Team 6 - Red Rebels vs Team 4 - Blue Lions",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -653,7 +653,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 8",
       "phase": "Single Group",
-      "matchup": "Team 8 - Gray vs Team 2 - Black",
+      "matchup": "Team 8 - Greyhounds vs Team 2 - Pareng Bay",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -661,7 +661,7 @@
       "winner": null,
       "teamA": 8,
       "teamB": 2,
-      "matchupShort": "Gray vs Black"
+      "matchupShort": "Greyhounds vs Pareng Bay"
     },
     {
       "num": 40,
@@ -670,7 +670,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 8",
       "phase": "Single Group",
-      "matchup": "Team 10 - Purple vs Team 11 - Maroon",
+      "matchup": "Team 10 - Purple vs Team 11 - The Champs",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -678,7 +678,7 @@
       "winner": null,
       "teamA": 10,
       "teamB": 11,
-      "matchupShort": "Purple vs Maroon"
+      "matchupShort": "Purple vs The Champs"
     },
     {
       "num": 41,
@@ -687,7 +687,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 9",
       "phase": "Single Group",
-      "matchup": "Team 1 - Green vs Team 4 - Blue",
+      "matchup": "Team 1 - Green vs Team 4 - Blue Lions",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -721,7 +721,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 9",
       "phase": "Single Group",
-      "matchup": "Team 6 - Red vs Team 2 - Black",
+      "matchup": "Team 6 - Red Rebels vs Team 2 - Pareng Bay",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -729,7 +729,7 @@
       "winner": null,
       "teamA": 6,
       "teamB": 2,
-      "matchupShort": "Red vs Black"
+      "matchupShort": "Red vs Pareng Bay"
     },
     {
       "num": 44,
@@ -738,7 +738,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 9",
       "phase": "Single Group",
-      "matchup": "Team 8 - Gray vs Team 11 - Maroon",
+      "matchup": "Team 8 - Greyhounds vs Team 11 - The Champs",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -746,7 +746,7 @@
       "winner": null,
       "teamA": 8,
       "teamB": 11,
-      "matchupShort": "Gray vs Maroon"
+      "matchupShort": "Greyhounds vs The Champs"
     },
     {
       "num": 45,
@@ -789,7 +789,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 10",
       "phase": "Single Group",
-      "matchup": "Team 4 - Blue vs Team 2 - Black",
+      "matchup": "Team 4 - Blue Lions vs Team 2 - Pareng Bay",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -797,7 +797,7 @@
       "winner": null,
       "teamA": 4,
       "teamB": 2,
-      "matchupShort": "Blue vs Black"
+      "matchupShort": "Blue vs Pareng Bay"
     },
     {
       "num": 48,
@@ -806,7 +806,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 10",
       "phase": "Single Group",
-      "matchup": "Team 6 - Red vs Team 11 - Maroon",
+      "matchup": "Team 6 - Red Rebels vs Team 11 - The Champs",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -814,7 +814,7 @@
       "winner": null,
       "teamA": 6,
       "teamB": 11,
-      "matchupShort": "Red vs Maroon"
+      "matchupShort": "Red vs The Champs"
     },
     {
       "num": 49,
@@ -840,7 +840,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 10",
       "phase": "Single Group",
-      "matchup": "Team 8 - Gray vs Team 9 - Teal",
+      "matchup": "Team 8 - Greyhounds vs Team 9 - Teal",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -848,7 +848,7 @@
       "winner": null,
       "teamA": 8,
       "teamB": 9,
-      "matchupShort": "Gray vs Teal"
+      "matchupShort": "Greyhounds vs Teal"
     },
     {
       "num": 51,
@@ -857,7 +857,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 11",
       "phase": "Single Group",
-      "matchup": "Team 1 - Green vs Team 2 - Black",
+      "matchup": "Team 1 - Green vs Team 2 - Pareng Bay",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -865,7 +865,7 @@
       "winner": null,
       "teamA": 1,
       "teamB": 2,
-      "matchupShort": "Green vs Black"
+      "matchupShort": "Green vs Pareng Bay"
     },
     {
       "num": 52,
@@ -874,7 +874,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 11",
       "phase": "Single Group",
-      "matchup": "Team 4 - Blue vs Team 11 - Maroon",
+      "matchup": "Team 4 - Blue Lions vs Team 11 - The Champs",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -882,7 +882,7 @@
       "winner": null,
       "teamA": 4,
       "teamB": 11,
-      "matchupShort": "Blue vs Maroon"
+      "matchupShort": "Blue vs The Champs"
     },
     {
       "num": 53,
@@ -908,7 +908,7 @@
       "time": "6:00 PM",
       "stage": "Regular Season - Round 11",
       "phase": "Single Group",
-      "matchup": "Team 6 - Red vs Team 9 - Teal",
+      "matchup": "Team 6 - Red Rebels vs Team 9 - Teal",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -925,7 +925,7 @@
       "time": "4:30 PM",
       "stage": "Regular Season - Round 11",
       "phase": "Single Group",
-      "matchup": "Team 7 - Gold vs Team 8 - Gray",
+      "matchup": "Team 7 - Gold vs Team 8 - Greyhounds",
       "format": "Single Game",
       "status": "Scheduled",
       "scoreA": null,
@@ -933,7 +933,7 @@
       "winner": null,
       "teamA": 7,
       "teamB": 8,
-      "matchupShort": "Gold vs Gray"
+      "matchupShort": "Gold vs Greyhounds"
     },
     {
       "num": 56,

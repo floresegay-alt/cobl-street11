@@ -8,8 +8,8 @@
     },
     {
       "id": 2,
-      "name": "Team 2 - Black",
-      "short": "Black",
+      "name": "Team 2 - Pareng Bay",
+      "short": "Pareng Bay",
       "color": "Black"
     },
     {
@@ -20,8 +20,8 @@
     },
     {
       "id": 4,
-      "name": "Team 4 - Blue",
-      "short": "Blue",
+      "name": "Team 4 - Blue Lions",
+      "short": "Blue Lions",
       "color": "Blue"
     },
     {
@@ -32,8 +32,8 @@
     },
     {
       "id": 6,
-      "name": "Team 6 - Red",
-      "short": "Red",
+      "name": "Team 6 - Red Rebels",
+      "short": "Red Rebels",
       "color": "Red"
     },
     {
@@ -44,8 +44,8 @@
     },
     {
       "id": 8,
-      "name": "Team 8 - Gray",
-      "short": "Gray",
+      "name": "Team 8 - Greyhounds",
+      "short": "Greyhounds",
       "color": "Gray"
     },
     {
@@ -62,8 +62,8 @@
     },
     {
       "id": 11,
-      "name": "Team 11 - Maroon",
-      "short": "Maroon",
+      "name": "Team 11 - The Champs",
+      "short": "The Champs",
       "color": "Maroon"
     }
   ]
