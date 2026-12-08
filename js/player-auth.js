@@ -60,6 +60,12 @@
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   const slugify = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'player';
+  const genClaimCode = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = '';
+    for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  };
 
   function initFirebase(){
     if (!isConfigured || !window.firebase) return false;
@@ -370,6 +376,7 @@
                 </div>
               </div>
               <button type="button" id="coblTradeSave" style="width:100%;padding:10px;border-radius:8px;border:0;background:#facc15;color:#111827;font-weight:800;cursor:pointer;">Approve &amp; Save Trade</button>
+              <button type="button" id="coblTradeClaimCode" style="width:100%;margin-top:8px;padding:9px;border-radius:8px;border:1px solid #38bdf8;background:rgba(56,189,248,0.14);color:#7dd3fc;font-weight:700;cursor:pointer;">View / Generate Claim Code</button>
               <button type="button" id="coblTradeDelete" style="width:100%;margin-top:8px;padding:9px;border-radius:8px;border:1px solid #ef4444;background:rgba(239,68,68,0.14);color:#fca5a5;font-weight:700;cursor:pointer;">Delete Selected Player</button>
             </div>
             <div id="coblSitePane" style="display:none;">
@@ -473,13 +480,15 @@
                 undrafted: selTeam === 'Undrafted / Trade Block',
                 approvedAt: firebase.firestore.FieldValue.serverTimestamp()
               };
+              const claimCode = genClaimCode();
               await db.collection('rosterOverrides').doc(pid).set(pub, { merge: true });
-              await db.collection('pendingRegistrations').doc(regId).update({ status: 'approved', assignedTeam: selTeam, playerId: pid });
+              await db.collection('claimCodes').doc(pid).set({ code: claimCode, name: it.fullName, team: selTeam, number: pub.number });
+              await db.collection('pendingRegistrations').doc(regId).update({ status: 'approved', assignedTeam: selTeam, playerId: pid, claimCode });
               rosterOverrides[pid] = pub;
               try { localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(rosterOverrides)); } catch {}
               COBLPlayerAuth.applyToRoster(getPlayersMap());
               if (typeof onUpdated === 'function') onUpdated();
-              showMsg(`Approved ${it.fullName} to ${selTeam}!`, true, 'coblAdminMsg');
+              showMsg(`Approved ${it.fullName} to ${selTeam}! Claim Code: ${claimCode}`, true, 'coblAdminMsg');
               loadPendingAdmin();
               populateTradePane();
             };
@@ -617,6 +626,24 @@
         populateSitePane();
       };
       document.getElementById('coblTradeDelete').onclick = () => deletePlayerById(document.getElementById('coblTradePlayer').value, 'coblAdminMsg');
+      document.getElementById('coblTradeClaimCode').onclick = async () => {
+        if (!isAdmin() || !db) return;
+        const pid = document.getElementById('coblTradePlayer').value;
+        const map = getPlayersMap() || {};
+        const p = map[pid] || {};
+        try {
+          const doc = await db.collection('claimCodes').doc(pid).get();
+          if (doc.exists && doc.data().code) {
+            showMsg(`Claim Code for ${p.name}: ${doc.data().code}`, true, 'coblAdminMsg');
+          } else {
+            const code = genClaimCode();
+            await db.collection('claimCodes').doc(pid).set({ code, name: p.name || '', team: p.team || '', number: p.number ?? 0 });
+            showMsg(`Generated Claim Code for ${p.name}: ${code}`, true, 'coblAdminMsg');
+          }
+        } catch (e) {
+          showMsg(e.message, false, 'coblAdminMsg');
+        }
+      };
       document.getElementById('coblDeletePlayerBtn').onclick = () => deletePlayerById(document.getElementById('coblPlayerSelect').value, 'coblAuthMsg');
       document.getElementById('coblSiteSave').onclick = async () => {
         if (!isAdmin() || !db) return;
