@@ -548,10 +548,6 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     renderPlayerStatsTable(filtered);
 
     $('grid').innerHTML = filtered.map(p => {
-      const pastSeasons = (historyMap[norm(p.name)] || []).slice();
-    const allSeasons = [{ season: 'Season 3 (Current)', team: p.team, number: p.number, gp: gp, ppg: ppg, rpg: rpg, apg: apg, eff: stat.eff }].concat(pastSeasons);
-    const careerHTML = `<div id="profCareer" style="display:none;margin-top:16px;"><div class="table-wrap"><table class="mtable"><thead><tr><th>Season</th><th>Team</th><th>#</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>EFF</th></tr></thead><tbody>${allSeasons.map(s => `<tr><td><b>${esc(s.season)}</b></td><td>${esc(s.team)}</td><td>#${esc(s.number)}</td><td>${esc(s.gp)}</td><td>${esc(s.ppg)}</td><td>${esc(s.rpg)}</td><td>${esc(s.apg)}</td><td>${esc(s.eff)}</td></tr>`).join('')}</tbody></table></div></div>`;
-
     const teamNum = p.team.split(' ')[1];
       const autoPhotoPath = `img/players/${teamNum}-${p.number}.jpg`;
       const photo = p.photo
@@ -854,6 +850,9 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       });
     });
 
+    const pastSeasons = (historyMap[norm(p.name)] || []).slice();
+    const allSeasons = [{ season: 'Season 3 (Current)', team: p.team, number: p.number, gp: gp, ppg: ppg, rpg: rpg, apg: apg, eff: stat.eff }].concat(pastSeasons);
+    const careerHTML = `<div id="profCareer" style="display:none;margin-top:16px;"><div class="table-wrap"><table class="mtable"><thead><tr><th>Season</th><th>Team</th><th>#</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>EFF</th></tr></thead><tbody>${allSeasons.map(s => `<tr><td><b>${esc(s.season)}</b></td><td>${esc(s.team)}</td><td>#${esc(s.number)}</td><td>${esc(s.gp)}</td><td>${esc(s.ppg)}</td><td>${esc(s.rpg)}</td><td>${esc(s.apg)}</td><td>${esc(s.eff)}</td></tr>`).join('')}</tbody></table></div></div>`;
     $('modalContent').insertAdjacentHTML('beforeend', careerHTML);
     // Wire Stats / Matches / Career tabs
     $('modalContent').querySelectorAll('[data-ptab]').forEach(tab => {
