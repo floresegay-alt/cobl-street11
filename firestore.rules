@@ -8,13 +8,22 @@ service cloud.firestore {
           && request.resource.data.claimCode == get(/databases/$(database)/documents/claimCodes/$(playerId)).data.code
           && request.resource.data.ownerUid == request.auth.uid)
         || (resource != null && resource.data.ownerUid == request.auth.uid
-            && request.resource.data.ownerUid == request.auth.uid)
+          && request.resource.data.ownerUid == request.auth.uid)
       );
       allow delete: if false;
     }
     match /claimCodes/{playerId} {
       allow get: if request.auth != null;
-      allow list, write: if false;
+      allow list: if false;
+      allow write: if request.auth != null && request.auth.token.email == "floresegay@gmail.com";
+    }
+    match /pendingRegistrations/{regId} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null && request.auth.token.email == "floresegay@gmail.com";
+    }
+    match /rosterOverrides/{playerId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.email == "floresegay@gmail.com";
     }
   }
 }

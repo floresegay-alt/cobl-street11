@@ -45,7 +45,7 @@
 
   /* Grid */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
-  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 12px rgba(0,0,0,0.05)}
+  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 12px rgba(0,0,0,0.05);content-visibility:auto;contain-intrinsic-size:280px}
   .pcard:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(27,63,216,0.15);border-color:var(--blue)}
   .pcard .head{aspect-ratio:1;background:var(--hero);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
   .pcard .head img{width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block}
@@ -295,6 +295,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     <div id="filterButtons" class="btn-group-scroll">
       <button class="filter-btn active" data-filter="all">All</button>
       <button class="filter-btn" data-filter="rookies">Rookies</button>
+      <button class="filter-btn" data-filter="Undrafted / Trade Block" style="border-color:#f59e0b;color:#b45309;">Undrafted / Trade Block</button>
     </div>
   </div>
 
@@ -341,67 +342,87 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   const norm = s => String(s||'').toLowerCase().trim().replace(/\s+/g, ' ');
 
   let players = {}, games = [], season = { mvp: [], rookies: [] }, rookiesList = [], historyMap = {};
-  try {
-    const [pRes, g, rRes, hRes] = await Promise.all([
-      fetch('data/players.json', { cache: 'no-store' }),
-      loadGames(),
-      fetch('data/rookies.json', { cache: 'no-store' }),
-      fetch('data/player-history.json', { cache: 'no-store' }).catch(() => null)
-    ]);
-    if (pRes.ok) { players = await pRes.json(); window.__coblPlayers = players; }
-    if (window.COBLPlayerAuth) {
-      await COBLPlayerAuth.loadProfiles();
-      COBLPlayerAuth.applyToRoster(players);
-    }
-    if (hRes && hRes.ok) { try { const hd = await hRes.json(); if (hd && hd.players) historyMap = hd.players; } catch {} }
-    if (rRes.ok) {
-      const rData = await rRes.json();
-      if (rData && Array.isArray(rData.rookies)) rookiesList = rData.rookies;
-    }
-    games = g;
-    season = SeasonRaces.races(games);
-  } catch (e) {
-    $('grid').innerHTML = '<div class="empty">Could not load player data.</div>';
-    return;
-  }
-
   const statsByKey = {};
-  for (const row of season.mvp) {
-    statsByKey[`${row.team}::${row.number}::${norm(row.name)}`] = row;
+  const teamTotalsMap = {};
+  let entries = [];
+  const teamLogos = {};
+  let teams = [];
+
+  function rebuildEntries() {
+    entries = Object.entries(players).map(([id, p]) => {
+      const isRookie = p.rookie === true || rookiesList.some(rName => norm(rName) === norm(p.name));
+      return { id, ...p, rookie: isRookie };
+    });
+    entries.forEach(p => {
+      if (p.logo) teamLogos[p.team] = p.logo;
+      else {
+        const m = String(p.team||'').match(/Team\s*(\d+)/i);
+        if (m) teamLogos[p.team] = `img/teams/team-${m[1]}.jpg`;
+      }
+    });
+    teams = [...new Set(entries.map(p => p.team))];
+    teams.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
   }
 
-  // Team PPG map for Scoring Impact share
-  const teamTotalsMap = {};
-  games.filter(g => g.status === 'final').forEach(g => {
-    teamTotalsMap[g.home] ??= { pts: 0, gp: 0 };
-    teamTotalsMap[g.away] ??= { pts: 0, gp: 0 };
-    teamTotalsMap[g.home].pts += Number(g.homeScore) || 0;
-    teamTotalsMap[g.home].gp += 1;
-    teamTotalsMap[g.away].pts += Number(g.awayScore) || 0;
-    teamTotalsMap[g.away].gp += 1;
-  });
+  function applyGames(g) {
+    games = g || [];
+    season = SeasonRaces.races(games);
+    Object.keys(statsByKey).forEach(k => delete statsByKey[k]);
+    for (const row of season.mvp) {
+      statsByKey[`${row.team}::${row.number}::${norm(row.name)}`] = row;
+    }
+    Object.keys(teamTotalsMap).forEach(k => delete teamTotalsMap[k]);
+    games.filter(g => g.status === 'final').forEach(g => {
+      teamTotalsMap[g.home] ??= { pts: 0, gp: 0 };
+      teamTotalsMap[g.away] ??= { pts: 0, gp: 0 };
+      teamTotalsMap[g.home].pts += Number(g.homeScore) || 0;
+      teamTotalsMap[g.home].gp += 1;
+      teamTotalsMap[g.away].pts += Number(g.awayScore) || 0;
+      teamTotalsMap[g.away].gp += 1;
+    });
+  }
 
-  const entries = Object.entries(players).map(([id, p]) => {
-    const isRookie = p.rookie === true || rookiesList.some(rName => norm(rName) === norm(p.name));
-    return { id, ...p, rookie: isRookie };
-  });
+  const CACHE_KEY = 'cobl_players_cache_v1';
+  let renderedFromCache = false;
+  try {
+    const cachedRaw = localStorage.getItem(CACHE_KEY);
+    if (cachedRaw) {
+      const cached = JSON.parse(cachedRaw);
+      if (cached && typeof cached === 'object' && Object.keys(cached).length) {
+        players = cached;
+        window.__coblPlayers = players;
+        if (window.COBLPlayerAuth) COBLPlayerAuth.applyToRoster(players);
+        rebuildEntries();
+        renderedFromCache = true;
+      }
+    }
+  } catch {}
+
+  const pPromise = fetch('data/players.json', { cache: 'default' });
+  const gPromise = loadGames().catch(() => []);
+  const rPromise = fetch('data/rookies.json', { cache: 'default' }).catch(() => null);
+  const hPromise = fetch('data/player-history.json', { cache: 'default' }).catch(() => null);
+
+  if (!renderedFromCache) {
+    try {
+      const pRes = await pPromise;
+      if (pRes.ok) {
+        players = await pRes.json();
+        window.__coblPlayers = players;
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(players)); } catch {}
+        if (window.COBLPlayerAuth) COBLPlayerAuth.applyToRoster(players);
+        rebuildEntries();
+      }
+    } catch (e) {
+      $('grid').innerHTML = '<div class="empty">Could not load player data.</div>';
+      return;
+    }
+  }
 
   if (!entries.length){
     $('grid').innerHTML = '<div class="empty">No players in <code>data/players.json</code> yet.</div>';
     return;
   }
-
-  const teamLogos = {};
-  entries.forEach(p => {
-    if (p.logo) teamLogos[p.team] = p.logo;
-    else {
-      const m = String(p.team||'').match(/Team\s*(\d+)/i);
-      if (m) teamLogos[p.team] = `img/teams/team-${m[1]}.jpg`;
-    }
-  });
-
-  const teams = [...new Set(entries.map(p => p.team))];
-  teams.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
 
   const teamColors = {
     "Team 1": { bg: "#22c55e", text: "#fff" },
@@ -418,7 +439,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   };
 
   const btnGroup = $('filterButtons');
-  teams.forEach(t => {
+  teams.filter(t => t !== 'Undrafted / Trade Block').forEach(t => {
     const btn = document.createElement('button');
     btn.className = 'filter-btn';
     const shortName = t.split(' - ')[0];
@@ -547,24 +568,33 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     if (!filtered.length){ $('grid').innerHTML = '<div class="empty">No players match.</div>'; $('seasonPlayerStatsBody').innerHTML = '<tr><td colspan="12" class="empty">No players match.</td></tr>'; return; }
     renderPlayerStatsTable(filtered);
 
-    $('grid').innerHTML = filtered.map(p => {
-    const teamNum = p.team.split(' ')[1];
-      const autoPhotoPath = `img/players/${teamNum}-${p.number}.jpg`;
+    $('grid').innerHTML = filtered.map((p, idx) => {
+      const isUndrafted = p.team === 'Undrafted / Trade Block' || p.undrafted === true;
+      const mTeam = String(p.team || '').match(/^Team\s*(\d+)/i);
+      const teamNum = mTeam ? mTeam[1] : null;
+      const autoPhotoPath = teamNum ? `img/players/${teamNum}-${p.number}.jpg` : '';
+      const lazyAttr = idx < 12 ? 'decoding="async"' : 'loading="lazy" decoding="async"';
       const photo = p.photo
-        ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`
-        : `<img src="${esc(autoPhotoPath)}" alt="${esc(p.name)}" loading="lazy" onerror="this.outerHTML='<div class=\\'placeholder\\'>#${esc(p.number)}</div>'">`;
+        ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" ${lazyAttr}>`
+        : (autoPhotoPath
+            ? `<img src="${esc(autoPhotoPath)}" alt="${esc(p.name)}" ${lazyAttr} onerror="this.outerHTML='<div class=\\'placeholder\\'>#${esc(p.number)}</div>'">`
+            : `<div class="placeholder">#${esc(p.number)}</div>`);
       const posHTML = p.position ? `<div class="pos">${esc(p.position)}</div>` : '';
+      const availHTML = isUndrafted && p.availability ? `<div style="font-size:11px;color:var(--muted);margin-top:3px;">${esc(p.availability)}</div>` : '';
+      const tradeBadge = isUndrafted ? `<span class="rookie" style="left:auto;right:10px;background:#f59e0b;color:#111827;">Trade Block</span>` : '';
 
       return `<div class="pcard" onclick="showStats('${esc(p.id)}')">
         <div class="head">
           ${photo}
           ${p.rookie ? '<span class="rookie">Rookie</span>' : ''}
+          ${tradeBadge}
         </div>
         <div class="body">
           <div class="num">#${esc(p.number)}</div>
           <div class="nm">${esc(p.name)}</div>
-          <div class="tm">${esc(p.team)}</div>
+          <div class="tm" style="${isUndrafted ? 'color:#d97706;font-weight:700;' : ''}">${esc(p.team)}</div>
           ${posHTML}
+          ${availHTML}
         </div>
       </div>`;
     }).join('');
@@ -688,11 +718,15 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       });
     });
 
-    const teamNum = p.team.split(' ')[1];
-    const autoPhotoPath = `img/players/${teamNum}-${p.number}.jpg`;
+    const isUndrafted = p.team === 'Undrafted / Trade Block' || p.undrafted === true;
+    const mTeam = String(p.team || '').match(/^Team\s*(\d+)/i);
+    const teamNum = mTeam ? mTeam[1] : null;
+    const autoPhotoPath = teamNum ? `img/players/${teamNum}-${p.number}.jpg` : '';
     const photoHTML = p.photo
       ? `<img src="${esc(p.photo)}" class="mphoto" alt="${esc(p.name)}">`
-      : `<img src="${esc(autoPhotoPath)}" class="mphoto" alt="${esc(p.name)}" onerror="this.outerHTML='<div class=\\'mphoto-fallback\\'>#${esc(p.number)}</div>'">`;
+      : (autoPhotoPath
+          ? `<img src="${esc(autoPhotoPath)}" class="mphoto" alt="${esc(p.name)}" onerror="this.outerHTML='<div class=\\'mphoto-fallback\\'>#${esc(p.number)}</div>'">`
+          : `<div class="mphoto-fallback">#${esc(p.number)}</div>`);
     const logoBadge = logo ? `<img src="${esc(logo)}" class="mlogo" alt="${esc(p.team)} logo" onerror="this.style.display=\'none\'">` : '';
     const teamPillLogo = logo ? `<img src="${esc(logo)}" alt="" onerror="this.style.display=\'none\'">` : '';
 
@@ -709,6 +743,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
               ${p.position ? `<span class="prof-pos">${esc(p.position)}</span>` : ''}
               ${p.rookie ? `<span class="prof-tag">Rookie</span>` : ''}
             </div>
+            ${(p.jerseyName || p.availability || p.classification) ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:#94a3b8;">${p.jerseyName ? `<span>Jersey: <b style="color:#e2e8f0;">${esc(p.jerseyName)}</b></span>` : ''}${p.availability ? `<span>&bull; Avail: <b style="color:#e2e8f0;">${esc(p.availability)}</b></span>` : ''}${p.classification ? `<span>&bull; Class: <b style="color:#facc15;">${esc(p.classification)}</b></span>` : ''}</div>` : ''}
             ${p.bio ? `<p style="margin:8px 0 0;font-size:13px;line-height:1.5;color:#64748b;max-width:480px;">${esc(p.bio)}</p>` : ''}
           </div>
         </div>
@@ -916,13 +951,14 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   });
 
   window.__coblSyncPlayers = function() {
-    entries.forEach(e => {
-      const src = players[e.id];
-      if (src) {
-        if (src.position) e.position = src.position;
-        if (src.bio != null) e.bio = src.bio;
-        if (src.nickname != null) e.nickname = src.nickname;
-        if (src.photo) e.photo = src.photo;
+    const byId = {};
+    entries.forEach(e => { byId[e.id] = e; });
+    Object.entries(players).forEach(([id, src]) => {
+      if (byId[id]) {
+        Object.assign(byId[id], src);
+      } else {
+        const isRookie = src.rookie === true || rookiesList.some(rName => norm(rName) === norm(src.name));
+        entries.push({ id, ...src, rookie: isRookie });
       }
     });
     render();
@@ -931,6 +967,58 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('modal').classList.remove('show'); });
 
   render();
+
+  if (renderedFromCache) {
+    pPromise.then(async pRes => {
+      if (pRes && pRes.ok) {
+        const fresh = await pRes.json();
+        const freshStr = JSON.stringify(fresh);
+        try {
+          if (freshStr !== localStorage.getItem(CACHE_KEY)) {
+            localStorage.setItem(CACHE_KEY, freshStr);
+            players = fresh;
+            window.__coblPlayers = players;
+            if (window.COBLPlayerAuth) COBLPlayerAuth.applyToRoster(players);
+            rebuildEntries();
+            render();
+          }
+        } catch {}
+      }
+    }).catch(() => {});
+  }
+
+  Promise.all([gPromise, rPromise, hPromise]).then(async ([g, rRes, hRes]) => {
+    if (hRes && hRes.ok) { try { const hd = await hRes.json(); if (hd && hd.players) historyMap = hd.players; } catch {} }
+    let rookiesChanged = false;
+    if (rRes && rRes.ok) {
+      try {
+        const rData = await rRes.json();
+        if (rData && Array.isArray(rData.rookies)) {
+          rookiesList = rData.rookies;
+          entries.forEach(e => {
+            if (!e.rookie && rookiesList.some(rName => norm(rName) === norm(e.name))) {
+              e.rookie = true;
+              rookiesChanged = true;
+            }
+          });
+        }
+      } catch {}
+    }
+    applyGames(g);
+    if (rookiesChanged) render();
+    else {
+      const q = $('search').value.trim().toLowerCase();
+      const filtered = entries.filter(p => {
+        const matchesSearch = !q || (p.name||'').toLowerCase().includes(q);
+        let matchesFilter = false;
+        if (currentFilter === 'all') matchesFilter = true;
+        else if (currentFilter === 'rookies') matchesFilter = p.rookie === true;
+        else matchesFilter = p.team === currentFilter;
+        return matchesSearch && matchesFilter;
+      });
+      renderPlayerStatsTable(filtered);
+    }
+  });
 
   const playerParam = urlParams.get('player');
   if (playerParam && players[playerParam]) showStats(playerParam);

@@ -1554,5 +1554,56 @@
     "position": "Point Guard",
     "photo": "",
     "rookie": true
+  },
+  "undrafted-rongalerios": {
+    "name": "Chirstian G. Rongalerios",
+    "team": "Undrafted / Trade Block",
+    "number": 11,
+    "position": "Center",
+    "jerseyName": "Kert",
+    "rookie": false,
+    "availability": "Both Saturday and Sunday",
+    "undrafted": true
+  },
+  "undrafted-carreon": {
+    "name": "Patrick Carreon",
+    "team": "Undrafted / Trade Block",
+    "number": 31,
+    "position": "Shooting Guard",
+    "jerseyName": "CARREON",
+    "rookie": true,
+    "availability": "Sunday Only",
+    "undrafted": true
+  },
+  "undrafted-corpuz": {
+    "name": "Dean Corpuz",
+    "team": "Undrafted / Trade Block",
+    "number": 14,
+    "position": "Shooting Guard",
+    "jerseyName": "Corpuz",
+    "rookie": false,
+    "availability": "Both Saturday and Sunday",
+    "undrafted": true
+  },
+  "undrafted-micayabas": {
+    "name": "Kenneth Al S. Micayabas",
+    "team": "Undrafted / Trade Block",
+    "number": 9,
+    "position": "Small Forward",
+    "jerseyName": "@kenneth",
+    "rookie": false,
+    "availability": "Both Saturday and Sunday",
+    "undrafted": true
+  },
+  "undrafted-ramos": {
+    "name": "June Rio D. Ramos",
+    "team": "Undrafted / Trade Block",
+    "number": 99,
+    "position": "Center",
+    "jerseyName": "RAMOS",
+    "rookie": false,
+    "availability": "Both Saturday and Sunday",
+    "classification": "A",
+    "undrafted": true
   }
 }
