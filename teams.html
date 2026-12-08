@@ -170,36 +170,19 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 (async function(){
   const grid = document.getElementById('teamsGrid');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-  let players = {}, games = [];
-  try {
-    const [pRes, g] = await Promise.all([
-      fetch('data/players.json', { cache: 'no-store' }),
-      loadGames().catch(() => [])
-    ]);
-    if (pRes.ok) players = await pRes.json();
-    games = g;
-  } catch (e) {
-    grid.innerHTML = '<div class="empty">Could not load teams.</div>';
-    return;
-  }
-
-  const teamLogos = {};
-  const teamSet = new Set();
-  Object.values(players).forEach(p => {
-    if (!p.team || p.team === 'Undrafted / Trade Block') return;
-    teamSet.add(p.team);
-    if (p.logo) teamLogos[p.team] = p.logo;
-  });
-
-  const records = {};
-  games.filter(g => g.status === 'final').forEach(g => {
-    records[g.home] ??= { w:0, l:0 };
-    records[g.away] ??= { w:0, l:0 };
-    if (g.homeScore > g.awayScore) { records[g.home].w++; records[g.away].l++; }
-    else { records[g.away].w++; records[g.home].l++; }
-  });
-
+  const DEFAULT_TEAMS = [
+    "Team 1 - Green",
+    "Team 2 - Pareng Bay",
+    "Team 3 - White Kingsmen",
+    "Team 4 - Blue Lions",
+    "Team 5 - Orange",
+    "Team 6 - Red Rebels",
+    "Team 7 - Team Aurum",
+    "Team 8 - Greyhounds",
+    "Team 9 - Kumpadres",
+    "Team 10 - SAESL - Purple",
+    "Team 11 - The Champs"
+  ];
   const teamColors = {
     "Team 1":  { bg: "#22c55e", text: "#fff" },
     "Team 2":  { bg: "#111111", text: "#fff" },
@@ -214,29 +197,71 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     "Team 11": { bg: "#800000", text: "#fff" }
   };
 
-  const teams = [...teamSet].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
-  if (!teams.length) {
-    grid.innerHTML = '<div class="empty">No teams found yet.</div>';
-    return;
+  function renderTeams(teams, teamLogos, records) {
+    grid.innerHTML = teams.map(t => {
+      const shortName = t.split(' - ')[0];
+      const num = shortName.replace(/^Team\s+/i, '');
+      const colorName = t.split(' - ').slice(1).join(' · ') || 'COBL';
+      const c = teamColors[shortName] || { bg: '#1b3fd8', text: '#fff' };
+      const logo = teamLogos[t];
+      const rec = records[t];
+      const autoLogo = logo || `img/teams/team-${num}.jpg`;
+      const visual = `<img src="${esc(autoLogo)}" alt="${esc(t)} logo" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="team-shield" style="display:none;background:${c.bg};color:${c.text};${c.bg==='#ffffff'?'border-color:#cbd5e1':''}"><b>T${esc(num)}</b><span>${esc(colorName.split(' · ')[0])}</span></div>`;
+      return `<a class="team-tile" data-team-tile="${esc(t)}" href="standings.html?team=${encodeURIComponent(t)}">
+        <div class="team-box">${visual}</div>
+        <div class="team-label">${esc(t)}</div>
+        <div class="team-rec">${rec ? `${rec.w}W - ${rec.l}L` : 'Season 3'}</div>
+      </a>`;
+    }).join('');
+    if (window.__coblApplySiteConfig && window.__coblSiteConfig) {
+      window.__coblApplySiteConfig(window.__coblSiteConfig);
+    }
   }
 
-  grid.innerHTML = teams.map(t => {
-    const shortName = t.split(' - ')[0];
-    const num = shortName.replace(/^Team\s+/i, '');
-    const colorName = t.split(' - ').slice(1).join(' · ') || 'COBL';
-    const c = teamColors[shortName] || { bg: '#1b3fd8', text: '#fff' };
-    const logo = teamLogos[t];
-    const rec = records[t];
+  let initialTeams = DEFAULT_TEAMS.slice();
+  try {
+    const cached = JSON.parse(localStorage.getItem('cobl_teams_list_v1') || 'null');
+    if (Array.isArray(cached) && cached.length) initialTeams = cached;
+  } catch {}
+  renderTeams(initialTeams, {}, {});
 
-    const autoLogo = logo || `img/teams/team-${num}.jpg`;
-    const visual = `<img src="${esc(autoLogo)}" alt="${esc(t)} logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="team-shield" style="display:none;background:${c.bg};color:${c.text};${c.bg==='#ffffff'?'border-color:#cbd5e1':''}"><b>T${esc(num)}</b><span>${esc(colorName.split(' · ')[0])}</span></div>`;
+  // Load fresh players/games in background and update records in-place without re-creating logos
+  const pPromise = fetch('data/players.json', { cache: 'default' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  const gPromise = loadGames().catch(() => []);
 
-    return `<a class="team-tile" href="standings.html?team=${encodeURIComponent(t)}">
-      <div class="team-box">${visual}</div>
-      <div class="team-label">${esc(t)}</div>
-      <div class="team-rec">${rec ? `${rec.w}W - ${rec.l}L` : 'Season 3'}</div>
-    </a>`;
-  }).join('');
+  pPromise.then(players => {
+    if (!players) return;
+    const teamLogos = {};
+    const teamSet = new Set();
+    Object.values(players).forEach(p => {
+      if (!p.team || p.team === 'Undrafted / Trade Block') return;
+      teamSet.add(p.team);
+      if (p.logo) teamLogos[p.team] = p.logo;
+    });
+    const teams = [...teamSet].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+    if (teams.length && JSON.stringify(teams) !== JSON.stringify(initialTeams)) {
+      try { localStorage.setItem('cobl_teams_list_v1', JSON.stringify(teams)); } catch {}
+      renderTeams(teams, teamLogos, {});
+    }
+  });
+
+  gPromise.then(games => {
+    const records = {};
+    (games || []).filter(g => g.status === 'final').forEach(g => {
+      records[g.home] ??= { w:0, l:0 };
+      records[g.away] ??= { w:0, l:0 };
+      if (g.homeScore > g.awayScore) { records[g.home].w++; records[g.away].l++; }
+      else { records[g.away].w++; records[g.home].l++; }
+    });
+    grid.querySelectorAll('[data-team-tile]').forEach(tile => {
+      const t = tile.getAttribute('data-team-tile');
+      const rec = records[t];
+      if (rec) {
+        const el = tile.querySelector('.team-rec');
+        if (el) el.textContent = `${rec.w}W - ${rec.l}L`;
+      }
+    });
+  });
 })();
 </script>
 <script>
