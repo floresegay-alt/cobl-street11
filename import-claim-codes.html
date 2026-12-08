@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COBL Claim Codes Importer (Local Admin Tool)</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #0b1330; color: #f8fafc; margin: 0; padding: 32px 16px; }
+  .box { max-width: 640px; margin: 0 auto; background: #0f172a; border: 1px solid #334155; border-radius: 16px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+  h1 { margin: 0 0 6px; font-size: 20px; color: #facc15; }
+  p { margin: 0 0 14px; font-size: 13.5px; color: #cbd5e1; line-height: 1.55; }
+  .step { background: rgba(255,255,255,.04); border: 1px solid #1e293b; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+  .step b { color: #93c5fd; font-size: 13px; display: block; margin-bottom: 6px; }
+  button { padding: 10px 16px; border-radius: 8px; border: 0; font-weight: 700; cursor: pointer; font-size: 13.5px; }
+  .btn-w { background: #fff; color: #0f172a; }
+  .btn-y { background: #facc15; color: #111827; width: 100%; margin-top: 10px; }
+  .btn-y:disabled { opacity: .45; cursor: not-allowed; }
+  pre { background: #020617; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-size: 12px; color: #86efac; overflow-x: auto; margin: 8px 0 0; }
+  #log { margin-top: 12px; font-size: 13px; color: #e2e8f0; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>COBL Claim Codes Importer</h1>
+  <p>Local-only admin tool—do <b>not</b> upload this file to GitHub. Opens in your browser and batch-uploads <code>player-claim-codes.csv</code> into Firestore <code>claimCodes</code>.</p>
+
+  <div class="step">
+    <b>1. Sign in with your Admin Account</b>
+    <button id="signInBtn" class="btn-w">Sign in with Google</button>
+    <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+      <input id="admEmail" type="email" placeholder="Or admin email" style="flex:1;min-width:160px;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:12.5px;">
+      <input id="admPass" type="password" placeholder="Password" style="flex:1;min-width:120px;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:12.5px;">
+      <button id="emailSignInBtn" style="background:#1b3fd8;color:#fff;">Sign In / Create</button>
+    </div>
+    <div id="who" style="margin-top:8px;font-size:12.5px;color:#93c5fd;"></div>
+    <div id="authErr" style="margin-top:6px;font-size:12.5px;color:#fca5a5;"></div>
+  </div>
+
+  <div class="step" id="ruleBox" style="display:none;">
+    <b>2. Allow your admin email in Firestore Rules (once)</b>
+    <p style="margin-bottom:4px;">In Firebase Console &rarr; Firestore &rarr; Rules, change line 17 (<code>allow list, write: if false;</code>) to:</p>
+    <pre id="ruleCode"></pre>
+  </div>
+
+  <div class="step">
+    <b>3. Select <code>player-claim-codes.csv</code> &amp; Upload</b>
+    <input id="csvFile" type="file" accept=".csv" style="color:#cbd5e1;font-size:13px;">
+    <button id="uploadBtn" class="btn-y" disabled>Upload All Claim Codes to Firestore</button>
+    <div id="log"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyD5pJKHvMyuBu2f34E4qIksfZzSbjXIP2s",
+  authDomain: "cobl-street11.firebaseapp.com",
+  databaseURL: "https://cobl-street11-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "cobl-street11",
+  storageBucket: "cobl-street11.firebasestorage.app",
+  messagingSenderId: "97562040111",
+  appId: "1:97562040111:web:ce5f693a678dcf4538f3da"
+};
+firebase.initializeApp(FIREBASE_CONFIG);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let parsedRows = [];
+
+auth.onAuthStateChanged(u => {
+  const who = document.getElementById('who');
+  const ruleBox = document.getElementById('ruleBox');
+  if (u) {
+    who.textContent = 'Signed in as: ' + u.email;
+    ruleBox.style.display = 'block';
+    document.getElementById('ruleCode').textContent =
+      'allow list: if false;\nallow write: if request.auth != null && request.auth.token.email == "' + u.email + '";';
+  } else {
+    who.textContent = 'Not signed in yet.';
+    ruleBox.style.display = 'none';
+  }
+  document.getElementById('uploadBtn').disabled = !(u && parsedRows.length);
+});
+
+if (location.protocol === 'file:') {
+  document.getElementById('authErr').textContent = 'You opened this as a file:// URL. Run "python -m http.server 8000" in this folder and open http://localhost:8000/import-claim-codes.html instead.';
+}
+document.getElementById('signInBtn').onclick = async () => {
+  const errEl = document.getElementById('authErr');
+  errEl.textContent = '';
+  try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
+  catch (e) { errEl.textContent = 'Google Sign-In error: ' + e.message; }
+};
+document.getElementById('emailSignInBtn').onclick = async () => {
+  const errEl = document.getElementById('authErr');
+  errEl.textContent = '';
+  const em = document.getElementById('admEmail').value.trim();
+  const pw = document.getElementById('admPass').value;
+  try { await auth.signInWithEmailAndPassword(em, pw); }
+  catch (e) {
+    if (e.code === 'auth/user-not-found' || e.code === 'auth/invalid-credential') {
+      try { await auth.createUserWithEmailAndPassword(em, pw); }
+      catch (e2) { errEl.textContent = e2.message; }
+    } else { errEl.textContent = e.message; }
+  }
+};
+
+document.getElementById('csvFile').onchange = async (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const text = await f.text();
+  const lines = text.split(/\r?\n/).filter(Boolean);
+  parsedRows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = lines[i].split(',');
+    if (cols.length >= 5) {
+      parsedRows.push({ id: cols[0].trim(), code: cols[4].trim() });
+    }
+  }
+  document.getElementById('log').textContent = 'Loaded ' + parsedRows.length + ' player claim codes from CSV.';
+  document.getElementById('uploadBtn').disabled = !(auth.currentUser && parsedRows.length);
+};
+
+document.getElementById('uploadBtn').onclick = async () => {
+  const log = document.getElementById('log');
+  document.getElementById('uploadBtn').disabled = true;
+  let done = 0;
+  try {
+    for (let i = 0; i < parsedRows.length; i += 400) {
+      const batch = db.batch();
+      const chunk = parsedRows.slice(i, i + 400);
+      chunk.forEach(r => {
+        batch.set(db.collection('claimCodes').doc(r.id), { code: r.code });
+      });
+      await batch.commit();
+      done += chunk.length;
+      log.textContent = 'Uploaded ' + done + ' / ' + parsedRows.length + ' claim codes...';
+    }
+    log.textContent = 'Done! Uploaded all ' + done + ' claim codes to Firestore claimCodes.';
+  } catch (err) {
+    log.textContent = 'Error: ' + err.message + '\n(Make sure you updated Firestore Rules in Step 2 and clicked Publish.)';
+  } finally {
+    document.getElementById('uploadBtn').disabled = false;
+  }
+};
+</script>
+</body>
+</html>
