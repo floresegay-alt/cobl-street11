@@ -282,7 +282,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   <p class="sub">Season statistics update automatically as games are uploaded. Click any player to open their full shooting &amp; match profile.</p>
 
   
-  <div style="display:flex;gap:10px;margin-bottom:20px;border-bottom:1px solid var(--line);padding-bottom:12px;">
+  <div id="playerAuthBar" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:20px;border-bottom:1px solid var(--line);padding-bottom:12px;">
     <button type="button" class="filter-btn active" id="viewRosterBtn">League Roster</button>
     <button type="button" class="filter-btn" id="viewStatsBtn">Player Stats</button>
   </div>
@@ -340,14 +340,20 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const norm = s => String(s||'').toLowerCase().trim().replace(/\s+/g, ' ');
 
-  let players = {}, games = [], season = { mvp: [], rookies: [] }, rookiesList = [];
+  let players = {}, games = [], season = { mvp: [], rookies: [] }, rookiesList = [], historyMap = {};
   try {
-    const [pRes, g, rRes] = await Promise.all([
+    const [pRes, g, rRes, hRes] = await Promise.all([
       fetch('data/players.json', { cache: 'no-store' }),
       loadGames(),
-      fetch('data/rookies.json', { cache: 'no-store' })
+      fetch('data/rookies.json', { cache: 'no-store' }),
+      fetch('data/player-history.json', { cache: 'no-store' }).catch(() => null)
     ]);
-    if (pRes.ok) players = await pRes.json();
+    if (pRes.ok) { players = await pRes.json(); window.__coblPlayers = players; }
+    if (window.COBLPlayerAuth) {
+      await COBLPlayerAuth.loadProfiles();
+      COBLPlayerAuth.applyToRoster(players);
+    }
+    if (hRes && hRes.ok) { try { const hd = await hRes.json(); if (hd && hd.players) historyMap = hd.players; } catch {} }
     if (rRes.ok) {
       const rData = await rRes.json();
       if (rData && Array.isArray(rData.rookies)) rookiesList = rData.rookies;
@@ -542,7 +548,11 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     renderPlayerStatsTable(filtered);
 
     $('grid').innerHTML = filtered.map(p => {
-      const teamNum = p.team.split(' ')[1];
+      const pastSeasons = (historyMap[norm(p.name)] || []).slice();
+    const allSeasons = [{ season: 'Season 3 (Current)', team: p.team, number: p.number, gp: gp, ppg: ppg, rpg: rpg, apg: apg, eff: stat.eff }].concat(pastSeasons);
+    const careerHTML = `<div id="profCareer" style="display:none;margin-top:16px;"><div class="table-wrap"><table class="mtable"><thead><tr><th>Season</th><th>Team</th><th>#</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>EFF</th></tr></thead><tbody>${allSeasons.map(s => `<tr><td><b>${esc(s.season)}</b></td><td>${esc(s.team)}</td><td>#${esc(s.number)}</td><td>${esc(s.gp)}</td><td>${esc(s.ppg)}</td><td>${esc(s.rpg)}</td><td>${esc(s.apg)}</td><td>${esc(s.eff)}</td></tr>`).join('')}</tbody></table></div></div>`;
+
+    const teamNum = p.team.split(' ')[1];
       const autoPhotoPath = `img/players/${teamNum}-${p.number}.jpg`;
       const photo = p.photo
         ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`
@@ -697,12 +707,13 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
         <div class="prof-id">
           <div class="prof-avatar">${photoHTML}${logoBadge}</div>
           <div class="prof-meta">
-            <h2>${esc(p.name)}</h2>
+            <h2>${esc(p.name)}${p.nickname ? ` <span style="font-size:14px;font-weight:600;color:#facc15;">&ldquo;${esc(p.nickname)}&rdquo;</span>` : ''}</h2>
             <div class="prof-badges">
               <span class="prof-team-pill">${teamPillLogo}#${esc(p.number)} · ${esc(p.team)}</span>
               ${p.position ? `<span class="prof-pos">${esc(p.position)}</span>` : ''}
               ${p.rookie ? `<span class="prof-tag">Rookie</span>` : ''}
             </div>
+            ${p.bio ? `<p style="margin:8px 0 0;font-size:13px;line-height:1.5;color:#64748b;max-width:480px;">${esc(p.bio)}</p>` : ''}
           </div>
         </div>
         <div class="prof-kpis">
@@ -716,6 +727,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       <div class="prof-tabs">
         <button type="button" class="prof-tab active" data-ptab="stats">Stats</button>
         <button type="button" class="prof-tab" data-ptab="matches">Matches (${matchRows.length})</button>
+        <button type="button" class="prof-tab" data-ptab="career">Career / Seasons</button>
       </div>
 
       <div class="prof-body">
@@ -842,14 +854,17 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       });
     });
 
-    // Wire Stats / Matches tabs
+    $('modalContent').insertAdjacentHTML('beforeend', careerHTML);
+    // Wire Stats / Matches / Career tabs
     $('modalContent').querySelectorAll('[data-ptab]').forEach(tab => {
       tab.addEventListener('click', () => {
         $('modalContent').querySelectorAll('[data-ptab]').forEach(t => t.classList.remove('active'));
         tab.classList.add('active');
-        const matchesOnly = tab.dataset.ptab === 'matches';
-        $('profAnalytics').style.display = matchesOnly ? 'none' : '';
-        $('profImpact').style.display = matchesOnly ? 'none' : '';
+        const mode = tab.dataset.ptab;
+        $('profAnalytics').style.display = (mode === 'stats') ? '' : 'none';
+        $('profImpact').style.display = (mode === 'stats') ? '' : 'none';
+        const cEl = $('profCareer');
+        if (cEl) cEl.style.display = (mode === 'career') ? 'block' : 'none';
       });
     });
 
@@ -936,6 +951,20 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   ).join('');
 })();
 </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/player-auth.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.COBLPlayerAuth) {
+        COBLPlayerAuth.mountUI(() => window.__coblPlayers || {}, () => {
+          const s = document.getElementById('search');
+          if (s) s.dispatchEvent(new Event('input'));
+        });
+      }
+    });
+  </script>
   <script src="js/tracker.js" defer></script>
   <script src="js/app-shell.js" defer></script>
 </body>
