@@ -343,9 +343,12 @@
             <div id="coblAdminMsg" style="display:none;margin-bottom:12px;padding:9px 12px;border-radius:8px;font-size:13px;"></div>
             <div id="coblPendingPane">Loading pending registrations...</div>
             <div id="coblTradePane" style="display:none;">
-              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Select Player (Undrafted or Rostered)</label>
+              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Player to Trade / Move</label>
               <select id="coblTradePlayer" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;"></select>
-              <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px;">
+              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Swap With Another Player (Optional — 2-Way Team Swap)</label>
+              <select id="coblTradeSwapWith" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;"></select>
+              <div id="coblSwapPreview" style="display:none;padding:10px 12px;border-radius:8px;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.35);color:#fde68a;font-size:12.5px;margin-bottom:12px;line-height:1.5;"></div>
+              <div id="coblDirectMoveRow" style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px;">
                 <div>
                   <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Assign Team</label>
                   <select id="coblTradeTeam" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;"></select>
@@ -355,7 +358,7 @@
                   <input id="coblTradeNum" type="number" min="0" max="999" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;">
                 </div>
               </div>
-              <button type="button" id="coblTradeSave" style="width:100%;padding:10px;border-radius:8px;border:0;background:#facc15;color:#111827;font-weight:800;cursor:pointer;">Save Draft / Trade Move</button>
+              <button type="button" id="coblTradeSave" style="width:100%;padding:10px;border-radius:8px;border:0;background:#facc15;color:#111827;font-weight:800;cursor:pointer;">Approve &amp; Save Trade</button>
             </div>
           </div>`;
         document.body.appendChild(adminModal);
@@ -472,24 +475,41 @@
         }
       };
 
-      const populateTradePane = () => {
+      const populateTradePane = (preselectId) => {
         const pSel = document.getElementById('coblTradePlayer');
+        const sSel = document.getElementById('coblTradeSwapWith');
         const tSel = document.getElementById('coblTradeTeam');
         const nIn = document.getElementById('coblTradeNum');
+        const prev = document.getElementById('coblSwapPreview');
+        const dirRow = document.getElementById('coblDirectMoveRow');
         const map = getPlayersMap() || {};
         const list = Object.entries(map).sort((a,b) => {
           const au = (a[1].team === 'Undrafted / Trade Block') ? 0 : 1;
           const bu = (b[1].team === 'Undrafted / Trade Block') ? 0 : 1;
           return au - bu || (a[1].team||'').localeCompare(b[1].team||'') || (a[1].name||'').localeCompare(b[1].name||'');
         });
-        pSel.innerHTML = list.map(([id, p]) => `<option value="${esc(id)}">${esc(p.team)} — #${esc(p.number)} ${esc(p.name)}</option>`).join('');
+        const opts = list.map(([id, p]) => `<option value="${esc(id)}">${esc(p.team)} — #${esc(p.number)} ${esc(p.name)}</option>`).join('');
+        pSel.innerHTML = opts;
+        if (preselectId && map[preselectId]) pSel.value = preselectId;
+        sSel.innerHTML = `<option value="">— No swap (just move player to team below) —</option>` + opts;
         tSel.innerHTML = TEAMS_LIST.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
         const syncTrade = () => {
-          const p = map[pSel.value] || {};
-          tSel.value = p.team || 'Undrafted / Trade Block';
-          nIn.value = p.number != null ? p.number : 0;
+          const pA = map[pSel.value] || {};
+          const swapId = sSel.value;
+          if (swapId && swapId !== pSel.value && map[swapId]) {
+            const pB = map[swapId];
+            dirRow.style.display = 'none';
+            prev.style.display = 'block';
+            prev.innerHTML = `<b>2-Way Swap Preview:</b><br>&bull; <b>${esc(pA.name)}</b> moves to <b>${esc(pB.team)}</b><br>&bull; <b>${esc(pB.name)}</b> moves to <b>${esc(pA.team)}</b>`;
+          } else {
+            dirRow.style.display = 'grid';
+            prev.style.display = 'none';
+            tSel.value = pA.team || 'Undrafted / Trade Block';
+            nIn.value = pA.number != null ? pA.number : 0;
+          }
         };
         pSel.onchange = syncTrade;
+        sSel.onchange = syncTrade;
         syncTrade();
       };
 
@@ -531,28 +551,57 @@
       document.getElementById('coblTradeSave').onclick = async () => {
         if (!isAdmin() || !db) return;
         const pid = document.getElementById('coblTradePlayer').value;
-        const newTeam = document.getElementById('coblTradeTeam').value;
-        const newNum = Number(document.getElementById('coblTradeNum').value) || 0;
+        const swapId = document.getElementById('coblTradeSwapWith').value;
         const map = getPlayersMap() || {};
         const cur = map[pid] || {};
-        const ov = {
-          name: cur.name || '',
-          team: newTeam,
-          number: newNum,
-          undrafted: newTeam === 'Undrafted / Trade Block',
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        };
         try {
-          await db.collection('rosterOverrides').doc(pid).set(ov, { merge: true });
-          rosterOverrides[pid] = Object.assign({}, rosterOverrides[pid] || {}, ov);
-          try { localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(rosterOverrides)); } catch {}
-          COBLPlayerAuth.applyToRoster(map);
-          if (typeof onUpdated === 'function') onUpdated();
-          showMsg(`Moved ${cur.name} to ${newTeam} (#${newNum})!`, true, 'coblAdminMsg');
-          populateTradePane();
+          if (swapId && swapId !== pid && map[swapId]) {
+            const pB = map[swapId];
+            const teamA = cur.team || 'Undrafted / Trade Block';
+            const teamB = pB.team || 'Undrafted / Trade Block';
+            const ovA = { name: cur.name || '', team: teamB, number: cur.number ?? 0, undrafted: teamB === 'Undrafted / Trade Block', updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+            const ovB = { name: pB.name || '', team: teamA, number: pB.number ?? 0, undrafted: teamA === 'Undrafted / Trade Block', updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+            const batch = db.batch();
+            batch.set(db.collection('rosterOverrides').doc(pid), ovA, { merge: true });
+            batch.set(db.collection('rosterOverrides').doc(swapId), ovB, { merge: true });
+            await batch.commit();
+            rosterOverrides[pid] = Object.assign({}, rosterOverrides[pid] || {}, ovA);
+            rosterOverrides[swapId] = Object.assign({}, rosterOverrides[swapId] || {}, ovB);
+            try { localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(rosterOverrides)); } catch {}
+            COBLPlayerAuth.applyToRoster(map);
+            if (typeof onUpdated === 'function') onUpdated();
+            showMsg(`Swapped ${cur.name} (${teamB}) and ${pB.name} (${teamA})!`, true, 'coblAdminMsg');
+            populateTradePane(pid);
+          } else {
+            const newTeam = document.getElementById('coblTradeTeam').value;
+            const newNum = Number(document.getElementById('coblTradeNum').value) || 0;
+            const ov = {
+              name: cur.name || '',
+              team: newTeam,
+              number: newNum,
+              undrafted: newTeam === 'Undrafted / Trade Block',
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            await db.collection('rosterOverrides').doc(pid).set(ov, { merge: true });
+            rosterOverrides[pid] = Object.assign({}, rosterOverrides[pid] || {}, ov);
+            try { localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(rosterOverrides)); } catch {}
+            COBLPlayerAuth.applyToRoster(map);
+            if (typeof onUpdated === 'function') onUpdated();
+            showMsg(`Moved ${cur.name} to ${newTeam} (#${newNum})!`, true, 'coblAdminMsg');
+            populateTradePane(pid);
+          }
         } catch (e) {
           showMsg(e.message, false, 'coblAdminMsg');
         }
+      };
+
+      window.COBLPlayerAuth.openTradeFor = (pid) => {
+        if (!isAdmin()) return;
+        document.getElementById('coblAdminMsg').style.display = 'none';
+        document.getElementById('coblPendingPane').style.display = 'none';
+        document.getElementById('coblTradePane').style.display = 'block';
+        populateTradePane(pid);
+        adminModal.style.display = 'flex';
       };
 
       document.getElementById('coblRegForm').onsubmit = async (e) => {
@@ -612,6 +661,7 @@
           document.getElementById('coblEditPane').style.display = 'block';
           document.getElementById('coblSignedAs').textContent = `Signed in as ${user.email || user.displayName}`;
           populatePlayers();
+          document.body.classList.toggle('cobl-admin', isAdmin());
           if (adminBtn) adminBtn.style.display = isAdmin() ? 'inline-block' : 'none';
           if (isAdmin()) {
             db.collection('pendingRegistrations').where('status', '==', 'pending').get()
@@ -622,6 +672,7 @@
           btn.textContent = 'Player Sign In / Edit Profile';
           document.getElementById('coblSignInPane').style.display = 'block';
           document.getElementById('coblEditPane').style.display = 'none';
+          document.body.classList.remove('cobl-admin');
           if (adminBtn) adminBtn.style.display = 'none';
         }
       });
