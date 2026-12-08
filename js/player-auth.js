@@ -75,8 +75,23 @@
     mountUI(getPlayersMap, onUpdated){
       const host = document.getElementById('playerAuthBar');
       if (!host) return;
-      host.innerHTML =
-        `<button type="button" class="filter-btn" id="coblAuthOpenBtn" style="margin-left:auto;background:#1b3fd8;color:#fff;border-color:#1b3fd8;">Player Sign In / Edit Profile</button>`;
+      let openBtn = document.getElementById('coblAuthOpenBtn');
+      if (!openBtn) {
+        openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'filter-btn';
+        openBtn.id = 'coblAuthOpenBtn';
+        openBtn.style.cssText = 'margin-left:auto;background:#1b3fd8;color:#fff;border-color:#1b3fd8;';
+        openBtn.textContent = 'Player Sign In / Edit Profile';
+        host.appendChild(openBtn);
+      }
+      this.loadProfiles().then(() => {
+        const map = getPlayersMap();
+        if (map && Object.keys(map).length) {
+          this.applyToRoster(map);
+          if (typeof onUpdated === 'function') onUpdated();
+        }
+      });
 
       let modal = document.getElementById('coblAuthModal');
       if (!modal) {
