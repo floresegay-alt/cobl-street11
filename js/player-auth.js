@@ -386,7 +386,7 @@
         const map = getPlayersMap() || {};
         const p = map[pid] || {};
         const ov = firestoreProfiles[pid] || {};
-        const alreadyOwned = currentUser && ov.ownerUid === currentUser.uid;
+        const alreadyOwned = isAdmin() || (currentUser && ov.ownerUid === currentUser.uid);
         document.getElementById('coblClaimWrap').style.display = alreadyOwned ? 'none' : 'block';
         document.getElementById('coblEditPos').value = ov.position || p.position || '';
         document.getElementById('coblEditNick').value = ov.nickname || p.nickname || '';
@@ -704,7 +704,8 @@
         const bio = document.getElementById('coblEditBio').value.trim();
         const existing = firestoreProfiles[pid];
         try {
-          if (!existing || existing.ownerUid !== currentUser.uid) {
+          const adminEditing = isAdmin();
+          if (!adminEditing && (!existing || existing.ownerUid !== currentUser.uid)) {
             if (!code) { showMsg('Please enter your 6-character claim code.', false); return; }
             const cDoc = await db.collection('claimCodes').doc(pid).get();
             if (!cDoc.exists || String(cDoc.data().code).toUpperCase() !== code) {
@@ -713,14 +714,18 @@
             }
           }
           const payload = {
-            ownerUid: currentUser.uid,
             position: pos,
             nickname: nick,
             bio: bio,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           };
+          if (!adminEditing) {
+            payload.ownerUid = currentUser.uid;
+            if (!existing || !existing.ownerUid) payload.claimCode = code;
+          } else if (existing && existing.ownerUid) {
+            payload.ownerUid = existing.ownerUid;
+          }
           if (pendingPhotoData) payload.photo = pendingPhotoData;
-          if (!existing) payload.claimCode = code;
           await db.collection('players').doc(pid).set(payload, { merge: true });
           firestoreProfiles[pid] = Object.assign({}, firestoreProfiles[pid] || {}, payload);
           try { localStorage.setItem(FS_CACHE_KEY, JSON.stringify(firestoreProfiles)); } catch {}
