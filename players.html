@@ -956,6 +956,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   });
 
   window.__coblSyncPlayers = function() {
+    entries = entries.filter(e => Boolean(players[e.id]));
     const byId = {};
     entries.forEach(e => { byId[e.id] = e; });
     Object.entries(players).forEach(([id, src]) => {
@@ -967,6 +968,9 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       }
     });
     render();
+    if (window.__coblApplySiteConfig && window.__coblSiteConfig) {
+      window.__coblApplySiteConfig(window.__coblSiteConfig);
+    }
   };
   $('search').addEventListener('input', render);
   $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('modal').classList.remove('show'); });
@@ -1074,5 +1078,6 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   </script>
   <script src="js/tracker.js" defer></script>
   <script src="js/app-shell.js" defer></script>
+  <script src="js/live-config.js" defer></script>
 </body>
 </html>
