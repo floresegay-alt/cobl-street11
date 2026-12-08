@@ -1,5 +1,4 @@
 (function(){
-  // Paste your Firebase Web App config from Firebase Console -> Project Settings -> Your apps
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyD5pJKHvMyuBu2f34E4qIksfZzSbjXIP2s",
     authDomain: "cobl-street11.firebaseapp.com",
@@ -10,8 +9,29 @@
     appId: "1:97562040111:web:ce5f693a678dcf4538f3da"
   };
 
+  const ADMIN_EMAIL = "floresegay@gmail.com";
+  const TEAMS_LIST = [
+    "Undrafted / Trade Block",
+    "Team 1 - Green",
+    "Team 2 - Pareng Bay",
+    "Team 3 - White Kingsmen",
+    "Team 4 - Blue Lions",
+    "Team 5 - Orange",
+    "Team 6 - Red Rebels",
+    "Team 7 - Team Aurum",
+    "Team 8 - Greyhounds",
+    "Team 9 - Kumpadres",
+    "Team 10 - SAESL - Purple",
+    "Team 11 - The Champs"
+  ];
+
   const isConfigured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('PASTE_');
-  let auth = null, db = null, currentUser = null, firestoreProfiles = {}, pendingPhotoData = null;
+  const FS_CACHE_KEY = 'cobl_fs_profiles_v1';
+  const ROSTER_CACHE_KEY = 'cobl_roster_overrides_v1';
+  let auth = null, db = null, currentUser = null, firestoreProfiles = {}, rosterOverrides = {}, pendingPhotoData = null;
+  try { const c = localStorage.getItem(FS_CACHE_KEY); if (c) firestoreProfiles = JSON.parse(c) || {}; } catch {}
+  try { const r = localStorage.getItem(ROSTER_CACHE_KEY); if (r) rosterOverrides = JSON.parse(r) || {}; } catch {}
+
   function compressPhoto(file){
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -39,6 +59,13 @@
   }
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const slugify = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'player';
+  const genClaimCode = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = '';
+    for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  };
 
   function initFirebase(){
     if (!isConfigured || !window.firebase) return false;
@@ -48,14 +75,27 @@
     return true;
   }
 
+  function isAdmin(){
+    return !!(currentUser && String(currentUser.email || '').toLowerCase() === ADMIN_EMAIL);
+  }
+
   window.COBLPlayerAuth = {
     isConfigured: () => isConfigured,
     async loadProfiles(){
       if (!initFirebase()) return {};
       try {
-        const snap = await db.collection('players').get();
+        const [pSnap, rSnap] = await Promise.all([
+          db.collection('players').get(),
+          db.collection('rosterOverrides').get().catch(() => null)
+        ]);
         firestoreProfiles = {};
-        snap.forEach(doc => { firestoreProfiles[doc.id] = doc.data(); });
+        pSnap.forEach(doc => { firestoreProfiles[doc.id] = doc.data(); });
+        try { localStorage.setItem(FS_CACHE_KEY, JSON.stringify(firestoreProfiles)); } catch {}
+        if (rSnap) {
+          rosterOverrides = {};
+          rSnap.forEach(doc => { rosterOverrides[doc.id] = doc.data(); });
+          try { localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(rosterOverrides)); } catch {}
+        }
       } catch (e) {
         console.warn('Firestore profiles load skipped:', e.message);
       }
@@ -63,6 +103,38 @@
     },
     applyToRoster(playersObj){
       if (!playersObj) return;
+      Object.keys(rosterOverrides).forEach(pid => {
+        const ov = rosterOverrides[pid];
+        if (!ov) return;
+        if (ov.deleted) {
+          delete playersObj[pid];
+          return;
+        }
+        if (!playersObj[pid]) {
+          playersObj[pid] = {
+            name: ov.name || 'New Player',
+            team: ov.team || 'Undrafted / Trade Block',
+            number: ov.number != null ? ov.number : 0,
+            position: ov.position || '',
+            jerseyName: ov.jerseyName || '',
+            rookie: ov.rookie === true,
+            availability: ov.availability || '',
+            classification: ov.classification || '',
+            undrafted: (ov.team || 'Undrafted / Trade Block') === 'Undrafted / Trade Block'
+          };
+        } else {
+          if (ov.team) {
+            playersObj[pid].team = ov.team;
+            playersObj[pid].undrafted = ov.team === 'Undrafted / Trade Block';
+          }
+          if (ov.name) playersObj[pid].name = ov.name;
+          if (ov.number != null) playersObj[pid].number = ov.number;
+          if (ov.position) playersObj[pid].position = ov.position;
+          if (ov.jerseyName != null) playersObj[pid].jerseyName = ov.jerseyName;
+          if (ov.availability != null) playersObj[pid].availability = ov.availability;
+          if (ov.rookie != null) playersObj[pid].rookie = ov.rookie;
+        }
+      });
       Object.keys(firestoreProfiles).forEach(pid => {
         if (!playersObj[pid]) return;
         const ov = firestoreProfiles[pid];
@@ -75,16 +147,46 @@
     mountUI(getPlayersMap, onUpdated){
       const host = document.getElementById('playerAuthBar');
       if (!host) return;
-      let openBtn = document.getElementById('coblAuthOpenBtn');
-      if (!openBtn) {
-        openBtn = document.createElement('button');
+
+      // Action buttons container on the right side of playerAuthBar
+      let actionsWrap = document.getElementById('coblAuthActions');
+      if (!actionsWrap) {
+        actionsWrap = document.createElement('div');
+        actionsWrap.id = 'coblAuthActions';
+        actionsWrap.style.cssText = 'margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;';
+        host.appendChild(actionsWrap);
+      }
+
+      if (!document.getElementById('coblAdminBtn')) {
+        const adminBtn = document.createElement('button');
+        adminBtn.type = 'button';
+        adminBtn.className = 'filter-btn';
+        adminBtn.id = 'coblAdminBtn';
+        adminBtn.style.cssText = 'display:none;background:#f59e0b;color:#111827;border-color:#f59e0b;';
+        adminBtn.textContent = 'Admin: Approvals & Draft';
+        actionsWrap.appendChild(adminBtn);
+      }
+
+      if (!document.getElementById('coblRegOpenBtn')) {
+        const regBtn = document.createElement('button');
+        regBtn.type = 'button';
+        regBtn.className = 'filter-btn';
+        regBtn.id = 'coblRegOpenBtn';
+        regBtn.style.cssText = 'background:#0f766e;color:#fff;border-color:#0f766e;';
+        regBtn.textContent = 'Register (Draft Pool)';
+        actionsWrap.appendChild(regBtn);
+      }
+
+      if (!document.getElementById('coblAuthOpenBtn')) {
+        const openBtn = document.createElement('button');
         openBtn.type = 'button';
         openBtn.className = 'filter-btn';
         openBtn.id = 'coblAuthOpenBtn';
-        openBtn.style.cssText = 'margin-left:auto;background:#1b3fd8;color:#fff;border-color:#1b3fd8;';
+        openBtn.style.cssText = 'background:#1b3fd8;color:#fff;border-color:#1b3fd8;';
         openBtn.textContent = 'Player Sign In / Edit Profile';
-        host.appendChild(openBtn);
+        actionsWrap.appendChild(openBtn);
       }
+
       this.loadProfiles().then(() => {
         const map = getPlayersMap();
         if (map && Object.keys(map).length) {
@@ -93,6 +195,7 @@
         }
       });
 
+      // 1. Player Profile Portal Modal
       let modal = document.getElementById('coblAuthModal');
       if (!modal) {
         modal = document.createElement('div');
@@ -125,6 +228,10 @@
                 <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">6-Character Claim Code</label>
                 <input id="coblClaimInput" type="text" maxlength="12" placeholder="Enter your player claim code" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;text-transform:uppercase;">
               </div>
+              <div id="coblAdminNameWrap" style="display:none;">
+                <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Player Full Name (Admin)</label>
+                <input id="coblEditName" type="text" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+              </div>
               <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Position</label>
               <select id="coblEditPos" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
                 <option value="">Keep current</option>
@@ -140,13 +247,152 @@
               <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Player Bio</label>
               <textarea id="coblEditBio" rows="3" placeholder="Short basketball bio or motto..." style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:12px;"></textarea>
               <button type="button" id="coblSaveProfileBtn" style="width:100%;padding:10px;border-radius:8px;border:0;background:#facc15;color:#111827;font-weight:800;cursor:pointer;">Save Profile to Live Roster</button>
+              <button type="button" id="coblDeletePlayerBtn" style="display:none;width:100%;margin-top:8px;padding:9px;border-radius:8px;border:1px solid #ef4444;background:rgba(239,68,68,0.14);color:#fca5a5;font-weight:700;cursor:pointer;">Delete Player from Roster</button>
             </div>
           </div>`;
         document.body.appendChild(modal);
       }
 
-      const showMsg = (txt, ok) => {
-        const m = document.getElementById('coblAuthMsg');
+      // 2. Player Registration Modal (Google Form Format, Subject to Admin Approval)
+      let regModal = document.getElementById('coblRegModal');
+      if (!regModal) {
+        regModal = document.createElement('div');
+        regModal.id = 'coblRegModal';
+        regModal.style.cssText = 'display:none;position:fixed;inset:0;z-index:9999;background:rgba(5,8,20,.72);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;';
+        regModal.innerHTML = `
+          <div style="background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,.16);border-radius:16px;max-width:520px;width:100%;padding:22px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.5);max-height:90vh;overflow:auto;">
+            <button type="button" id="coblRegClose" style="position:absolute;top:12px;right:14px;background:transparent;border:0;color:#94a3b8;font-size:22px;cursor:pointer;">&times;</button>
+            <h3 style="margin:0 0 6px;font-size:20px;color:#fff;">COBL Player Registration</h3>
+            <p style="margin:0 0 14px;font-size:13px;color:#94a3b8;">Submit your details for the Undrafted / Draft Pool. Entries appear on the roster after league admin approval.</p>
+            <div id="coblRegMsg" style="display:none;margin-bottom:12px;padding:9px 12px;border-radius:8px;font-size:13px;"></div>
+            <form id="coblRegForm">
+              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Participant Full Name *</label>
+              <input name="fullName" required type="text" placeholder="e.g. Juan Dela Cruz" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Contact Phone Number *</label>
+                  <input name="phone" required type="text" placeholder="e.g. 9123 4567" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Player Position *</label>
+                  <select name="position" required style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+                    <option value="">Select position</option>
+                    <option>Point Guard</option><option>Shooting Guard</option><option>Small Forward</option><option>Power Forward</option><option>Center</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Played in Calle Onse before? *</label>
+                  <select name="playedBefore" required style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+                    <option value="No">No (Rookie)</option>
+                    <option value="Yes">Yes (Veteran)</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Availability *</label>
+                  <select name="availability" required style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+                    <option>Both Saturday and Sunday</option>
+                    <option>Saturday Only</option>
+                    <option>Sunday Only</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Preferred Jersey # *</label>
+                  <input name="jerseyNumber" required type="number" min="0" max="999" placeholder="e.g. 23" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Jersey Name *</label>
+                  <input name="jerseyName" required type="text" placeholder="Name on jersey" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Upper Jersey Size *</label>
+                  <select name="upperSize" required style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+                    <option>Small</option><option>Medium</option><option selected>Large</option><option>XL</option><option>2XL</option><option>3XL</option><option>4XL</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Short Size *</label>
+                  <select name="shortSize" required style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+                    <option>Small</option><option>Medium</option><option selected>Large</option><option>XL</option><option>2XL</option><option>3XL</option><option>4XL</option>
+                  </select>
+                </div>
+              </div>
+              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Allergies or Medical Conditions (State "None" if N/A)</label>
+              <input name="medical" type="text" value="None" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Emergency Contact Name</label>
+                  <input name="emergencyName" type="text" placeholder="Full name" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Relationship to Player</label>
+                  <input name="emergencyRel" type="text" placeholder="e.g. Spouse, Sibling" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+                </div>
+              </div>
+              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Emergency Contact Phone Number</label>
+              <input name="emergencyPhone" type="text" placeholder="Phone number" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:14px;">
+              <button type="submit" style="width:100%;padding:11px;border-radius:8px;border:0;background:#10b981;color:#06281e;font-weight:800;cursor:pointer;">Submit Registration for Approval</button>
+            </form>
+          </div>`;
+        document.body.appendChild(regModal);
+      }
+
+      // 3. Admin Approvals & Draft/Trade Modal (floresegay@gmail.com only)
+      let adminModal = document.getElementById('coblAdminModal');
+      if (!adminModal) {
+        adminModal = document.createElement('div');
+        adminModal.id = 'coblAdminModal';
+        adminModal.style.cssText = 'display:none;position:fixed;inset:0;z-index:9999;background:rgba(5,8,20,.78);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;';
+        adminModal.innerHTML = `
+          <div style="background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,.16);border-radius:16px;max-width:680px;width:100%;padding:22px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.5);max-height:90vh;overflow:auto;">
+            <button type="button" id="coblAdminClose" style="position:absolute;top:12px;right:14px;background:transparent;border:0;color:#94a3b8;font-size:22px;cursor:pointer;">&times;</button>
+            <h3 style="margin:0 0 8px;font-size:20px;color:#facc15;">Admin: Approvals &amp; Draft / Trade</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+              <button type="button" id="coblTabPending" class="filter-btn active" style="background:#1b3fd8;color:#fff;border-color:#1b3fd8;">Pending Approvals</button>
+              <button type="button" id="coblTabTrade" class="filter-btn">Draft / Trade / Delete</button>
+              <button type="button" id="coblTabSite" class="filter-btn">Teams &amp; Season</button>
+            </div>
+            <div id="coblAdminMsg" style="display:none;margin-bottom:12px;padding:9px 12px;border-radius:8px;font-size:13px;"></div>
+            <div id="coblPendingPane">Loading pending registrations...</div>
+            <div id="coblTradePane" style="display:none;">
+              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Player to Trade / Move</label>
+              <select id="coblTradePlayer" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;"></select>
+              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Swap With Another Player (Optional — 2-Way Team Swap)</label>
+              <select id="coblTradeSwapWith" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;"></select>
+              <div id="coblSwapPreview" style="display:none;padding:10px 12px;border-radius:8px;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.35);color:#fde68a;font-size:12.5px;margin-bottom:12px;line-height:1.5;"></div>
+              <div id="coblDirectMoveRow" style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px;">
+                <div>
+                  <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Assign Team</label>
+                  <select id="coblTradeTeam" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;"></select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Jersey #</label>
+                  <input id="coblTradeNum" type="number" min="0" max="999" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;">
+                </div>
+              </div>
+              <button type="button" id="coblTradeSave" style="width:100%;padding:10px;border-radius:8px;border:0;background:#facc15;color:#111827;font-weight:800;cursor:pointer;">Approve &amp; Save Trade</button>
+              <button type="button" id="coblTradeClaimCode" style="width:100%;margin-top:8px;padding:9px;border-radius:8px;border:1px solid #38bdf8;background:rgba(56,189,248,0.14);color:#7dd3fc;font-weight:700;cursor:pointer;">View / Generate Claim Code</button>
+              <button type="button" id="coblTradeDelete" style="width:100%;margin-top:8px;padding:9px;border-radius:8px;border:1px solid #ef4444;background:rgba(239,68,68,0.14);color:#fca5a5;font-weight:700;cursor:pointer;">Delete Selected Player</button>
+            </div>
+            <div id="coblSitePane" style="display:none;">
+              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Season Title / Number (e.g. Season 3, Season 4)</label>
+              <input id="coblSiteSeason" type="text" value="Season 3" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:12px;">
+              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:6px;">Edit Team Names (Auto-updates across site)</label>
+              <div id="coblSiteTeamsList" style="display:grid;gap:8px;margin-bottom:12px;"></div>
+              <button type="button" id="coblSiteSave" style="width:100%;padding:10px;border-radius:8px;border:0;background:#10b981;color:#06281e;font-weight:800;cursor:pointer;">Save Teams &amp; Season to Backend</button>
+            </div>
+          </div>`;
+        document.body.appendChild(adminModal);
+      }
+
+      const showMsg = (txt, ok, elId='coblAuthMsg') => {
+        const m = document.getElementById(elId);
+        if (!m) return;
         m.style.display = 'block';
         m.style.background = ok ? 'rgba(22,163,74,.2)' : 'rgba(220,38,38,.2)';
         m.style.color = ok ? '#86efac' : '#fca5a5';
@@ -166,8 +412,12 @@
         const map = getPlayersMap() || {};
         const p = map[pid] || {};
         const ov = firestoreProfiles[pid] || {};
-        const alreadyOwned = currentUser && ov.ownerUid === currentUser.uid;
+        const adminMode = isAdmin();
+        const alreadyOwned = adminMode || (currentUser && ov.ownerUid === currentUser.uid);
         document.getElementById('coblClaimWrap').style.display = alreadyOwned ? 'none' : 'block';
+        document.getElementById('coblAdminNameWrap').style.display = adminMode ? 'block' : 'none';
+        document.getElementById('coblDeletePlayerBtn').style.display = adminMode ? 'block' : 'none';
+        if (adminMode) document.getElementById('coblEditName').value = p.name || '';
         document.getElementById('coblEditPos').value = ov.position || p.position || '';
         document.getElementById('coblEditNick').value = ov.nickname || p.nickname || '';
         document.getElementById('coblEditBio').value = ov.bio || p.bio || '';
@@ -179,18 +429,335 @@
         if (fIn) fIn.value = '';
       };
 
+      const loadPendingAdmin = async () => {
+        if (!isAdmin() || !db) return;
+        const pane = document.getElementById('coblPendingPane');
+        pane.innerHTML = 'Loading pending registrations...';
+        try {
+          const snap = await db.collection('pendingRegistrations').where('status', '==', 'pending').get();
+          const items = [];
+          snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+          const adminBtn = document.getElementById('coblAdminBtn');
+          if (adminBtn) adminBtn.textContent = items.length ? `Admin: Approvals (${items.length})` : 'Admin: Approvals & Draft';
+          if (!items.length) {
+            pane.innerHTML = '<div style="padding:16px;text-align:center;color:#94a3b8;border:1px dashed #334155;border-radius:10px;">No pending registrations right now.</div>';
+            return;
+          }
+          const teamOpts = TEAMS_LIST.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+          pane.innerHTML = items.map(it => `
+            <div style="border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:10px;background:#1e293b;">
+              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <b style="font-size:15px;color:#fff;">${esc(it.fullName)}</b>
+                <span style="font-size:12px;color:#facc15;">#${esc(it.jerseyNumber)} &bull; ${esc(it.position)} &bull; ${it.playedBefore === 'Yes' ? 'Veteran' : 'Rookie'}</span>
+              </div>
+              <div style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-bottom:8px;">
+                Phone: <b>${esc(it.phone)}</b> &bull; Jersey: <b>${esc(it.jerseyName)}</b> (${esc(it.upperSize)} / ${esc(it.shortSize)})<br>
+                Availability: <b>${esc(it.availability)}</b> &bull; Medical: ${esc(it.medical || 'None')}<br>
+                Emergency: ${esc(it.emergencyName || 'N/A')} (${esc(it.emergencyRel || 'N/A')}) — ${esc(it.emergencyPhone || 'N/A')}
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select data-reg-team="${esc(it.id)}" style="flex:1;min-width:170px;padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;">${teamOpts}</select>
+                <button type="button" data-reg-approve="${esc(it.id)}" style="padding:6px 12px;border-radius:6px;border:0;background:#10b981;color:#06281e;font-weight:700;cursor:pointer;font-size:12px;">Approve</button>
+                <button type="button" data-reg-reject="${esc(it.id)}" style="padding:6px 12px;border-radius:6px;border:0;background:#ef4444;color:#fff;font-weight:700;cursor:pointer;font-size:12px;">Reject</button>
+              </div>
+            </div>
+          `).join('');
+
+          pane.querySelectorAll('[data-reg-approve]').forEach(btn => {
+            btn.onclick = async () => {
+              const regId = btn.getAttribute('data-reg-approve');
+              const it = items.find(x => x.id === regId);
+              const selTeam = pane.querySelector(`[data-reg-team="${regId}"]`).value;
+              const pid = `reg-${slugify(it.fullName)}-${regId.slice(0,5)}`;
+              const pub = {
+                name: it.fullName,
+                team: selTeam,
+                number: Number(it.jerseyNumber) || 0,
+                position: it.position || '',
+                jerseyName: it.jerseyName || '',
+                rookie: it.playedBefore !== 'Yes',
+                availability: it.availability || '',
+                undrafted: selTeam === 'Undrafted / Trade Block',
+                approvedAt: firebase.firestore.FieldValue.serverTimestamp()
+              };
+              const claimCode = genClaimCode();
+              await db.collection('rosterOverrides').doc(pid).set(pub, { merge: true });
+              await db.collection('claimCodes').doc(pid).set({ code: claimCode, name: it.fullName, team: selTeam, number: pub.number });
+              await db.collection('pendingRegistrations').doc(regId).update({ status: 'approved', assignedTeam: selTeam, playerId: pid, claimCode });
+              rosterOverrides[pid] = pub;
+              try { localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(rosterOverrides)); } catch {}
+              COBLPlayerAuth.applyToRoster(getPlayersMap());
+              if (typeof onUpdated === 'function') onUpdated();
+              showMsg(`Approved ${it.fullName} to ${selTeam}! Claim Code: ${claimCode}`, true, 'coblAdminMsg');
+              loadPendingAdmin();
+              populateTradePane();
+            };
+          });
+
+          pane.querySelectorAll('[data-reg-reject]').forEach(btn => {
+            btn.onclick = async () => {
+              const regId = btn.getAttribute('data-reg-reject');
+              await db.collection('pendingRegistrations').doc(regId).update({ status: 'rejected' });
+              showMsg('Registration rejected.', true, 'coblAdminMsg');
+              loadPendingAdmin();
+            };
+          });
+        } catch (e) {
+          pane.innerHTML = `<div style="color:#fca5a5;">Error loading pending registrations: ${esc(e.message)}</div>`;
+        }
+      };
+
+      const populateTradePane = (preselectId) => {
+        const pSel = document.getElementById('coblTradePlayer');
+        const sSel = document.getElementById('coblTradeSwapWith');
+        const tSel = document.getElementById('coblTradeTeam');
+        const nIn = document.getElementById('coblTradeNum');
+        const prev = document.getElementById('coblSwapPreview');
+        const dirRow = document.getElementById('coblDirectMoveRow');
+        const map = getPlayersMap() || {};
+        const list = Object.entries(map).sort((a,b) => {
+          const au = (a[1].team === 'Undrafted / Trade Block') ? 0 : 1;
+          const bu = (b[1].team === 'Undrafted / Trade Block') ? 0 : 1;
+          return au - bu || (a[1].team||'').localeCompare(b[1].team||'') || (a[1].name||'').localeCompare(b[1].name||'');
+        });
+        const opts = list.map(([id, p]) => `<option value="${esc(id)}">${esc(p.team)} — #${esc(p.number)} ${esc(p.name)}</option>`).join('');
+        pSel.innerHTML = opts;
+        if (preselectId && map[preselectId]) pSel.value = preselectId;
+        sSel.innerHTML = `<option value="">— No swap (just move player to team below) —</option>` + opts;
+        tSel.innerHTML = TEAMS_LIST.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+        const syncTrade = () => {
+          const pA = map[pSel.value] || {};
+          const swapId = sSel.value;
+          if (swapId && swapId !== pSel.value && map[swapId]) {
+            const pB = map[swapId];
+            dirRow.style.display = 'none';
+            prev.style.display = 'block';
+            prev.innerHTML = `<b>2-Way Swap Preview:</b><br>&bull; <b>${esc(pA.name)}</b> moves to <b>${esc(pB.team)}</b><br>&bull; <b>${esc(pB.name)}</b> moves to <b>${esc(pA.team)}</b>`;
+          } else {
+            dirRow.style.display = 'grid';
+            prev.style.display = 'none';
+            tSel.value = pA.team || 'Undrafted / Trade Block';
+            nIn.value = pA.number != null ? pA.number : 0;
+          }
+        };
+        pSel.onchange = syncTrade;
+        sSel.onchange = syncTrade;
+        syncTrade();
+      };
+
       document.getElementById('coblAuthOpenBtn').onclick = () => {
         if (!initFirebase()) {
           modal.style.display = 'flex';
           document.getElementById('coblSignInPane').style.display = 'none';
           document.getElementById('coblEditPane').style.display = 'none';
-          showMsg('Firebase Web App config (apiKey & appId) has not been added to js/player-auth.js yet.', false);
+          showMsg('Firebase Web App config has not been added to js/player-auth.js yet.', false);
           return;
         }
         populatePlayers();
         modal.style.display = 'flex';
       };
       document.getElementById('coblAuthClose').onclick = () => { modal.style.display = 'none'; };
+      document.getElementById('coblRegOpenBtn').onclick = () => {
+        initFirebase();
+        document.getElementById('coblRegMsg').style.display = 'none';
+        regModal.style.display = 'flex';
+      };
+      document.getElementById('coblRegClose').onclick = () => { regModal.style.display = 'none'; };
+      document.getElementById('coblAdminBtn').onclick = () => {
+        document.getElementById('coblAdminMsg').style.display = 'none';
+        loadPendingAdmin();
+        populateTradePane();
+        adminModal.style.display = 'flex';
+      };
+      document.getElementById('coblAdminClose').onclick = () => { adminModal.style.display = 'none'; };
+      const populateSitePane = async () => {
+        const cfg = Object.assign({ seasonLabel: 'Season 3', teamNames: {} }, window.__coblSiteConfig || {});
+        if (db) {
+          try {
+            const snap = await db.collection('siteSettings').doc('config').get();
+            if (snap.exists) Object.assign(cfg, snap.data());
+          } catch {}
+        }
+        document.getElementById('coblSiteSeason').value = cfg.seasonLabel || 'Season 3';
+        const wrap = document.getElementById('coblSiteTeamsList');
+        wrap.innerHTML = TEAMS_LIST.filter(t => t !== 'Undrafted / Trade Block').map(t => {
+          const val = (cfg.teamNames && cfg.teamNames[t]) || t;
+          return `<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:#94a3b8;min-width:72px;">${esc(t.split(' - ')[0])}</span><input data-team-orig="${esc(t)}" type="text" value="${esc(val)}" style="flex:1;padding:7px 10px;border-radius:7px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13px;"></div>`;
+        }).join('');
+      };
+
+      const deletePlayerById = async (pid, msgElId) => {
+        if (!isAdmin() || !db || !pid) return;
+        const map = getPlayersMap() || {};
+        const p = map[pid];
+        if (!p) return;
+        if (!window.confirm(`Delete ${p.name} (#${p.number}, ${p.team}) from the live roster?`)) return;
+        try {
+          const ov = { deleted: true, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+          await db.collection('rosterOverrides').doc(pid).set(ov, { merge: true });
+          rosterOverrides[pid] = ov;
+          try { localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(rosterOverrides)); } catch {}
+          COBLPlayerAuth.applyToRoster(map);
+          if (typeof onUpdated === 'function') onUpdated();
+          populatePlayers();
+          populateTradePane();
+          showMsg(`Deleted ${p.name} from live roster.`, true, msgElId);
+        } catch (e) {
+          showMsg(e.message, false, msgElId);
+        }
+      };
+
+      document.getElementById('coblTabPending').onclick = () => {
+        document.getElementById('coblPendingPane').style.display = 'block';
+        document.getElementById('coblTradePane').style.display = 'none';
+        document.getElementById('coblSitePane').style.display = 'none';
+      };
+      document.getElementById('coblTabTrade').onclick = () => {
+        document.getElementById('coblPendingPane').style.display = 'none';
+        document.getElementById('coblSitePane').style.display = 'none';
+        document.getElementById('coblTradePane').style.display = 'block';
+        document.getElementById('coblSitePane').style.display = 'none';
+        populateTradePane();
+      };
+      document.getElementById('coblTabSite').onclick = () => {
+        document.getElementById('coblPendingPane').style.display = 'none';
+        document.getElementById('coblTradePane').style.display = 'none';
+        document.getElementById('coblSitePane').style.display = 'block';
+        populateSitePane();
+      };
+      document.getElementById('coblTradeDelete').onclick = () => deletePlayerById(document.getElementById('coblTradePlayer').value, 'coblAdminMsg');
+      document.getElementById('coblTradeClaimCode').onclick = async () => {
+        if (!isAdmin() || !db) return;
+        const pid = document.getElementById('coblTradePlayer').value;
+        const map = getPlayersMap() || {};
+        const p = map[pid] || {};
+        try {
+          const doc = await db.collection('claimCodes').doc(pid).get();
+          if (doc.exists && doc.data().code) {
+            showMsg(`Claim Code for ${p.name}: ${doc.data().code}`, true, 'coblAdminMsg');
+          } else {
+            const code = genClaimCode();
+            await db.collection('claimCodes').doc(pid).set({ code, name: p.name || '', team: p.team || '', number: p.number ?? 0 });
+            showMsg(`Generated Claim Code for ${p.name}: ${code}`, true, 'coblAdminMsg');
+          }
+        } catch (e) {
+          showMsg(e.message, false, 'coblAdminMsg');
+        }
+      };
+      document.getElementById('coblDeletePlayerBtn').onclick = () => deletePlayerById(document.getElementById('coblPlayerSelect').value, 'coblAuthMsg');
+      document.getElementById('coblSiteSave').onclick = async () => {
+        if (!isAdmin() || !db) return;
+        const seasonLabel = document.getElementById('coblSiteSeason').value.trim() || 'Season 3';
+        const teamNames = {};
+        document.querySelectorAll('#coblSiteTeamsList input[data-team-orig]').forEach(inp => {
+          const orig = inp.getAttribute('data-team-orig');
+          const val = inp.value.trim() || orig;
+          teamNames[orig] = val;
+        });
+        try {
+          await db.collection('siteSettings').doc('config').set({
+            seasonLabel,
+            teamNames,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          const cfg = { seasonLabel, teamNames };
+          try { localStorage.setItem('cobl_site_config_v1', JSON.stringify(cfg)); } catch {}
+          if (window.__coblApplySiteConfig) window.__coblApplySiteConfig(cfg);
+          showMsg('Saved team names & season to backend!', true, 'coblAdminMsg');
+        } catch (e) {
+          showMsg(e.message, false, 'coblAdminMsg');
+        }
+      };
+
+      document.getElementById('coblTradeSave').onclick = async () => {
+        if (!isAdmin() || !db) return;
+        const pid = document.getElementById('coblTradePlayer').value;
+        const swapId = document.getElementById('coblTradeSwapWith').value;
+        const map = getPlayersMap() || {};
+        const cur = map[pid] || {};
+        try {
+          if (swapId && swapId !== pid && map[swapId]) {
+            const pB = map[swapId];
+            const teamA = cur.team || 'Undrafted / Trade Block';
+            const teamB = pB.team || 'Undrafted / Trade Block';
+            const ovA = { name: cur.name || '', team: teamB, number: cur.number ?? 0, undrafted: teamB === 'Undrafted / Trade Block', updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+            const ovB = { name: pB.name || '', team: teamA, number: pB.number ?? 0, undrafted: teamA === 'Undrafted / Trade Block', updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+            const batch = db.batch();
+            batch.set(db.collection('rosterOverrides').doc(pid), ovA, { merge: true });
+            batch.set(db.collection('rosterOverrides').doc(swapId), ovB, { merge: true });
+            await batch.commit();
+            rosterOverrides[pid] = Object.assign({}, rosterOverrides[pid] || {}, ovA);
+            rosterOverrides[swapId] = Object.assign({}, rosterOverrides[swapId] || {}, ovB);
+            try { localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(rosterOverrides)); } catch {}
+            COBLPlayerAuth.applyToRoster(map);
+            if (typeof onUpdated === 'function') onUpdated();
+            showMsg(`Swapped ${cur.name} (${teamB}) and ${pB.name} (${teamA})!`, true, 'coblAdminMsg');
+            populateTradePane(pid);
+          } else {
+            const newTeam = document.getElementById('coblTradeTeam').value;
+            const newNum = Number(document.getElementById('coblTradeNum').value) || 0;
+            const ov = {
+              name: cur.name || '',
+              team: newTeam,
+              number: newNum,
+              undrafted: newTeam === 'Undrafted / Trade Block',
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            await db.collection('rosterOverrides').doc(pid).set(ov, { merge: true });
+            rosterOverrides[pid] = Object.assign({}, rosterOverrides[pid] || {}, ov);
+            try { localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(rosterOverrides)); } catch {}
+            COBLPlayerAuth.applyToRoster(map);
+            if (typeof onUpdated === 'function') onUpdated();
+            showMsg(`Moved ${cur.name} to ${newTeam} (#${newNum})!`, true, 'coblAdminMsg');
+            populateTradePane(pid);
+          }
+        } catch (e) {
+          showMsg(e.message, false, 'coblAdminMsg');
+        }
+      };
+
+      window.COBLPlayerAuth.openTradeFor = (pid) => {
+        if (!isAdmin()) return;
+        document.getElementById('coblAdminMsg').style.display = 'none';
+        document.getElementById('coblPendingPane').style.display = 'none';
+        document.getElementById('coblTradePane').style.display = 'block';
+        populateTradePane(pid);
+        adminModal.style.display = 'flex';
+      };
+
+      document.getElementById('coblRegForm').onsubmit = async (e) => {
+        e.preventDefault();
+        if (!initFirebase() || !db) {
+          showMsg('Database is still loading. Please try again in a moment.', false, 'coblRegMsg');
+          return;
+        }
+        const fd = new FormData(e.target);
+        const payload = {
+          fullName: String(fd.get('fullName') || '').trim(),
+          phone: String(fd.get('phone') || '').trim(),
+          position: String(fd.get('position') || '').trim(),
+          playedBefore: String(fd.get('playedBefore') || 'No'),
+          availability: String(fd.get('availability') || 'Both Saturday and Sunday'),
+          jerseyNumber: Number(fd.get('jerseyNumber')) || 0,
+          jerseyName: String(fd.get('jerseyName') || '').trim(),
+          upperSize: String(fd.get('upperSize') || 'Large'),
+          shortSize: String(fd.get('shortSize') || 'Large'),
+          medical: String(fd.get('medical') || 'None').trim(),
+          emergencyName: String(fd.get('emergencyName') || '').trim(),
+          emergencyRel: String(fd.get('emergencyRel') || '').trim(),
+          emergencyPhone: String(fd.get('emergencyPhone') || '').trim(),
+          status: 'pending',
+          submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        try {
+          await db.collection('pendingRegistrations').add(payload);
+          e.target.reset();
+          showMsg('Registration submitted! Your profile will appear in Undrafted / Trade Block once approved by the league admin.', true, 'coblRegMsg');
+        } catch (err) {
+          showMsg('Could not submit registration: ' + err.message, false, 'coblRegMsg');
+        }
+      };
+
       document.getElementById('coblPlayerSelect').onchange = syncSelectedPlayer;
       document.getElementById('coblEditPhoto').onchange = async (e) => {
         const file = e.target.files && e.target.files[0];
@@ -208,16 +775,26 @@
       auth.onAuthStateChanged(user => {
         currentUser = user;
         const btn = document.getElementById('coblAuthOpenBtn');
+        const adminBtn = document.getElementById('coblAdminBtn');
         if (user) {
           btn.textContent = 'Edit My Profile';
           document.getElementById('coblSignInPane').style.display = 'none';
           document.getElementById('coblEditPane').style.display = 'block';
           document.getElementById('coblSignedAs').textContent = `Signed in as ${user.email || user.displayName}`;
           populatePlayers();
+          document.body.classList.toggle('cobl-admin', isAdmin());
+          if (adminBtn) adminBtn.style.display = isAdmin() ? 'inline-block' : 'none';
+          if (isAdmin()) {
+            db.collection('pendingRegistrations').where('status', '==', 'pending').get()
+              .then(s => { if (adminBtn && s.size) adminBtn.textContent = `Admin: Approvals (${s.size})`; })
+              .catch(() => {});
+          }
         } else {
           btn.textContent = 'Player Sign In / Edit Profile';
           document.getElementById('coblSignInPane').style.display = 'block';
           document.getElementById('coblEditPane').style.display = 'none';
+          document.body.classList.remove('cobl-admin');
+          if (adminBtn) adminBtn.style.display = 'none';
         }
       });
 
@@ -248,7 +825,8 @@
         const bio = document.getElementById('coblEditBio').value.trim();
         const existing = firestoreProfiles[pid];
         try {
-          if (!existing || existing.ownerUid !== currentUser.uid) {
+          const adminEditing = isAdmin();
+          if (!adminEditing && (!existing || existing.ownerUid !== currentUser.uid)) {
             if (!code) { showMsg('Please enter your 6-character claim code.', false); return; }
             const cDoc = await db.collection('claimCodes').doc(pid).get();
             if (!cDoc.exists || String(cDoc.data().code).toUpperCase() !== code) {
@@ -257,16 +835,28 @@
             }
           }
           const payload = {
-            ownerUid: currentUser.uid,
             position: pos,
             nickname: nick,
             bio: bio,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           };
+          if (!adminEditing) {
+            payload.ownerUid = currentUser.uid;
+            if (!existing || !existing.ownerUid) payload.claimCode = code;
+          } else {
+            if (existing && existing.ownerUid) payload.ownerUid = existing.ownerUid;
+            const newName = document.getElementById('coblEditName').value.trim();
+            if (newName) {
+              const rov = { name: newName, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+              await db.collection('rosterOverrides').doc(pid).set(rov, { merge: true });
+              rosterOverrides[pid] = Object.assign({}, rosterOverrides[pid] || {}, rov);
+              try { localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(rosterOverrides)); } catch {}
+            }
+          }
           if (pendingPhotoData) payload.photo = pendingPhotoData;
-          if (!existing) payload.claimCode = code;
           await db.collection('players').doc(pid).set(payload, { merge: true });
           firestoreProfiles[pid] = Object.assign({}, firestoreProfiles[pid] || {}, payload);
+          try { localStorage.setItem(FS_CACHE_KEY, JSON.stringify(firestoreProfiles)); } catch {}
           COBLPlayerAuth.applyToRoster(getPlayersMap());
           if (typeof onUpdated === 'function') onUpdated();
           showMsg('Profile saved! Live roster updated.', true);
