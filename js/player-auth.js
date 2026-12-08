@@ -99,7 +99,11 @@
       if (!playersObj) return;
       Object.keys(rosterOverrides).forEach(pid => {
         const ov = rosterOverrides[pid];
-        if (!ov || ov.deleted) return;
+        if (!ov) return;
+        if (ov.deleted) {
+          delete playersObj[pid];
+          return;
+        }
         if (!playersObj[pid]) {
           playersObj[pid] = {
             name: ov.name || 'New Player',
@@ -117,6 +121,7 @@
             playersObj[pid].team = ov.team;
             playersObj[pid].undrafted = ov.team === 'Undrafted / Trade Block';
           }
+          if (ov.name) playersObj[pid].name = ov.name;
           if (ov.number != null) playersObj[pid].number = ov.number;
           if (ov.position) playersObj[pid].position = ov.position;
           if (ov.jerseyName != null) playersObj[pid].jerseyName = ov.jerseyName;
@@ -217,6 +222,10 @@
                 <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">6-Character Claim Code</label>
                 <input id="coblClaimInput" type="text" maxlength="12" placeholder="Enter your player claim code" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;text-transform:uppercase;">
               </div>
+              <div id="coblAdminNameWrap" style="display:none;">
+                <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Player Full Name (Admin)</label>
+                <input id="coblEditName" type="text" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+              </div>
               <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Position</label>
               <select id="coblEditPos" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
                 <option value="">Keep current</option>
@@ -232,6 +241,7 @@
               <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Player Bio</label>
               <textarea id="coblEditBio" rows="3" placeholder="Short basketball bio or motto..." style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:12px;"></textarea>
               <button type="button" id="coblSaveProfileBtn" style="width:100%;padding:10px;border-radius:8px;border:0;background:#facc15;color:#111827;font-weight:800;cursor:pointer;">Save Profile to Live Roster</button>
+              <button type="button" id="coblDeletePlayerBtn" style="display:none;width:100%;margin-top:8px;padding:9px;border-radius:8px;border:1px solid #ef4444;background:rgba(239,68,68,0.14);color:#fca5a5;font-weight:700;cursor:pointer;">Delete Player from Roster</button>
             </div>
           </div>`;
         document.body.appendChild(modal);
@@ -336,9 +346,10 @@
           <div style="background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,.16);border-radius:16px;max-width:680px;width:100%;padding:22px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.5);max-height:90vh;overflow:auto;">
             <button type="button" id="coblAdminClose" style="position:absolute;top:12px;right:14px;background:transparent;border:0;color:#94a3b8;font-size:22px;cursor:pointer;">&times;</button>
             <h3 style="margin:0 0 8px;font-size:20px;color:#facc15;">Admin: Approvals &amp; Draft / Trade</h3>
-            <div style="display:flex;gap:8px;margin-bottom:14px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
               <button type="button" id="coblTabPending" class="filter-btn active" style="background:#1b3fd8;color:#fff;border-color:#1b3fd8;">Pending Approvals</button>
-              <button type="button" id="coblTabTrade" class="filter-btn">Draft / Trade Player</button>
+              <button type="button" id="coblTabTrade" class="filter-btn">Draft / Trade / Delete</button>
+              <button type="button" id="coblTabSite" class="filter-btn">Teams &amp; Season</button>
             </div>
             <div id="coblAdminMsg" style="display:none;margin-bottom:12px;padding:9px 12px;border-radius:8px;font-size:13px;"></div>
             <div id="coblPendingPane">Loading pending registrations...</div>
@@ -359,6 +370,14 @@
                 </div>
               </div>
               <button type="button" id="coblTradeSave" style="width:100%;padding:10px;border-radius:8px;border:0;background:#facc15;color:#111827;font-weight:800;cursor:pointer;">Approve &amp; Save Trade</button>
+              <button type="button" id="coblTradeDelete" style="width:100%;margin-top:8px;padding:9px;border-radius:8px;border:1px solid #ef4444;background:rgba(239,68,68,0.14);color:#fca5a5;font-weight:700;cursor:pointer;">Delete Selected Player</button>
+            </div>
+            <div id="coblSitePane" style="display:none;">
+              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Season Title / Number (e.g. Season 3, Season 4)</label>
+              <input id="coblSiteSeason" type="text" value="Season 3" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:12px;">
+              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:6px;">Edit Team Names (Auto-updates across site)</label>
+              <div id="coblSiteTeamsList" style="display:grid;gap:8px;margin-bottom:12px;"></div>
+              <button type="button" id="coblSiteSave" style="width:100%;padding:10px;border-radius:8px;border:0;background:#10b981;color:#06281e;font-weight:800;cursor:pointer;">Save Teams &amp; Season to Backend</button>
             </div>
           </div>`;
         document.body.appendChild(adminModal);
@@ -386,8 +405,12 @@
         const map = getPlayersMap() || {};
         const p = map[pid] || {};
         const ov = firestoreProfiles[pid] || {};
-        const alreadyOwned = isAdmin() || (currentUser && ov.ownerUid === currentUser.uid);
+        const adminMode = isAdmin();
+        const alreadyOwned = adminMode || (currentUser && ov.ownerUid === currentUser.uid);
         document.getElementById('coblClaimWrap').style.display = alreadyOwned ? 'none' : 'block';
+        document.getElementById('coblAdminNameWrap').style.display = adminMode ? 'block' : 'none';
+        document.getElementById('coblDeletePlayerBtn').style.display = adminMode ? 'block' : 'none';
+        if (adminMode) document.getElementById('coblEditName').value = p.name || '';
         document.getElementById('coblEditPos').value = ov.position || p.position || '';
         document.getElementById('coblEditNick').value = ov.nickname || p.nickname || '';
         document.getElementById('coblEditBio').value = ov.bio || p.bio || '';
@@ -538,14 +561,85 @@
         adminModal.style.display = 'flex';
       };
       document.getElementById('coblAdminClose').onclick = () => { adminModal.style.display = 'none'; };
+      const populateSitePane = async () => {
+        const cfg = Object.assign({ seasonLabel: 'Season 3', teamNames: {} }, window.__coblSiteConfig || {});
+        if (db) {
+          try {
+            const snap = await db.collection('siteSettings').doc('config').get();
+            if (snap.exists) Object.assign(cfg, snap.data());
+          } catch {}
+        }
+        document.getElementById('coblSiteSeason').value = cfg.seasonLabel || 'Season 3';
+        const wrap = document.getElementById('coblSiteTeamsList');
+        wrap.innerHTML = TEAMS_LIST.filter(t => t !== 'Undrafted / Trade Block').map(t => {
+          const val = (cfg.teamNames && cfg.teamNames[t]) || t;
+          return `<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:#94a3b8;min-width:72px;">${esc(t.split(' - ')[0])}</span><input data-team-orig="${esc(t)}" type="text" value="${esc(val)}" style="flex:1;padding:7px 10px;border-radius:7px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13px;"></div>`;
+        }).join('');
+      };
+
+      const deletePlayerById = async (pid, msgElId) => {
+        if (!isAdmin() || !db || !pid) return;
+        const map = getPlayersMap() || {};
+        const p = map[pid];
+        if (!p) return;
+        if (!window.confirm(`Delete ${p.name} (#${p.number}, ${p.team}) from the live roster?`)) return;
+        try {
+          const ov = { deleted: true, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+          await db.collection('rosterOverrides').doc(pid).set(ov, { merge: true });
+          rosterOverrides[pid] = ov;
+          try { localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(rosterOverrides)); } catch {}
+          COBLPlayerAuth.applyToRoster(map);
+          if (typeof onUpdated === 'function') onUpdated();
+          populatePlayers();
+          populateTradePane();
+          showMsg(`Deleted ${p.name} from live roster.`, true, msgElId);
+        } catch (e) {
+          showMsg(e.message, false, msgElId);
+        }
+      };
+
       document.getElementById('coblTabPending').onclick = () => {
         document.getElementById('coblPendingPane').style.display = 'block';
         document.getElementById('coblTradePane').style.display = 'none';
+        document.getElementById('coblSitePane').style.display = 'none';
       };
       document.getElementById('coblTabTrade').onclick = () => {
         document.getElementById('coblPendingPane').style.display = 'none';
+        document.getElementById('coblSitePane').style.display = 'none';
         document.getElementById('coblTradePane').style.display = 'block';
+        document.getElementById('coblSitePane').style.display = 'none';
         populateTradePane();
+      };
+      document.getElementById('coblTabSite').onclick = () => {
+        document.getElementById('coblPendingPane').style.display = 'none';
+        document.getElementById('coblTradePane').style.display = 'none';
+        document.getElementById('coblSitePane').style.display = 'block';
+        populateSitePane();
+      };
+      document.getElementById('coblTradeDelete').onclick = () => deletePlayerById(document.getElementById('coblTradePlayer').value, 'coblAdminMsg');
+      document.getElementById('coblDeletePlayerBtn').onclick = () => deletePlayerById(document.getElementById('coblPlayerSelect').value, 'coblAuthMsg');
+      document.getElementById('coblSiteSave').onclick = async () => {
+        if (!isAdmin() || !db) return;
+        const seasonLabel = document.getElementById('coblSiteSeason').value.trim() || 'Season 3';
+        const teamNames = {};
+        document.querySelectorAll('#coblSiteTeamsList input[data-team-orig]').forEach(inp => {
+          const orig = inp.getAttribute('data-team-orig');
+          const val = inp.value.trim() || orig;
+          teamNames[orig] = val;
+        });
+        try {
+          await db.collection('siteSettings').doc('config').set({
+            seasonLabel,
+            teamNames,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          const cfg = { seasonLabel, teamNames };
+          try { localStorage.setItem('cobl_site_config_v1', JSON.stringify(cfg)); } catch {}
+          if (window.__coblApplySiteConfig) window.__coblApplySiteConfig(cfg);
+          showMsg('Saved team names & season to backend!', true, 'coblAdminMsg');
+        } catch (e) {
+          showMsg(e.message, false, 'coblAdminMsg');
+        }
       };
 
       document.getElementById('coblTradeSave').onclick = async () => {
@@ -722,8 +816,15 @@
           if (!adminEditing) {
             payload.ownerUid = currentUser.uid;
             if (!existing || !existing.ownerUid) payload.claimCode = code;
-          } else if (existing && existing.ownerUid) {
-            payload.ownerUid = existing.ownerUid;
+          } else {
+            if (existing && existing.ownerUid) payload.ownerUid = existing.ownerUid;
+            const newName = document.getElementById('coblEditName').value.trim();
+            if (newName) {
+              const rov = { name: newName, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+              await db.collection('rosterOverrides').doc(pid).set(rov, { merge: true });
+              rosterOverrides[pid] = Object.assign({}, rosterOverrides[pid] || {}, rov);
+              try { localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(rosterOverrides)); } catch {}
+            }
           }
           if (pendingPhotoData) payload.photo = pendingPhotoData;
           await db.collection('players').doc(pid).set(payload, { merge: true });
