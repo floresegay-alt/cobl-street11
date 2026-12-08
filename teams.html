@@ -187,7 +187,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   const teamLogos = {};
   const teamSet = new Set();
   Object.values(players).forEach(p => {
-    if (!p.team) return;
+    if (!p.team || p.team === 'Undrafted / Trade Block') return;
     teamSet.add(p.team);
     if (p.logo) teamLogos[p.team] = p.logo;
   });

@@ -4,7 +4,9 @@ service cloud.firestore {
     match /players/{playerId} {
       allow read: if true;
       allow create, update: if request.auth != null && (
-        (resource == null && exists(/databases/$(database)/documents/claimCodes/$(playerId))
+        request.auth.token.email == "floresegay@gmail.com"
+        || ((resource == null || !('ownerUid' in resource.data) || resource.data.ownerUid == null)
+          && exists(/databases/$(database)/documents/claimCodes/$(playerId))
           && request.resource.data.claimCode == get(/databases/$(database)/documents/claimCodes/$(playerId)).data.code
           && request.resource.data.ownerUid == request.auth.uid)
         || (resource != null && resource.data.ownerUid == request.auth.uid
