@@ -65,6 +65,26 @@
       #coblBottomTabs svg { width: 20px !important; height: 20px !important; }
       #coblBottomTabs .cobl-tab-avatar { width: 25px !important; height: 25px !important; }
     }
+    @media (max-width: 900px) {
+      nav { padding: 10px 0 !important; margin-bottom: 18px !important; gap: 8px !important; flex-wrap: wrap !important; }
+      nav .nav-links {
+        width: 100% !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        scrollbar-width: none !important;
+        gap: 6px 14px !important;
+        padding-bottom: 2px !important;
+      }
+      nav .nav-links::-webkit-scrollbar { display: none !important; }
+      nav .nav-links a { touch-action: manipulation !important; flex-shrink: 0 !important; }
+    }
+    @media (max-height: 500px) and (orientation: landscape) {
+      #coblBottomTabs { height: 46px !important; bottom: 6px !important; padding: 3px 6px !important; max-width: 400px !important; }
+      #coblBottomTabs a, #coblBottomTabs button { height: 38px !important; }
+      #coblBottomTabs svg { width: 19px !important; height: 19px !important; }
+      #coblBottomTabs .cobl-tab-avatar { width: 24px !important; height: 24px !important; }
+    }
     html, body { overscroll-behavior-y: contain; }
     #coblBottomTabs {
       display: none;
