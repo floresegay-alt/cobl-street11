@@ -561,14 +561,15 @@
     
     .sb-sponsors.is-corner-cover {
       display: grid;
-      grid-template-columns: repeat(2, minmax(112px, 1fr));
+      grid-template-columns: repeat(2, 82px);
       gap: 6px;
       background: #081028;
       border: 1.5px solid rgba(255, 214, 10, 0.48);
       border-radius: 12px;
-      padding: 7px 9px 9px;
+      padding: 6px 8px 8px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
-      min-width: 256px;
+      width: max-content;
+      min-width: 0;
     }
     .sb-sponsors.is-corner-cover .sb-sponsors-lbl {
       grid-column: 1 / -1;
@@ -578,15 +579,17 @@
       letter-spacing: 1px;
     }
     .sb-sponsors.is-corner-cover .sb-sponsor-pill {
-      width: 100%;
-      height: 56px;
+      width: 82px;
+      height: 60px;
+      min-width: 0;
       padding: 2px;
       overflow: hidden;
     }
     .sb-sponsors.is-corner-cover .sb-sponsor-pill img {
       width: 100%;
       height: 100%;
-      max-width: none;
+      max-width: 100%;
+      max-height: 100%;
       object-fit: contain;
     }
     body.is-overlay .sb-sponsors.is-corner-cover {
@@ -619,6 +622,7 @@
       align-items: flex-start;
       justify-content: flex-end;
       gap: 8px;
+      width: 100%;
       max-width: 100%;
     }
     body.is-overlay .sb-corner-stack.is-fixed-corner {
@@ -643,9 +647,9 @@
       flex-shrink: 0;
     }
     .sb-corner-stack.is-fixed-corner .sb-ticker {
-      flex: 0 1 360px;
-      min-width: 0;
-      max-width: 360px;
+      flex: 1 1 auto;
+      min-width: 180px;
+      max-width: 480px;
       background: rgba(7, 13, 33, 0.96);
       border: 1px solid rgba(255, 214, 10, 0.42);
       border-radius: 999px;
