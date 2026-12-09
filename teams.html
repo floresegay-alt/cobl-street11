@@ -218,12 +218,40 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     }
   }
 
+  let latestLogos = {};
+  let latestRecords = {};
+  let currentTeams = DEFAULT_TEAMS.slice();
+
+  function getConfiguredTeams(fallback) {
+    let cfg = window.__coblSiteConfig;
+    if (!cfg) {
+      try { cfg = JSON.parse(localStorage.getItem('cobl_site_config_v1') || 'null'); } catch {}
+    }
+    if (cfg && Array.isArray(cfg.teamsList) && cfg.teamsList.length) {
+      return cfg.teamsList.filter(t => t && t !== 'Undrafted / Trade Block');
+    }
+    return fallback;
+  }
+
   let initialTeams = DEFAULT_TEAMS.slice();
   try {
     const cached = JSON.parse(localStorage.getItem('cobl_teams_list_v1') || 'null');
     if (Array.isArray(cached) && cached.length) initialTeams = cached;
   } catch {}
-  renderTeams(initialTeams, {}, {});
+  initialTeams = getConfiguredTeams(initialTeams);
+  currentTeams = initialTeams;
+  renderTeams(currentTeams, latestLogos, latestRecords);
+
+  window.__coblOnSiteConfig = (cfg) => {
+    if (cfg && Array.isArray(cfg.teamsList) && cfg.teamsList.length) {
+      const next = cfg.teamsList.filter(t => t && t !== 'Undrafted / Trade Block');
+      if (JSON.stringify(next) !== JSON.stringify(currentTeams)) {
+        currentTeams = next;
+        try { localStorage.setItem('cobl_teams_list_v1', JSON.stringify(currentTeams)); } catch {}
+        renderTeams(currentTeams, latestLogos, latestRecords);
+      }
+    }
+  };
 
   // Load fresh players/games in background and update records in-place without re-creating logos
   const pPromise = fetch('data/players.json', { cache: 'default' }).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -238,10 +266,13 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       teamSet.add(p.team);
       if (p.logo) teamLogos[p.team] = p.logo;
     });
-    const teams = [...teamSet].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
-    if (teams.length && JSON.stringify(teams) !== JSON.stringify(initialTeams)) {
+    latestLogos = teamLogos;
+    const fallback = [...teamSet].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+    const teams = getConfiguredTeams(fallback);
+    if (teams.length && JSON.stringify(teams) !== JSON.stringify(currentTeams)) {
+      currentTeams = teams;
       try { localStorage.setItem('cobl_teams_list_v1', JSON.stringify(teams)); } catch {}
-      renderTeams(teams, teamLogos, {});
+      renderTeams(teams, latestLogos, latestRecords);
     }
   });
 
@@ -253,6 +284,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       if (g.homeScore > g.awayScore) { records[g.home].w++; records[g.away].l++; }
       else { records[g.away].w++; records[g.home].l++; }
     });
+    latestRecords = records;
     grid.querySelectorAll('[data-team-tile]').forEach(tile => {
       const t = tile.getAttribute('data-team-tile');
       const rec = records[t];

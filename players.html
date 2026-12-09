@@ -61,6 +61,8 @@
   .admin-trade-btn{display:none;align-items:center;justify-content:center;gap:4px;margin-top:8px;padding:5px 11px;border-radius:99px;border:1px solid #f59e0b;background:rgba(245,158,11,0.14);color:#d97706;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;cursor:pointer;transition:all .15s}
   .admin-trade-btn:hover{background:#f59e0b;color:#111827}
   body.cobl-admin .admin-trade-btn{display:inline-flex}
+  .admin-only-inline{display:none}
+  body.cobl-admin .admin-only-inline{display:inline}
 
   /* Full Analytics Modal */
   #modal{position:fixed;inset:0;background:rgba(11,19,48,0.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
@@ -747,7 +749,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
               ${p.position ? `<span class="prof-pos">${esc(p.position)}</span>` : ''}
               ${p.rookie ? `<span class="prof-tag">Rookie</span>` : ''}
             </div>
-            ${(p.jerseyName || p.availability || p.classification) ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:#94a3b8;">${p.jerseyName ? `<span>Jersey: <b style="color:#e2e8f0;">${esc(p.jerseyName)}</b></span>` : ''}${p.availability ? `<span>&bull; Avail: <b style="color:#e2e8f0;">${esc(p.availability)}</b></span>` : ''}${p.classification ? `<span>&bull; Class: <b style="color:#facc15;">${esc(p.classification)}</b></span>` : ''}</div>` : ''}
+            ${(p.jerseyName || p.availability) ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:#94a3b8;">${p.jerseyName ? `<span>Jersey: <b style="color:#e2e8f0;">${esc(p.jerseyName)}</b></span>` : ''}${p.availability ? `<span>${p.jerseyName ? '&bull; ' : ''}Avail: <b style="color:#e2e8f0;">${esc(p.availability)}</b></span>` : ''}${p.classification ? `<span class="admin-only-inline">&bull; Class: <b style="color:#facc15;">${esc(p.classification)}</b></span>` : ''}</div>` : (p.classification ? `<div class="admin-only-inline" style="margin-top:6px;font-size:12px;color:#94a3b8;">Class: <b style="color:#facc15;">${esc(p.classification)}</b></div>` : '')}
             ${p.bio ? `<p style="margin:8px 0 0;font-size:13px;line-height:1.5;color:#64748b;max-width:480px;">${esc(p.bio)}</p>` : ''}
             <div><button type="button" class="admin-trade-btn" onclick="if(window.COBLPlayerAuth)COBLPlayerAuth.openTradeFor('${esc(p.id)}')">&#8644; Trade / Swap Player</button></div>
           </div>
