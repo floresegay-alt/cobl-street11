@@ -35,8 +35,8 @@
   .pcard:hover{transform:translateY(-4px);box-shadow:0 10px 28px rgba(27,63,216,0.2);border-color:var(--blue)}
 
   /* Automatic Cinematic High-Quality Photo Grade */
-  .pcard .shot{position:relative;display:block;width:100%;aspect-ratio:4/3;background:#050814;overflow:hidden;cursor:pointer}
-  .pcard .shot img{width:100%;height:100%;object-fit:cover;display:block;filter:contrast(1.14) saturate(1.16) brightness(1.03);transition:transform .3s ease}
+  .pcard .shot{position:relative;display:block;width:100%;background:#050814;overflow:hidden;cursor:pointer}
+  .pcard .shot img{width:100%;height:auto;max-height:620px;object-fit:contain;display:block;filter:contrast(1.10) saturate(1.12) brightness(1.02);transition:transform .3s ease}
   .pcard .shot:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,transparent 55%,rgba(5,8,20,0.38) 100%);pointer-events:none}
   .pcard:hover .shot img{transform:scale(1.03)}
 
@@ -83,7 +83,7 @@
   #galPreUploadGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
   .gal-pre-card{border-radius:10px;overflow:hidden;border:1px solid #334155;background:#0f172a;display:flex;flex-direction:column}
   .gal-pre-img-wrap{position:relative}
-  .gal-pre-card img{width:100%;height:175px;object-fit:cover;display:block}
+  .gal-pre-card img{width:100%;height:auto;max-height:420px;object-fit:contain;display:block;background:#050814}
   .gal-pre-body{padding:10px 12px}
   .gal-act-badge{display:inline-block;background:rgba(250,204,21,0.16);color:#eab308;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:3px 9px;border-radius:99px;margin-bottom:6px}
   .gal-hl{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;letter-spacing:.02em;text-transform:uppercase;color:var(--text);line-height:1.18;margin-bottom:5px}
@@ -709,10 +709,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
             ctx.drawImage(img, 0, 0, w, h);
             return c.toDataURL('image/jpeg', q);
           };
-          let src = renderScaled(2048, 0.90);
-          if (src.length > 760000) src = renderScaled(1920, 0.85);
-          if (src.length > 760000) src = renderScaled(1600, 0.82);
-          const thumb = renderScaled(720, 0.82);
+          let src = renderScaled(2400, 0.92);
+          if (src.length > 780000) src = renderScaled(2048, 0.88);
+          if (src.length > 780000) src = renderScaled(1920, 0.84);
+          if (src.length > 780000) src = renderScaled(1600, 0.80);
+          const thumb = renderScaled(1080, 0.86);
           resolve({ src, thumb });
         };
         img.src = reader.result;
@@ -895,7 +896,7 @@ Return ONLY valid JSON with keys: headline (max 10 words), short_caption (one se
       <div class="gal-pre-card">
         <div class="gal-pre-img-wrap">
           <img src="${u}" alt="Preview ${idx+1}">
-          <span class="wm-badge" style="position:absolute;bottom:8px;right:8px;">COBL<span class="wx">x</span>Street 11 Basketball</span>
+          <span class="wm-badge">COBL<span class="wx">x</span>Street 11 Basketball</span>
         </div>
         <div class="gal-pre-body">
           ${act ? `<span class="gal-act-badge">${esc(act)}</span>` : ''}
