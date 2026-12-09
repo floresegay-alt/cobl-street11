@@ -646,17 +646,65 @@
       transform: none;
       flex-shrink: 0;
     }
-    .sb-corner-stack.is-fixed-corner .sb-ticker {
+    .sb-corner-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
       flex: 1 1 auto;
-      min-width: 180px;
-      max-width: 480px;
+      min-width: 240px;
+      max-width: 560px;
+    }
+    .sb-corner-stack.is-fixed-corner .sb-ticker {
+      width: 100%;
+      max-width: 560px;
       background: rgba(7, 13, 33, 0.96);
-      border: 1px solid rgba(255, 214, 10, 0.42);
+      border: 1.5px solid rgba(255, 214, 10, 0.48);
       border-radius: 999px;
-      padding: 5px 14px;
+      padding: 8px 16px;
+      font-size: 14px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .sb-leaders {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      background: rgba(7, 13, 33, 0.95);
+      border: 1.5px solid rgba(255, 214, 10, 0.45);
+      border-radius: 16px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #eef3ff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+      max-width: 760px;
+    }
+    .sb-corner-stack.is-fixed-corner .sb-leaders {
+      width: 100%;
+      max-width: 560px;
+    }
+    .sb-leader-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sb-ticker-tag.is-eff {
+      background: #38bdf8;
+      color: #06142e;
+    }
+    .sb-leader-val {
+      color: #eef3ff;
+      font-weight: 700;
+    }
+    .sb-leader-sep {
+      color: rgba(255, 214, 10, 0.65);
+      font-weight: 900;
     }
     body:not(.is-overlay) .sb-corner-stack {
       margin: 0 auto;
@@ -668,14 +716,14 @@
       align-items: center;
       gap: 10px;
       background: rgba(7, 13, 33, 0.94);
-      border: 1px solid rgba(255, 214, 10, 0.35);
+      border: 1.5px solid rgba(255, 214, 10, 0.42);
       border-radius: 999px;
-      padding: 5px 14px;
-      font-size: 11.5px;
+      padding: 8px 16px;
+      font-size: 14px;
       font-weight: 700;
       color: #eef3ff;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-      max-width: 720px;
+      max-width: 760px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -683,11 +731,11 @@
     .sb-ticker-tag {
       background: var(--gold);
       color: #09122b;
-      font-size: 9.5px;
+      font-size: 11px;
       font-weight: 900;
       letter-spacing: 0.6px;
       text-transform: uppercase;
-      padding: 2px 7px;
+      padding: 3px 9px;
       border-radius: 999px;
       flex-shrink: 0;
     }
@@ -861,7 +909,7 @@
             <option value="G6">Game 6</option>
             <option value="G7">Game 7</option>
           </select>
-          <input type="text" id="ovSeriesScoreInput" placeholder="e.g. 1-0" title="Series standing (Home-Away)" style="width:76px;text-align:center;" />
+          <input type="text" id="ovSeriesScoreInput" placeholder="1-0 or text" title="Series standing (Home-Away, e.g. 1-0 auto-labels leader)" style="width:104px;text-align:center;" />
         </div>
       </div>
       <div class="ctrl-field">
@@ -901,7 +949,7 @@
         </select>
       </div>
       <div class="ctrl-field" style="grid-column: 1 / -1;">
-        <label>Visible Data on Overlay</label>
+        <label>Visible Data on Overlay <span id="ovLiveSyncStatus" style="font-weight:600;color:#93c5fd;margin-left:8px;text-transform:none;letter-spacing:0;">Sign in as Admin below to auto-update PRISM live</span></label>
         <div class="toggle-row">
           <label class="toggle-chip"><input type="checkbox" id="ovQuarterChk" checked /> Quarter (Q1–Q4)</label>
           <label class="toggle-chip"><input type="checkbox" id="ovClockChk" /> Game Timer</label>
@@ -909,7 +957,8 @@
           <label class="toggle-chip"><input type="checkbox" id="ovStandingsChk" checked /> Team Standings (W-L)</label>
           <label class="toggle-chip"><input type="checkbox" id="ovLogosChk" checked /> Team Logos</label>
           <label class="toggle-chip"><input type="checkbox" id="ovSponsorsChk" checked /> 4 Sponsor Logos</label>
-          <label class="toggle-chip"><input type="checkbox" id="ovTickerChk" checked /> Top Scorers / Play-by-Play Ticker</label>
+          <label class="toggle-chip"><input type="checkbox" id="ovTickerChk" checked /> Play-by-Play Ticker</label>
+          <label class="toggle-chip"><input type="checkbox" id="ovLeadersChk" checked /> Top Scorer &amp; High Efficiency</label>
           <label class="toggle-chip"><input type="checkbox" id="ovBrandChk" checked /> COBLxStreet 11 Basketball / LIVE Badge</label>
         </div>
       </div>
@@ -979,7 +1028,7 @@
   </div>
 
   <div class="overlay-stage" id="overlayStage">
-    <div class="sb-corner-stack hide" id="sbCornerStack"><div class="sb-corner-row" id="sbCornerRow"></div></div>
+    <div class="sb-corner-stack hide" id="sbCornerStack"><div class="sb-corner-row" id="sbCornerRow"><div class="sb-corner-left" id="sbCornerLeft"></div></div></div>
     <div class="sb-wrap" id="sbWrap">
       <div class="sb-stage-pill" id="sbStagePill">REGULAR SEASON</div>
       <div class="sb-bar" id="sbBar">
@@ -1017,8 +1066,13 @@
       <div class="sb-sponsors" id="sbSponsors"></div>
 
       <div class="sb-ticker hide" id="sbTicker">
-        <span class="sb-ticker-tag" id="sbTickerTag">LEADERS</span>
-        <span class="sb-ticker-text" id="sbTickerText">Waiting for live box score…</span>
+        <span class="sb-ticker-tag" id="sbTickerTag">PLAY-BY-PLAY</span>
+        <span class="sb-ticker-text" id="sbTickerText">Waiting for live game data…</span>
+      </div>
+
+      <div class="sb-leaders hide" id="sbLeaders">
+        <span class="sb-ticker-tag">TOP SCORER</span>
+        <span class="sb-leader-val" id="sbLeadersText">Waiting for player stats…</span>
       </div>
     </div>
   </div>
@@ -1035,6 +1089,7 @@
       const RTDB_BASE = 'https://cobl-street11-default-rtdb.asia-southeast1.firebasedatabase.app';
       const ADMIN_EMAIL = 'floresegay@gmail.com';
       const FS_SPONSORS_URL = 'https://firestore.googleapis.com/v1/projects/cobl-street11/databases/(default)/documents/siteSettings/sponsors';
+      const FS_OVERLAY_CONFIG_URL = 'https://firestore.googleapis.com/v1/projects/cobl-street11/databases/(default)/documents/siteSettings/overlayConfig';
       const SPONSORS_CACHE_KEY = 'cobl_sponsors_v1';
       const FIREBASE_CONFIG = {
         apiKey: "AIzaSyD5pJKHvMyuBu2f34E4qIksfZzSbjXIP2s",
@@ -1065,12 +1120,14 @@
         clock: params.get('clock') === '1',
         sub: params.get('sub') !== '0',
         ticker: params.get('ticker') !== '0',
+        leaders: params.get('leaders') !== '0',
         logos: params.get('logos') !== '0',
         sponsors: params.get('sponsors') !== '0',
         spDock: params.get('spDock') === 'center' ? 'center' : 'corner',
         sponsorList: params.get('spList') ? params.get('spList').split(',').map(Number).filter(n => !Number.isNaN(n)) : null,
         sponsorsData: DEFAULT_SPONSORS.slice(),
         brand: params.get('brand') !== '0',
+        liveSync: params.get('liveSync') !== '0',
         games: [],
         lastHomeScore: null,
         lastAwayScore: null
@@ -1172,8 +1229,16 @@
         const pushBox = (t, tName) => {
           (t.players || []).forEach(p => {
             const pts = pPts(p), reb = pReb(p), ast = Number(p.ast)||0;
-            if (pts > 0 || reb > 0 || ast > 0 || (Number(p.secondsPlayed)||0) > 0) {
-              boxScore.push({ team: tName, number: p.num, name: p.name, pts, reb, ast });
+            const stl = Number(p.stl)||0, blk = Number(p.blk)||0;
+            const tov = Number(p.to ?? p.tov ?? p.turnovers)||0;
+            const fgm2 = Number(p.fgm2)||0, fga2 = Number(p.fga2)||0;
+            const fgm3 = Number(p.fgm3)||0, fga3 = Number(p.fga3)||0;
+            const ftm = Number(p.ftm)||0, fta = Number(p.fta)||0;
+            const eff = (p.eff != null && Number.isFinite(Number(p.eff)))
+              ? Number(p.eff)
+              : ((pts + reb + ast + stl + blk) - (Math.max(0, (fga2 + fga3) - (fgm2 + fgm3)) + Math.max(0, fta - ftm) + tov));
+            if (pts > 0 || reb > 0 || ast > 0 || stl > 0 || blk > 0 || tov > 0 || fga2 > 0 || fga3 > 0 || fta > 0 || (Number(p.secondsPlayed)||0) > 0) {
+              boxScore.push({ team: tName, number: p.num, name: p.name, pts, reb, ast, stl, blk, to: tov, fgm2, fga2, fgm3, fga3, ftm, fta, eff });
             }
           });
         };
@@ -1400,21 +1465,25 @@
       function syncSponsorDock() {
         const spEl = document.getElementById('sbSponsors');
         const ticker = document.getElementById('sbTicker');
+        const leaders = document.getElementById('sbLeaders');
         const wrap = document.getElementById('sbWrap');
         const stack = document.getElementById('sbCornerStack');
         const cornerRow = document.getElementById('sbCornerRow');
+        const cornerLeft = document.getElementById('sbCornerLeft');
         const stage = document.getElementById('overlayStage');
-        if (!spEl || !ticker || !wrap || !stack || !cornerRow || !stage) return;
+        if (!spEl || !ticker || !wrap || !stack || !cornerRow || !cornerLeft || !stage) return;
 
         if (state.spDock === 'corner') {
           stack.classList.remove('hide');
           stack.classList.add('is-fixed-corner');
           if (stack.parentNode !== stage) stage.appendChild(stack);
-          // Scoreboard card on top, then LAST PLAY + SPONSORS side by side below it
+          // Scoreboard card on top, then (LAST PLAY + LEADERS) on left & SPONSORS on right
           if (wrap.parentNode !== stack || wrap.nextSibling !== cornerRow) {
             stack.insertBefore(wrap, cornerRow);
           }
-          if (ticker.parentNode !== cornerRow) cornerRow.appendChild(ticker);
+          if (cornerLeft.parentNode !== cornerRow) cornerRow.insertBefore(cornerLeft, spEl.parentNode === cornerRow ? spEl : null);
+          if (ticker.parentNode !== cornerLeft) cornerLeft.appendChild(ticker);
+          if (leaders && leaders.parentNode !== cornerLeft) cornerLeft.appendChild(leaders);
           if (spEl.parentNode !== cornerRow) cornerRow.appendChild(spEl);
         } else {
           stack.classList.add('hide');
@@ -1422,6 +1491,7 @@
           if (wrap.parentNode !== stage) stage.appendChild(wrap);
           if (spEl.parentNode !== wrap) wrap.appendChild(spEl);
           if (ticker.parentNode !== wrap) wrap.appendChild(ticker);
+          if (leaders && leaders.parentNode !== wrap) wrap.appendChild(leaders);
         }
       }
 
@@ -1515,7 +1585,25 @@
           if (SERIES_LABELS[state.series]) parts.push(SERIES_LABELS[state.series]);
           if (state.seriesGame) parts.push(state.seriesGame.replace(/^G/i, 'GAME '));
           const sScore = (state.seriesScore || '').trim();
-          const txt = parts.join(' • ') + (sScore ? ` (${sScore})` : '');
+          if (sScore) {
+            const m = sScore.match(/^(\d+)\s*[-–:]\s*(\d+)$/);
+            if (m) {
+              const hw = Number(m[1]);
+              const aw = Number(m[2]);
+              if (hw > aw) {
+                parts.push(`${shortTeamName(homeRaw)} Leads ${hw}-${aw}`);
+              } else if (aw > hw) {
+                parts.push(`${shortTeamName(awayRaw)} Leads ${aw}-${hw}`);
+              } else if (hw > 0) {
+                parts.push(`Series Tied ${hw}-${aw}`);
+              } else {
+                parts.push(`${hw}-${aw}`);
+              }
+            } else {
+              parts.push(sScore);
+            }
+          }
+          const txt = parts.join(' • ');
           stageEl.textContent = txt.trim();
           stageEl.classList.toggle('hide', !txt.trim());
         }
@@ -1566,10 +1654,10 @@
         const tickerEl = document.getElementById('sbTicker');
         const tagEl = document.getElementById('sbTickerTag');
         const txtEl = document.getElementById('sbTickerText');
-        if (!state.ticker || !g) {
+        if (!state.ticker) {
           tickerEl.classList.add('hide');
         } else {
-          const pbp = g.pbp || g.playByPlay || g.actions || g.events || [];
+          const pbp = (g && (g.pbp || g.playByPlay || g.actions || g.events)) || [];
           let msg = '';
           if (Array.isArray(pbp) && pbp.length) {
             const last = pbp[pbp.length - 1];
@@ -1579,16 +1667,61 @@
               msg = `${last.quarter ? 'Q' + last.quarter + ' ' : ''}${last.clock ? last.clock + ' — ' : ''}${desc}`;
             }
           }
-          if (!msg && Array.isArray(g.boxScore) && g.boxScore.length) {
+          if (!msg && g && Array.isArray(g.boxScore) && g.boxScore.length) {
             const top = g.boxScore.slice().sort((x, y) => (Number(y.pts) || 0) - (Number(x.pts) || 0)).slice(0, 3);
             tagEl.textContent = 'TOP SCORERS';
             msg = top.map(b => `${b.name || 'Player'} (${b.pts || 0} PTS${b.reb ? ', ' + b.reb + ' REB' : ''}${b.ast ? ', ' + b.ast + ' AST' : ''})`).join('  •  ');
           }
-          if (msg) {
-            txtEl.textContent = msg;
-            tickerEl.classList.remove('hide');
+          if (!msg) {
+            tagEl.textContent = 'PLAY-BY-PLAY';
+            msg = g
+              ? `${shortTeamName(g.home)} vs ${shortTeamName(g.away)} — Waiting for next play…`
+              : 'Waiting for live game data…';
+          }
+          txtEl.textContent = msg;
+          tickerEl.classList.remove('hide');
+        }
+
+        // Game Leaders: Top Scorer & High Efficiency
+        const leadersEl = document.getElementById('sbLeaders');
+        if (leadersEl) {
+          if (!state.leaders) {
+            leadersEl.classList.add('hide');
           } else {
-            tickerEl.classList.add('hide');
+            const escH = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+            const fmtP = b => (b.number != null && String(b.number).trim() !== '' ? `#${escH(b.number)} ` : '') + escH(b.name || 'Player');
+            const getEff = b => {
+              if (b.eff != null && Number.isFinite(Number(b.eff))) return Number(b.eff);
+              const pts = Number(b.pts) || 0;
+              const reb = Number(b.reb) || ((Number(b.oreb) || 0) + (Number(b.dreb) || 0));
+              const ast = Number(b.ast) || 0, stl = Number(b.stl) || 0, blk = Number(b.blk) || 0;
+              const tov = Number(b.to ?? b.tov ?? b.turnovers) || 0;
+              const fgm = b.fgm != null ? (Number(b.fgm) || 0) : ((Number(b.fgm2) || 0) + (Number(b.fgm3) || 0));
+              const fga = b.fga != null ? (Number(b.fga) || 0) : ((Number(b.fga2) || 0) + (Number(b.fga3) || 0));
+              const ftm = Number(b.ftm) || 0, fta = Number(b.fta) || 0;
+              return (pts + reb + ast + stl + blk) - (Math.max(0, fga - fgm) + Math.max(0, fta - ftm) + tov);
+            };
+            const box = g && Array.isArray(g.boxScore) ? g.boxScore : [];
+            if (box.length) {
+              const list = box.map(b => ({ b, pts: Number(b.pts) || 0, eff: getEff(b) }));
+              const byPts = list.slice().sort((a, c) => (c.pts - a.pts) || (c.eff - a.eff));
+              const maxPts = byPts[0].pts;
+              const topScorers = maxPts > 0
+                ? byPts.filter(x => x.pts === maxPts).slice(0, 2)
+                : byPts.slice(0, 1);
+              const byEff = list.slice().sort((a, c) => (c.eff - a.eff) || (c.pts - a.pts)).slice(0, 2);
+
+              const scorerStr = topScorers.map(x => `${fmtP(x.b)} (${x.pts} PTS)`).join(', ');
+              const effStr = byEff.map(x => `${fmtP(x.b)} (${x.eff} EFF)`).join(', ');
+
+              leadersEl.innerHTML =
+                `<span class="sb-leader-group"><span class="sb-ticker-tag">TOP SCORER</span><span class="sb-leader-val">${scorerStr}</span></span>` +
+                `<span class="sb-leader-sep">•</span>` +
+                `<span class="sb-leader-group"><span class="sb-ticker-tag is-eff">HIGH EFF</span><span class="sb-leader-val">${effStr}</span></span>`;
+            } else {
+              leadersEl.innerHTML = `<span class="sb-leader-group"><span class="sb-ticker-tag">TOP SCORER</span><span class="sb-leader-val">Waiting for player stats…</span></span>`;
+            }
+            leadersEl.classList.remove('hide');
           }
         }
       }
@@ -1629,6 +1762,7 @@
         if (state.clock) q.set('clock', '1');
         if (!state.sub) q.set('sub', '0');
         if (!state.ticker) q.set('ticker', '0');
+        if (!state.leaders) q.set('leaders', '0');
         if (!state.logos) q.set('logos', '0');
         const totalSp = state.sponsorsData.length;
         const selSp = state.sponsorList !== null ? state.sponsorList : state.sponsorsData.map((_, i) => i);
@@ -1641,14 +1775,56 @@
         document.getElementById('ovOpenBtn').href = fullUrl;
       }
 
+      let saveOverlayCfgTimer = null;
+      let lastAppliedConfigTs = 0;
+      function scheduleSaveOverlayConfig() {
+        if (isOverlay) return;
+        const stEl = document.getElementById('ovLiveSyncStatus');
+        if (!currentAdminUser) {
+          if (stEl) stEl.textContent = 'Sign in as Admin below to auto-update PRISM live';
+          return;
+        }
+        if (stEl) stEl.textContent = 'Syncing to PRISM…';
+        clearTimeout(saveOverlayCfgTimer);
+        saveOverlayCfgTimer = setTimeout(() => { saveOverlayConfigToFirestore(); }, 250);
+      }
+
+      function syncStudioInputsFromState() {
+        if (isOverlay) return;
+        const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+        const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
+        setVal('ovGameSelect', state.game);
+        setVal('ovStageSelect', state.stage);
+        setVal('ovSeriesSelect', state.series);
+        setVal('ovSeriesGameSelect', state.seriesGame);
+        setVal('ovSeriesScoreInput', state.seriesScore);
+        setVal('ovHomeStdInput', state.homeStd);
+        setVal('ovAwayStdInput', state.awayStd);
+        setVal('ovLayoutSelect', state.layout);
+        setVal('ovSpDockSelect', state.spDock);
+        setVal('ovPosSelect', state.pos);
+        setVal('ovScaleSelect', String(state.scale));
+        setChk('ovQuarterChk', state.quarter);
+        setChk('ovClockChk', state.clock);
+        setChk('ovSubChk', state.sub);
+        setChk('ovStandingsChk', state.standings);
+        setChk('ovLogosChk', state.logos);
+        setChk('ovSponsorsChk', state.sponsors);
+        setChk('ovTickerChk', state.ticker);
+        setChk('ovLeadersChk', state.leaders);
+        setChk('ovBrandChk', state.brand);
+        if (typeof window.__renderSponsorCheckboxes === 'function') window.__renderSponsorCheckboxes();
+      }
+
       if (!isOverlay) {
-                        const seriesSel = document.getElementById('ovSeriesSelect');
+        const seriesSel = document.getElementById('ovSeriesSelect');
         if (seriesSel) {
           seriesSel.value = state.series;
           seriesSel.addEventListener('change', e => {
             state.series = e.target.value;
             updateGeneratedUrl();
             renderScoreboard(pickGame(state.games));
+            scheduleSaveOverlayConfig();
           });
         }
         const sGameSel = document.getElementById('ovSeriesGameSelect');
@@ -1658,6 +1834,7 @@
             state.seriesGame = e.target.value;
             updateGeneratedUrl();
             renderScoreboard(pickGame(state.games));
+            scheduleSaveOverlayConfig();
           });
         }
         const sScoreInp = document.getElementById('ovSeriesScoreInput');
@@ -1667,6 +1844,7 @@
             state.seriesScore = e.target.value;
             updateGeneratedUrl();
             renderScoreboard(pickGame(state.games));
+            scheduleSaveOverlayConfig();
           });
         }
         const hStdInp = document.getElementById('ovHomeStdInput');
@@ -1676,6 +1854,7 @@
             state.homeStd = e.target.value;
             updateGeneratedUrl();
             renderScoreboard(pickGame(state.games));
+            scheduleSaveOverlayConfig();
           });
         }
         const aStdInp = document.getElementById('ovAwayStdInput');
@@ -1685,6 +1864,7 @@
             state.awayStd = e.target.value;
             updateGeneratedUrl();
             renderScoreboard(pickGame(state.games));
+            scheduleSaveOverlayConfig();
           });
         }
         const stdChk = document.getElementById('ovStandingsChk');
@@ -1694,6 +1874,7 @@
             state.standings = e.target.checked;
             updateGeneratedUrl();
             renderScoreboard(pickGame(state.games));
+            scheduleSaveOverlayConfig();
           });
         }
 
@@ -1704,6 +1885,7 @@
             state.stage = e.target.value;
             updateGeneratedUrl();
             renderScoreboard(pickGame(state.games));
+            scheduleSaveOverlayConfig();
           });
         }
 
@@ -1711,19 +1893,22 @@
           state.game = e.target.value;
           updateGeneratedUrl();
           renderScoreboard(pickGame(state.games));
+          scheduleSaveOverlayConfig();
         });
         document.getElementById('ovLayoutSelect').addEventListener('change', e => {
           state.layout = e.target.value;
           applyLayoutClasses();
           updateGeneratedUrl();
+          scheduleSaveOverlayConfig();
         });
-                const spDockSel = document.getElementById('ovSpDockSelect');
+        const spDockSel = document.getElementById('ovSpDockSelect');
         if (spDockSel) {
           spDockSel.value = state.spDock;
           spDockSel.addEventListener('change', e => {
             state.spDock = e.target.value;
             updateGeneratedUrl();
             renderScoreboard(pickGame(state.games));
+            scheduleSaveOverlayConfig();
           });
         }
 
@@ -1731,41 +1916,59 @@
           state.pos = e.target.value;
           applyLayoutClasses();
           updateGeneratedUrl();
+          scheduleSaveOverlayConfig();
         });
         document.getElementById('ovScaleSelect').addEventListener('change', e => {
           state.scale = parseFloat(e.target.value) || 1;
           applyLayoutClasses();
           updateGeneratedUrl();
+          scheduleSaveOverlayConfig();
         });
         document.getElementById('ovTickerChk').addEventListener('change', e => {
           state.ticker = e.target.checked;
           updateGeneratedUrl();
           renderScoreboard(pickGame(state.games));
+          scheduleSaveOverlayConfig();
         });
+        const leadersChk = document.getElementById('ovLeadersChk');
+        if (leadersChk) {
+          leadersChk.checked = state.leaders;
+          leadersChk.addEventListener('change', e => {
+            state.leaders = e.target.checked;
+            updateGeneratedUrl();
+            renderScoreboard(pickGame(state.games));
+            scheduleSaveOverlayConfig();
+          });
+        }
         document.getElementById('ovLogosChk').addEventListener('change', e => {
           state.logos = e.target.checked;
           updateGeneratedUrl();
           renderScoreboard(pickGame(state.games));
+          scheduleSaveOverlayConfig();
         });
-                document.getElementById('ovQuarterChk').addEventListener('change', e => {
+        document.getElementById('ovQuarterChk').addEventListener('change', e => {
           state.quarter = e.target.checked;
           updateGeneratedUrl();
           renderScoreboard(pickGame(state.games));
+          scheduleSaveOverlayConfig();
         });
         document.getElementById('ovClockChk').addEventListener('change', e => {
           state.clock = e.target.checked;
           updateGeneratedUrl();
           renderScoreboard(pickGame(state.games));
+          scheduleSaveOverlayConfig();
         });
         document.getElementById('ovSubChk').addEventListener('change', e => {
           state.sub = e.target.checked;
           updateGeneratedUrl();
           renderScoreboard(pickGame(state.games));
+          scheduleSaveOverlayConfig();
         });
         document.getElementById('ovBrandChk').addEventListener('change', e => {
           state.brand = e.target.checked;
           updateGeneratedUrl();
           renderScoreboard(pickGame(state.games));
+          scheduleSaveOverlayConfig();
         });
         function renderSponsorCheckboxes() {
           const row = document.getElementById('ovSponsorListRow');
@@ -1788,9 +1991,11 @@
               if (master) master.checked = state.sponsors;
               updateGeneratedUrl();
               renderScoreboard(pickGame(state.games));
+              scheduleSaveOverlayConfig();
             });
           });
         }
+        window.__renderSponsorCheckboxes = renderSponsorCheckboxes;
 
         document.getElementById('ovSponsorsChk').addEventListener('change', e => {
           state.sponsors = e.target.checked;
@@ -1800,6 +2005,7 @@
           renderSponsorCheckboxes();
           updateGeneratedUrl();
           renderScoreboard(pickGame(state.games));
+          scheduleSaveOverlayConfig();
         });
 
         renderSponsorCheckboxes();
@@ -1818,6 +2024,9 @@
       function parseFsVal(v) {
         if (!v || typeof v !== 'object') return null;
         if ('stringValue' in v) return v.stringValue;
+        if ('booleanValue' in v) return v.booleanValue;
+        if ('integerValue' in v) return Number(v.integerValue);
+        if ('doubleValue' in v) return Number(v.doubleValue);
         if ('arrayValue' in v) return ((v.arrayValue && v.arrayValue.values) || []).map(parseFsVal);
         if ('mapValue' in v) {
           const o = {}, f = (v.mapValue && v.mapValue.fields) || {};
@@ -1990,13 +2199,16 @@
           document.getElementById('ovAdminSpForm').classList.toggle('hide', !isAdmin);
           document.getElementById('ovAdminSpGrid').classList.toggle('hide', !isAdmin);
           const statusEl = document.getElementById('ovAdminStatus');
+          const syncEl = document.getElementById('ovLiveSyncStatus');
           if (isAdmin) {
             statusEl.textContent = `Signed in as ${user.email}. Upload or delete logos below.`;
+            if (syncEl) syncEl.textContent = '● Live Sync Active (changes auto-update PRISM)';
             renderAdminSponsorGrid();
           } else {
             statusEl.textContent = user
               ? `Signed in as ${user.email} (admin required: ${ADMIN_EMAIL}).`
               : 'Sign in as admin to upload or delete sponsor logos (syncs to website & livestream overlay).';
+            if (syncEl) syncEl.textContent = 'Sign in as Admin below to auto-update PRISM live';
           }
         });
 
@@ -2047,8 +2259,107 @@
         });
       }
 
+      async function saveOverlayConfigToFirestore() {
+        if (!currentAdminUser) return;
+        const stEl = document.getElementById('ovLiveSyncStatus');
+        try {
+          const token = await currentAdminUser.getIdToken();
+          const ts = Date.now();
+          lastAppliedConfigTs = ts;
+          const spAll = state.sponsorList === null;
+          const spArr = Array.isArray(state.sponsorList) ? state.sponsorList : [];
+          const body = {
+            fields: {
+              updatedAt: { integerValue: String(ts) },
+              game: { stringValue: String(state.game || 'auto') },
+              stage: { stringValue: String(state.stage || 'regular') },
+              series: { stringValue: String(state.series || 'none') },
+              seriesGame: { stringValue: String(state.seriesGame || '') },
+              seriesScore: { stringValue: String(state.seriesScore || '') },
+              standings: { booleanValue: !!state.standings },
+              homeStd: { stringValue: String(state.homeStd || '') },
+              awayStd: { stringValue: String(state.awayStd || '') },
+              layout: { stringValue: String(state.layout || 'bar') },
+              spDock: { stringValue: String(state.spDock || 'corner') },
+              pos: { stringValue: String(state.pos || 'bottom') },
+              scale: { doubleValue: Number(state.scale) || 1 },
+              quarter: { booleanValue: !!state.quarter },
+              clock: { booleanValue: !!state.clock },
+              sub: { booleanValue: !!state.sub },
+              ticker: { booleanValue: !!state.ticker },
+              leaders: { booleanValue: !!state.leaders },
+              logos: { booleanValue: !!state.logos },
+              sponsors: { booleanValue: !!state.sponsors },
+              sponsorListAll: { booleanValue: spAll },
+              sponsorList: { arrayValue: { values: spArr.map(n => ({ integerValue: String(n) })) } },
+              brand: { booleanValue: !!state.brand }
+            }
+          };
+          const res = await fetch(FS_OVERLAY_CONFIG_URL, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify(body)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (stEl) stEl.textContent = '✓ Synced live to PRISM';
+        } catch (err) {
+          if (stEl) stEl.textContent = 'Sync error: ' + (err.message || err);
+        }
+      }
+
+      async function loadOverlayConfigFromFirestore() {
+        if (!state.liveSync) return;
+        try {
+          const r = await fetch(FS_OVERLAY_CONFIG_URL + '?t=' + Date.now(), { cache: 'no-store' });
+          if (!r.ok) return;
+          const doc = await r.json();
+          if (!doc || !doc.fields) return;
+          const cfg = {};
+          Object.keys(doc.fields).forEach(k => { cfg[k] = parseFsVal(doc.fields[k]); });
+          const ts = Number(cfg.updatedAt) || 0;
+          if (!ts || ts <= lastAppliedConfigTs) return;
+          lastAppliedConfigTs = ts;
+
+          if (cfg.game != null) state.game = String(cfg.game);
+          if (cfg.stage != null) state.stage = String(cfg.stage);
+          if (cfg.series != null) state.series = String(cfg.series);
+          if (cfg.seriesGame != null) state.seriesGame = String(cfg.seriesGame);
+          if (cfg.seriesScore != null) state.seriesScore = String(cfg.seriesScore);
+          if (typeof cfg.standings === 'boolean') state.standings = cfg.standings;
+          if (cfg.homeStd != null) state.homeStd = String(cfg.homeStd);
+          if (cfg.awayStd != null) state.awayStd = String(cfg.awayStd);
+          if (cfg.layout != null) state.layout = cfg.layout === 'corner' ? 'corner' : 'bar';
+          if (cfg.spDock != null) state.spDock = cfg.spDock === 'center' ? 'center' : 'corner';
+          if (cfg.pos != null) state.pos = cfg.pos === 'top' ? 'top' : 'bottom';
+          if (cfg.scale != null && Number(cfg.scale) > 0) state.scale = Number(cfg.scale);
+          if (typeof cfg.quarter === 'boolean') state.quarter = cfg.quarter;
+          if (typeof cfg.clock === 'boolean') state.clock = cfg.clock;
+          if (typeof cfg.sub === 'boolean') state.sub = cfg.sub;
+          if (typeof cfg.ticker === 'boolean') state.ticker = cfg.ticker;
+          if (typeof cfg.leaders === 'boolean') state.leaders = cfg.leaders;
+          if (typeof cfg.logos === 'boolean') state.logos = cfg.logos;
+          if (typeof cfg.sponsors === 'boolean') state.sponsors = cfg.sponsors;
+          if (cfg.sponsorListAll === true) state.sponsorList = null;
+          else if (Array.isArray(cfg.sponsorList)) state.sponsorList = cfg.sponsorList.map(Number).filter(n => !Number.isNaN(n));
+          if (typeof cfg.brand === 'boolean') state.brand = cfg.brand;
+
+          applyLayoutClasses();
+          if (!isOverlay) {
+            syncStudioInputsFromState();
+            updateGeneratedUrl();
+          }
+          renderScoreboard(pickGame(state.games));
+        } catch {}
+      }
+
       async function tick() {
-        const list = await fetchLiveGames();
+        const [list] = await Promise.all([
+          fetchLiveGames(),
+          loadOverlayConfigFromFirestore()
+        ]);
         if (!isOverlay && document.getElementById('ovGameSelect').options.length <= 1 && list.length) {
           populateStudioControls();
         }
