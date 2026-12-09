@@ -47,12 +47,18 @@
   const style = document.createElement('style');
   style.textContent = `
     @media (max-width: 900px) {
-      body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+      body {
+        padding-top: env(safe-area-inset-top, 0px) !important;
+        padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+      }
       #coblBottomTabs { display: flex !important; }
       #coblFloatingInstall { bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; }
     }
     @media all and (display-mode: standalone) {
-      body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+      body {
+        padding-top: env(safe-area-inset-top, 0px) !important;
+        padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+      }
       #coblBottomTabs { display: flex !important; }
     }
     @media (max-width: 380px) {
