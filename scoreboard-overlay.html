@@ -524,33 +524,138 @@
     .sb-sponsor-pill {
       background: #ffffff;
       border-radius: 8px;
-      padding: 4px 10px;
-      height: 44px;
+      padding: 2px;
+      height: 52px;
+      min-width: 88px;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     }
     .sb-sponsor-pill img {
-      height: 34px;
-      width: auto;
-      max-width: 120px;
+      width: 100%;
+      height: 100%;
+      max-width: 128px;
       object-fit: contain;
       display: block;
     }
     body.layout-corner .sb-sponsors {
       justify-content: flex-start;
-      max-width: 340px;
+      max-width: 360px;
       gap: 7px;
       padding: 6px 10px;
     }
     body.layout-corner .sb-sponsor-pill {
-      height: 34px;
-      padding: 3px 7px;
+      height: 44px;
+      min-width: 72px;
+      padding: 2px;
     }
     body.layout-corner .sb-sponsor-pill img {
-      height: 26px;
-      max-width: 84px;
+      width: 100%;
+      height: 100%;
+      max-width: 96px;
+      object-fit: contain;
+    }
+
+    
+    .sb-sponsors.is-corner-cover {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(112px, 1fr));
+      gap: 6px;
+      background: #081028;
+      border: 1.5px solid rgba(255, 214, 10, 0.48);
+      border-radius: 12px;
+      padding: 7px 9px 9px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
+      min-width: 256px;
+    }
+    .sb-sponsors.is-corner-cover .sb-sponsors-lbl {
+      grid-column: 1 / -1;
+      text-align: center;
+      margin: 0 0 1px;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+    .sb-sponsors.is-corner-cover .sb-sponsor-pill {
+      width: 100%;
+      height: 56px;
+      padding: 2px;
+      overflow: hidden;
+    }
+    .sb-sponsors.is-corner-cover .sb-sponsor-pill img {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      object-fit: contain;
+    }
+    body.is-overlay .sb-sponsors.is-corner-cover {
+      position: fixed;
+      right: 12px;
+      bottom: 10px;
+      z-index: 50;
+      transform: scale(var(--scale));
+      transform-origin: right bottom;
+    }
+    body:not(.is-overlay) .preview-stage-wrap {
+      position: relative;
+    }
+    body:not(.is-overlay) .sb-sponsors.is-corner-cover {
+      align-self: flex-end;
+      margin-top: 8px;
+    }
+
+    
+    .sb-corner-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      max-width: 100%;
+    }
+    .sb-corner-row {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: flex-end;
+      gap: 8px;
+      max-width: 100%;
+    }
+    body.is-overlay .sb-corner-stack.is-fixed-corner {
+      position: fixed;
+      right: 12px;
+      bottom: 10px;
+      z-index: 50;
+      max-width: calc(100vw - 24px);
+      transform: scale(var(--scale));
+      transform-origin: right bottom;
+    }
+    .sb-corner-stack.is-fixed-corner .sb-wrap {
+      transform: none;
+      align-items: center;
+    }
+    body.layout-corner .sb-corner-stack.is-fixed-corner .sb-wrap {
+      align-items: flex-end;
+    }
+    .sb-corner-stack.is-fixed-corner .sb-sponsors.is-corner-cover {
+      position: static;
+      transform: none;
+      flex-shrink: 0;
+    }
+    .sb-corner-stack.is-fixed-corner .sb-ticker {
+      flex: 0 1 360px;
+      min-width: 0;
+      max-width: 360px;
+      background: rgba(7, 13, 33, 0.96);
+      border: 1px solid rgba(255, 214, 10, 0.42);
+      border-radius: 999px;
+      padding: 5px 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body:not(.is-overlay) .sb-corner-stack {
+      margin: 0 auto;
     }
 
     /* Optional Bottom Ticker */
@@ -769,6 +874,13 @@
           <option value="corner">Compact Corner Bug (Mobile 9:16)</option>
         </select>
       </div>
+            <div class="ctrl-field">
+        <label for="ovSpDockSelect">Sponsor Card Style</label>
+        <select id="ovSpDockSelect">
+          <option value="corner" selected>Bottom-Right Stacked (Covers PRISM Live)</option>
+          <option value="center">Below Scoreboard (1 Row)</option>
+        </select>
+      </div>
       <div class="ctrl-field">
         <label for="ovPosSelect">Screen Position</label>
         <select id="ovPosSelect">
@@ -863,6 +975,7 @@
   </div>
 
   <div class="overlay-stage" id="overlayStage">
+    <div class="sb-corner-stack hide" id="sbCornerStack"><div class="sb-corner-row" id="sbCornerRow"></div></div>
     <div class="sb-wrap" id="sbWrap">
       <div class="sb-stage-pill" id="sbStagePill">REGULAR SEASON</div>
       <div class="sb-bar" id="sbBar">
@@ -950,6 +1063,7 @@
         ticker: params.get('ticker') !== '0',
         logos: params.get('logos') !== '0',
         sponsors: params.get('sponsors') !== '0',
+        spDock: params.get('spDock') === 'center' ? 'center' : 'corner',
         sponsorList: params.get('spList') ? params.get('spList').split(',').map(Number).filter(n => !Number.isNaN(n)) : null,
         sponsorsData: DEFAULT_SPONSORS.slice(),
         brand: params.get('brand') !== '0',
@@ -1279,7 +1393,36 @@
         return rec;
       }
 
-function renderScoreboard(g) {
+      function syncSponsorDock() {
+        const spEl = document.getElementById('sbSponsors');
+        const ticker = document.getElementById('sbTicker');
+        const wrap = document.getElementById('sbWrap');
+        const stack = document.getElementById('sbCornerStack');
+        const cornerRow = document.getElementById('sbCornerRow');
+        const stage = document.getElementById('overlayStage');
+        if (!spEl || !ticker || !wrap || !stack || !cornerRow || !stage) return;
+
+        if (state.spDock === 'corner') {
+          stack.classList.remove('hide');
+          stack.classList.add('is-fixed-corner');
+          if (stack.parentNode !== stage) stage.appendChild(stack);
+          // Scoreboard card on top, then LAST PLAY + SPONSORS side by side below it
+          if (wrap.parentNode !== stack || wrap.nextSibling !== cornerRow) {
+            stack.insertBefore(wrap, cornerRow);
+          }
+          if (ticker.parentNode !== cornerRow) cornerRow.appendChild(ticker);
+          if (spEl.parentNode !== cornerRow) cornerRow.appendChild(spEl);
+        } else {
+          stack.classList.add('hide');
+          stack.classList.remove('is-fixed-corner');
+          if (wrap.parentNode !== stage) stage.appendChild(wrap);
+          if (spEl.parentNode !== wrap) wrap.appendChild(spEl);
+          if (ticker.parentNode !== wrap) wrap.appendChild(ticker);
+        }
+      }
+
+      function renderScoreboard(g) {
+        syncSponsorDock();
         const homeRaw = g ? g.home : 'Home Team';
         const awayRaw = g ? g.away : 'Away Team';
         const homeColor = getTeamColor(homeRaw);
@@ -1410,6 +1553,7 @@ function renderScoreboard(g) {
                 const alt = String(s.name || 'Sponsor').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
                 return `<div class="sb-sponsor-pill"><img src="${s.src}" alt="${alt}" /></div>`;
               }).join('');
+            spEl.classList.toggle('is-corner-cover', state.spDock === 'corner');
             spEl.classList.remove('hide');
           }
         }
@@ -1487,6 +1631,7 @@ function renderScoreboard(g) {
         if (!state.sponsors || !selSp.length) q.set('sponsors', '0');
         else if (selSp.length < totalSp) q.set('spList', selSp.join(','));
         if (!state.brand) q.set('brand', '0');
+        if (state.spDock === 'center') q.set('spDock', 'center');
         const fullUrl = `${base}?${q.toString()}`;
         document.getElementById('ovUrlCode').textContent = fullUrl;
         document.getElementById('ovOpenBtn').href = fullUrl;
@@ -1568,6 +1713,16 @@ function renderScoreboard(g) {
           applyLayoutClasses();
           updateGeneratedUrl();
         });
+                const spDockSel = document.getElementById('ovSpDockSelect');
+        if (spDockSel) {
+          spDockSel.value = state.spDock;
+          spDockSel.addEventListener('change', e => {
+            state.spDock = e.target.value;
+            updateGeneratedUrl();
+            renderScoreboard(pickGame(state.games));
+          });
+        }
+
         document.getElementById('ovPosSelect').addEventListener('change', e => {
           state.pos = e.target.value;
           applyLayoutClasses();
