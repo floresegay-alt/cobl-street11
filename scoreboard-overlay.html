@@ -924,6 +924,72 @@
         return [];
       }
 
+      function adaptLiveJson(liveObj) {
+        const st = liveObj && (liveObj.state || (liveObj.teams ? liveObj : null));
+        if (!st || !st.teams || !st.teams.A || !st.teams.B) return null;
+        const tA = st.teams.A;
+        const tB = st.teams.B;
+        const pPts = p => (Number(p.fgm2)||0)*2 + (Number(p.fgm3)||0)*3 + (Number(p.ftm)||0) + (Number(p.manualPts)||0);
+        const pReb = p => (Number(p.oreb)||0) + (Number(p.dreb)||0);
+        const sumScore = t => (t.players || []).reduce((s, p) => s + pPts(p), 0);
+        const sumFouls = t => (t.players || []).reduce((s, p) => s + (Number(p.pf)||0) - (Number(p.offFouls)||0), 0);
+        const remTo = t => Math.max(0, 5 - (Number(t.timeoutsUsed)||0));
+        const clk = st.clock || {};
+        const sec = Number(clk.time);
+        const clockStr = Number.isFinite(sec)
+          ? `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`
+          : '';
+        let qLabel = 'Q1';
+        if (st.gameOver) qLabel = 'FINAL';
+        else if (clk.isOvertime) qLabel = (clk.otNumber === 1 || !clk.otNumber) ? 'OT' : `${clk.otNumber}OT`;
+        else if (clk.quarter) qLabel = `Q${clk.quarter}`;
+
+        const boxScore = [];
+        const pushBox = (t, tName) => {
+          (t.players || []).forEach(p => {
+            const pts = pPts(p), reb = pReb(p), ast = Number(p.ast)||0;
+            if (pts > 0 || reb > 0 || ast > 0 || (Number(p.secondsPlayed)||0) > 0) {
+              boxScore.push({ team: tName, number: p.num, name: p.name, pts, reb, ast });
+            }
+          });
+        };
+        pushBox(tA, tA.name || 'TEAM A');
+        pushBox(tB, tB.name || 'TEAM B');
+
+        // livestats.html stores playByPlay newest-first; reverse so last element is latest play
+        const pbp = Array.isArray(st.playByPlay)
+          ? st.playByPlay.slice().reverse().map(e => ({
+              time: e.time || '',
+              clock: e.time || '',
+              description: `${e.playerName ? '#' + (e.playerNum ?? '') + ' ' + e.playerName + ' — ' : ''}${e.desc || ''}`.trim()
+            }))
+          : [];
+
+        return {
+          id: 'livestats_current',
+          status: st.gameOver ? 'final' : 'live',
+          updated: liveObj.updated || Date.now(),
+          home: tA.name || 'TEAM A',
+          away: tB.name || 'TEAM B',
+          homeLogo: tA.logoPicture || '',
+          awayLogo: tB.logoPicture || '',
+          homeScore: sumScore(tA),
+          awayScore: sumScore(tB),
+          homeFouls: sumFouls(tA),
+          awayFouls: sumFouls(tB),
+          homeTimeouts: remTo(tA),
+          awayTimeouts: remTo(tB),
+          quarter: qLabel,
+          clock: clockStr,
+          quarters: st.quarterScores ? {
+            home: (st.quarterScores.A || []).map(q => q && q.score != null ? q.score : q),
+            away: (st.quarterScores.B || []).map(q => q && q.score != null ? q.score : q)
+          } : null,
+          boxScore,
+          pbp
+        };
+      }
+
       async function fetchLiveGames() {
         let list = [];
         try {
@@ -941,12 +1007,16 @@
           } catch {}
         }
 
-        // Also check optional /live.json node if livestats pushes an active broadcast object
+        // Check /live/state.json (public read rule) or /live.json written by livestats.html (GO LIVE)
         try {
-          const lr = await fetch(`${RTDB_BASE}/live.json?t=${Date.now()}`, { cache: 'no-store' });
+          let lr = await fetch(`${RTDB_BASE}/live/state.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!lr.ok) lr = await fetch(`${RTDB_BASE}/live.json?t=${Date.now()}`, { cache: 'no-store' });
           if (lr.ok) {
             const liveObj = await lr.json();
-            if (liveObj && (liveObj.home || liveObj.away)) {
+            const adapted = adaptLiveJson(liveObj);
+            if (adapted) {
+              list.unshift(adapted);
+            } else if (liveObj && (liveObj.home || liveObj.away)) {
               const liveId = liveObj.id || 'live_current';
               const idx = list.findIndex(x => String(x.id) === String(liveId));
               if (idx >= 0) list[idx] = Object.assign({}, list[idx], liveObj);
@@ -965,9 +1035,15 @@
           const found = games.find(g => String(g.id) === String(state.game));
           if (found) return found;
         }
+        const liveFeed = games.find(g => g.id === 'livestats_current' && g.status === 'live');
+        if (liveFeed) return liveFeed;
+
         const isLiveStatus = g => /^(live|in_progress|ongoing|playing|halftime|q[1-4]|ot)/i.test(String(g.status || ''));
         const liveGames = games.filter(isLiveStatus);
         if (liveGames.length) return liveGames[liveGames.length - 1];
+
+        const anyLiveFeed = games.find(g => g.id === 'livestats_current');
+        if (anyLiveFeed) return anyLiveFeed;
 
         const scored = games.filter(g => g.homeScore != null && g.awayScore != null);
         if (scored.length) {
@@ -1170,7 +1246,8 @@
         const cur = state.game;
         let opts = '<option value="auto">Auto (Latest Live / Active Game)</option>';
         state.games.slice().reverse().forEach(g => {
-          const label = `${shortTeamName(g.home)} ${g.homeScore ?? '-'} vs ${shortTeamName(g.away)} ${g.awayScore ?? '-'} (${g.status || 'scheduled'})`;
+          const prefix = g.id === 'livestats_current' ? '🔴 LIVE FEED: ' : '';
+          const label = `${prefix}${shortTeamName(g.home)} ${g.homeScore ?? '-'} vs ${shortTeamName(g.away)} ${g.awayScore ?? '-'} (${g.status || 'scheduled'})`;
           opts += `<option value="${String(g.id).replace(/"/g, '&quot;')}">${label}</option>`;
         });
         sel.innerHTML = opts;
