@@ -68,7 +68,7 @@
   const isConfigured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('PASTE_');
   const FS_CACHE_KEY = 'cobl_fs_profiles_v1';
   const ROSTER_CACHE_KEY = 'cobl_roster_overrides_v1';
-  let auth = null, db = null, currentUser = null, firestoreProfiles = {}, rosterOverrides = {}, pendingPhotoData = null;
+  let auth = null, db = null, currentUser = null, firestoreProfiles = {}, rosterOverrides = {}, pendingPhotoData = null, pendingRegPhotoData = null;
   try { const c = localStorage.getItem(FS_CACHE_KEY); if (c) firestoreProfiles = JSON.parse(c) || {}; } catch {}
   try { const r = localStorage.getItem(ROSTER_CACHE_KEY); if (r) rosterOverrides = JSON.parse(r) || {}; } catch {}
 
@@ -160,6 +160,7 @@
             rookie: ov.rookie === true,
             availability: ov.availability || '',
             classification: ov.classification || '',
+            photo: ov.photo || '',
             undrafted: (ov.team || 'Undrafted / Trade Block') === 'Undrafted / Trade Block'
           };
         } else {
@@ -173,6 +174,7 @@
           if (ov.jerseyName != null) playersObj[pid].jerseyName = ov.jerseyName;
           if (ov.availability != null) playersObj[pid].availability = ov.availability;
           if (ov.rookie != null) playersObj[pid].rookie = ov.rookie;
+          if (ov.photo) playersObj[pid].photo = ov.photo;
         }
       });
       Object.keys(firestoreProfiles).forEach(pid => {
@@ -415,6 +417,11 @@
               </div>
               <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Emergency Contact Phone Number</label>
               <input name="emergencyPhone" type="text" placeholder="Phone number" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:14px;">
+              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Facial Photo (Required — Clear Face Shot) *</label>
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                <img id="coblRegPhotoPreview" src="" alt="" style="display:none;width:52px;height:52px;border-radius:8px;object-fit:cover;border:1px solid #475569;">
+                <input id="coblRegPhoto" name="regPhoto" required type="file" accept="image/*" style="flex:1;font-size:12px;color:#cbd5e1;">
+              </div>
               <button type="submit" style="width:100%;padding:11px;border-radius:8px;border:0;background:#10b981;color:#06281e;font-weight:800;cursor:pointer;">Submit Registration for Approval</button>
             </form>
           </div>`;
@@ -572,9 +579,12 @@
           const teamOpts = getTeamsList().map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
           pane.innerHTML = items.map(it => `
             <div style="border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:10px;background:#1e293b;">
-              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-                <b style="font-size:15px;color:#fff;">${esc(it.fullName)}</b>
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+                ${it.photo ? `<img src="${esc(it.photo)}" alt="" style="width:48px;height:48px;border-radius:8px;object-fit:cover;border:1px solid #475569;flex-shrink:0;">` : ''}
+                <div style="flex:1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <b style="font-size:15px;color:#fff;">${esc(it.fullName)}</b>
                 <span style="font-size:12px;color:#facc15;">#${esc(it.jerseyNumber)} &bull; ${esc(it.position)} &bull; ${it.playedBefore === 'Yes' ? 'Veteran' : 'Rookie'}</span>
+                </div>
               </div>
               <div style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-bottom:8px;">
                 ${it.email ? `Email: <b>${esc(it.email)}</b> &bull; ` : ''}Phone: <b>${esc(it.phone)}</b> &bull; Jersey: <b>${esc(it.jerseyName)}</b> (${esc(it.upperSize)} / ${esc(it.shortSize)})<br>
@@ -606,6 +616,7 @@
                 undrafted: selTeam === 'Undrafted / Trade Block',
                 approvedAt: firebase.firestore.FieldValue.serverTimestamp()
               };
+              if (it.photo) pub.photo = it.photo;
               const claimCode = genClaimCode();
               await db.collection('rosterOverrides').doc(pid).set(pub, { merge: true });
               await db.collection('claimCodes').doc(pid).set({ code: claimCode, name: it.fullName, team: selTeam, number: pub.number });
@@ -906,10 +917,36 @@
         adminModal.style.display = 'flex';
       };
 
+      const regPhotoInput = document.getElementById('coblRegPhoto');
+      if (regPhotoInput) {
+        regPhotoInput.onchange = async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) { pendingRegPhotoData = null; return; }
+          try {
+            pendingRegPhotoData = await compressPhoto(file);
+            const prev = document.getElementById('coblRegPhotoPreview');
+            if (prev) { prev.src = pendingRegPhotoData; prev.style.display = 'block'; }
+          } catch (err) {
+            pendingRegPhotoData = null;
+            showMsg(err.message, false, 'coblRegMsg');
+          }
+        };
+      }
+
       document.getElementById('coblRegForm').onsubmit = async (e) => {
         e.preventDefault();
         if (!initFirebase() || !db) {
           showMsg('Database is still loading. Please try again in a moment.', false, 'coblRegMsg');
+          return;
+        }
+        if (!pendingRegPhotoData) {
+          const f = regPhotoInput && regPhotoInput.files && regPhotoInput.files[0];
+          if (f) {
+            try { pendingRegPhotoData = await compressPhoto(f); } catch {}
+          }
+        }
+        if (!pendingRegPhotoData) {
+          showMsg('Please upload a clear facial photo before submitting.', false, 'coblRegMsg');
           return;
         }
         const fd = new FormData(e.target);
@@ -928,12 +965,16 @@
           emergencyName: String(fd.get('emergencyName') || '').trim(),
           emergencyRel: String(fd.get('emergencyRel') || '').trim(),
           emergencyPhone: String(fd.get('emergencyPhone') || '').trim(),
+          photo: pendingRegPhotoData,
           status: 'pending',
           submittedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
         try {
           await db.collection('pendingRegistrations').add(payload);
           e.target.reset();
+          pendingRegPhotoData = null;
+          const regPrev = document.getElementById('coblRegPhotoPreview');
+          if (regPrev) { regPrev.style.display = 'none'; regPrev.src = ''; }
           showMsg('Registration submitted! Your profile will appear in Undrafted / Trade Block once approved by the league admin.', true, 'coblRegMsg');
         } catch (err) {
           showMsg('Could not submit registration: ' + err.message, false, 'coblRegMsg');
