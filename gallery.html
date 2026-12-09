@@ -804,24 +804,59 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     });
   }
 
+  let cachedRosterContext = '';
+  async function getRosterContext(){
+    if (cachedRosterContext) return cachedRosterContext;
+    try {
+      let playersObj = null;
+      try {
+        const c = JSON.parse(localStorage.getItem('cobl_players_cache_v1') || 'null');
+        if (c && typeof c === 'object') playersObj = c;
+      } catch {}
+      if (!playersObj) {
+        const r = await fetch('data/players.json', { cache: 'default' });
+        if (r.ok) playersObj = await r.json();
+      }
+      if (!playersObj) return '';
+      const teamMap = (window.__coblSiteConfig && window.__coblSiteConfig.teamNames) || {};
+      const byTeam = {};
+      Object.values(playersObj).forEach(p => {
+        if (!p || !p.name || p.team === 'Undrafted / Trade Block') return;
+        const tName = teamMap[p.team] || p.team || 'League';
+        byTeam[tName] ??= [];
+        const jn = p.jerseyName ? ` (${p.jerseyName})` : '';
+        byTeam[tName].push(`#${p.number ?? '?'} ${p.name}${jn}`);
+      });
+      cachedRosterContext = Object.keys(byTeam).sort().map(t => `${t}: ${byTeam[t].join(', ')}`).join('\n');
+      return cachedRosterContext;
+    } catch {
+      return '';
+    }
+  }
+
   async function generateAiCaption(thumbDataUrl, metadataText){
     const apiKey = (document.getElementById('galGeminiKey')?.value || '').trim();
     if (!apiKey) return null;
     try { localStorage.setItem(GEMINI_LS_KEY, apiKey); } catch {}
     const b64 = thumbDataUrl.split(',')[1];
+    const rosterText = await getRosterContext();
     const prompt = `You are a professional basketball sports journalist and photo editor. For this action photo, write a polished narrative caption for a sports website.
 
 Optional metadata: ${metadataText || 'None provided'}
 
+LEAGUE ROSTER (Use ONLY to identify players when BOTH jersey color/team AND jersey number or jersey name are clearly visible in the photo):
+${rosterText || 'Not available'}
+
 RULES
-1. Describe only what is visible in the image or stated in the metadata. Do not guess player names, jersey numbers, scores, or game context. If unclear, describe generically (e.g., "a guard in a white jersey") or leave it out.
+1. Inspect jersey color/team name and jersey number/name carefully. Identify a player by name ONLY when BOTH their jersey number (or jersey name) AND team color/name clearly match the League Roster above, or when stated in Optional metadata. If unclear or hidden, do NOT guess—describe generically (e.g., "a guard in a white jersey").
+2. When a player is confidently matched, naturally include their name, #number, and team in the headline, short_caption, and narrative.
 2. Identify the basketball action precisely (drive to the basket, step-back jumper, alley-oop, fast-break layup, block, steal, rebound, screen, dunk, free throw, etc.).
 3. Include relevant visual details: body position, defensive pressure, ball location, crowd or bench reaction, and court setting.
 4. Use an energetic, professional sports-media tone. Active voice, vivid verbs, no clichés or exaggeration.
 5. Do not mention that you are an AI or that you are looking at an image.
 6. Do not comment on a person's appearance beyond what is relevant to the play.
 
-Return ONLY valid JSON with keys: headline (max 10 words), short_caption (one sentence, max 25 words), narrative (2-4 sentences, 60-100 words), action_type, alt_text (factual neutral under 125 chars), tags (array of 5-8 keywords), confidence_notes.`;
+Return ONLY valid JSON with keys: headline (max 10 words), short_caption (one sentence, max 25 words), narrative (2-4 sentences, 60-100 words), action_type, detected_players (array of objects {name, number, team} for confidently matched players, or []), alt_text (factual neutral under 125 chars), tags (array of 5-8 keywords), confidence_notes.`;
 
     const reqBody = JSON.stringify({
       contents: [{
@@ -947,7 +982,10 @@ Return ONLY valid JSON with keys: headline (max 10 words), short_caption (one se
           aiBtn.dataset.altText = ai.alt_text || '';
           aiBtn.dataset.tags = JSON.stringify(ai.tags || []);
           renderPreUploadPreview();
-          showAdminMsg('AI caption ready! Review preview below or click Upload High-Res to Live Gallery.', true);
+          const det = Array.isArray(ai.detected_players) && ai.detected_players.length
+            ? ' | Detected: ' + ai.detected_players.map(dp => `${dp.name || ''} #${dp.number ?? ''} (${dp.team || ''})`).join(', ')
+            : '';
+          showAdminMsg('AI caption ready!' + det + ' Review preview below or click Upload.', true);
         }
       } catch (err) {
         showAdminMsg('AI caption failed: ' + err.message, false);
