@@ -10,6 +10,38 @@
   };
 
   const ADMIN_EMAIL = "floresegay@gmail.com";
+  // Optional: Paste your free Google Apps Script Web App URL here for 100% automatic emails on approval
+  const EMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzCwWlaB7_zqh-7feks0EaiiZmPRW0ak2cxfEsHuxrgDPXTowf-mncOYyK74HNh2kJXJg/exec";
+
+  async function sendClaimEmail(toEmail, playerName, teamName, jerseyNum, claimCode){
+    const subject = `COBL x Street 11 — Your Player Claim Code (${claimCode})`;
+    const body = [
+      `Hi ${playerName},`,
+      ``,
+      `Welcome to COBL x Street 11! Your registration has been approved (${teamName}, #${jerseyNum}).`,
+      ``,
+      `Your 6-character Claim Code: ${claimCode}`,
+      ``,
+      `Please keep this code. You can use it anytime when signing in on the COBL x Street 11 website or app to update your profile (position, jersey name, rookie/veteran status, nickname, photo, and bio).`,
+      ``,
+      `Update your profile here: https://floresegay-alt.github.io/cobl-street11/players.html`
+    ].join('\n');
+    if (EMAIL_WEBHOOK_URL && toEmail) {
+      try {
+        await fetch(EMAIL_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ to: toEmail, subject, body, playerName, teamName, jerseyNum, claimCode })
+        });
+        return { sent: true, mailto: null };
+      } catch {}
+    }
+    const mailto = toEmail
+      ? `mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+      : null;
+    return { sent: false, mailto };
+  }
   const TEAMS_LIST = [
     "Undrafted / Trade Block",
     "Team 1 - Green",
@@ -305,8 +337,16 @@
             <p style="margin:0 0 14px;font-size:13px;color:#94a3b8;">Submit your details for the Undrafted / Draft Pool. Entries appear on the roster after league admin approval.</p>
             <div id="coblRegMsg" style="display:none;margin-bottom:12px;padding:9px 12px;border-radius:8px;font-size:13px;"></div>
             <form id="coblRegForm">
-              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Participant Full Name *</label>
-              <input name="fullName" required type="text" placeholder="e.g. Juan Dela Cruz" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Participant Full Name *</label>
+                  <input name="fullName" required type="text" placeholder="e.g. Juan Dela Cruz" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Email Address *</label>
+                  <input name="email" required type="email" placeholder="player@email.com" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
+                </div>
+              </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 <div>
                   <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Contact Phone Number *</label>
@@ -432,6 +472,43 @@
         document.body.appendChild(adminModal);
       }
 
+      const showConfirmModal = (title, message, confirmLabel='Delete') => {
+        return new Promise((resolve) => {
+          let cm = document.getElementById('coblConfirmModal');
+          if (!cm) {
+            cm = document.createElement('div');
+            cm.id = 'coblConfirmModal';
+            cm.style.cssText = 'display:none;position:fixed;inset:0;z-index:10050;background:rgba(2,6,23,0.84);align-items:center;justify-content:center;padding:16px;';
+            cm.innerHTML = `
+              <div style="width:100%;max-width:380px;background:#0f172a;color:#f8fafc;border:1px solid #ef4444;border-radius:14px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,0.65);font-family:inherit;">
+                <h4 id="coblConfirmTitle" style="margin:0 0 8px;font-size:17px;color:#fca5a5;">Confirm</h4>
+                <p id="coblConfirmMsg" style="margin:0 0 18px;font-size:13px;line-height:1.5;color:#cbd5e1;"></p>
+                <div style="display:flex;gap:10px;justify-content:flex-end;">
+                  <button type="button" id="coblConfirmCancel" style="padding:8px 14px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;font-weight:700;cursor:pointer;">Cancel</button>
+                  <button type="button" id="coblConfirmOk" style="padding:8px 16px;border-radius:8px;border:0;background:#ef4444;color:#fff;font-weight:800;cursor:pointer;">Delete</button>
+                </div>
+              </div>`;
+            document.body.appendChild(cm);
+          }
+          document.getElementById('coblConfirmTitle').textContent = title || 'Confirm Action';
+          document.getElementById('coblConfirmMsg').textContent = message || 'Are you sure?';
+          const okBtn = document.getElementById('coblConfirmOk');
+          const cancelBtn = document.getElementById('coblConfirmCancel');
+          okBtn.textContent = confirmLabel;
+          cm.style.display = 'flex';
+          const cleanup = (res) => {
+            cm.style.display = 'none';
+            okBtn.onclick = null;
+            cancelBtn.onclick = null;
+            cm.onclick = null;
+            resolve(res);
+          };
+          okBtn.onclick = () => cleanup(true);
+          cancelBtn.onclick = () => cleanup(false);
+          cm.onclick = (e) => { if (e.target === cm) cleanup(false); };
+        });
+      };
+
       const showMsg = (txt, ok, elId='coblAuthMsg') => {
         const m = document.getElementById(elId);
         if (!m) return;
@@ -500,7 +577,7 @@
                 <span style="font-size:12px;color:#facc15;">#${esc(it.jerseyNumber)} &bull; ${esc(it.position)} &bull; ${it.playedBefore === 'Yes' ? 'Veteran' : 'Rookie'}</span>
               </div>
               <div style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-bottom:8px;">
-                Phone: <b>${esc(it.phone)}</b> &bull; Jersey: <b>${esc(it.jerseyName)}</b> (${esc(it.upperSize)} / ${esc(it.shortSize)})<br>
+                ${it.email ? `Email: <b>${esc(it.email)}</b> &bull; ` : ''}Phone: <b>${esc(it.phone)}</b> &bull; Jersey: <b>${esc(it.jerseyName)}</b> (${esc(it.upperSize)} / ${esc(it.shortSize)})<br>
                 Availability: <b>${esc(it.availability)}</b> &bull; Medical: ${esc(it.medical || 'None')}<br>
                 Emergency: ${esc(it.emergencyName || 'N/A')} (${esc(it.emergencyRel || 'N/A')}) — ${esc(it.emergencyPhone || 'N/A')}
               </div>
@@ -537,7 +614,20 @@
               try { localStorage.setItem(ROSTER_CACHE_KEY, JSON.stringify(rosterOverrides)); } catch {}
               COBLPlayerAuth.applyToRoster(getPlayersMap());
               if (typeof onUpdated === 'function') onUpdated();
-              showMsg(`Approved ${it.fullName} to ${selTeam}! Claim Code: ${claimCode}`, true, 'coblAdminMsg');
+              const emailRes = await sendClaimEmail(it.email || '', it.fullName, selTeam, pub.number, claimCode);
+              if (emailRes.sent) {
+                showMsg(`Approved ${it.fullName} to ${selTeam}! Claim Code ${claimCode} auto-emailed to ${it.email}.`, true, 'coblAdminMsg');
+              } else {
+                const msgEl = document.getElementById('coblAdminMsg');
+                showMsg(`Approved ${it.fullName} to ${selTeam}! Claim Code: ${claimCode}`, true, 'coblAdminMsg');
+                if (msgEl && emailRes.mailto) {
+                  const link = document.createElement('a');
+                  link.href = emailRes.mailto;
+                  link.textContent = `Email Claim Code to ${it.email}`;
+                  link.style.cssText = 'display:inline-block;margin-left:10px;padding:3px 9px;border-radius:6px;background:#38bdf8;color:#082f49;font-weight:800;text-decoration:none;font-size:12px;';
+                  msgEl.appendChild(link);
+                }
+              }
               loadPendingAdmin();
               populateTradePane();
             };
@@ -546,6 +636,8 @@
           pane.querySelectorAll('[data-reg-reject]').forEach(btn => {
             btn.onclick = async () => {
               const regId = btn.getAttribute('data-reg-reject');
+              const ok = await showConfirmModal('Reject Registration', 'Are you sure you want to reject and remove this pending registration?', 'Reject');
+              if (!ok) return;
               await db.collection('pendingRegistrations').doc(regId).update({ status: 'rejected' });
               showMsg('Registration rejected.', true, 'coblAdminMsg');
               loadPendingAdmin();
@@ -633,10 +725,11 @@
         };
         updateCount();
         wrap.querySelectorAll('.cobl-del-team-btn').forEach(btn => {
-          btn.onclick = () => {
+          btn.onclick = async () => {
             const row = btn.closest('.cobl-site-team-row');
             const name = row.querySelector('.cobl-site-team-input').value.trim() || 'this team';
-            if (!window.confirm(`Delete "${name}" from the active teams list?`)) return;
+            const ok = await showConfirmModal('Delete Team', `Are you sure you want to delete "${name}" from the active teams list?`, 'Delete Team');
+            if (!ok) return;
             row.remove();
             updateCount();
           };
@@ -673,7 +766,8 @@
         const map = getPlayersMap() || {};
         const p = map[pid];
         if (!p) return;
-        if (!window.confirm(`Delete ${p.name} (#${p.number}, ${p.team}) from the live roster?`)) return;
+        const ok = await showConfirmModal('Delete Player', `Are you sure you want to delete ${p.name} (#${p.number}, ${p.team}) from the live roster?`, 'Delete Player');
+        if (!ok) return;
         try {
           const ov = { deleted: true, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
           await db.collection('rosterOverrides').doc(pid).set(ov, { merge: true });
@@ -821,6 +915,7 @@
         const fd = new FormData(e.target);
         const payload = {
           fullName: String(fd.get('fullName') || '').trim(),
+          email: String(fd.get('email') || '').trim(),
           phone: String(fd.get('phone') || '').trim(),
           position: String(fd.get('position') || '').trim(),
           playedBefore: String(fd.get('playedBefore') || 'No'),
