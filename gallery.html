@@ -79,18 +79,23 @@
   .lb-share-fb{background:#1877f2;color:#fff;border:0;padding:10px 16px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;font-size:13px;touch-action:manipulation}
   .lb-share-ig{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff;border:0;padding:10px 16px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;font-size:13px;touch-action:manipulation}
   .shot{position:relative}
-  .shot .wm-badge,.lb-wrap .wm-badge{top:10px !important;bottom:auto !important;right:10px !important}
-  .shot-cap-overlay{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;background:linear-gradient(180deg,rgba(5,8,20,0) 0%,rgba(5,8,20,0.58) 38%,rgba(5,8,20,0.92) 100%);color:#fff;text-align:left;pointer-events:none;z-index:2}
-  .shot-cap-overlay .sco-act{display:inline-block;background:#facc15;color:#0b1330;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:99px;margin-bottom:4px}
-  .shot-cap-overlay .sco-hl{font-weight:700;font-size:14px;line-height:1.25;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.85);margin-bottom:2px}
-  .shot-cap-overlay .sco-cap{font-size:12px;line-height:1.35;color:#e2e8f0;text-shadow:0 1px 3px rgba(0,0,0,0.85)}
-  #galPreUploadWrap{display:none;margin-bottom:12px;padding:10px;background:#1e293b;border-radius:10px;border:1px dashed #475569}
-  #galPreUploadGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-  .gal-pre-card{position:relative;border-radius:10px;overflow:hidden;border:1px solid #334155;background:#0f172a}
-  .gal-pre-card img{width:100%;height:190px;object-fit:cover;display:block}
-  .gal-hl{font-weight:700;font-size:15px;color:var(--text);line-height:1.3;margin-bottom:3px}
-  .gal-act-badge{display:inline-block;background:rgba(250,204,21,0.16);color:#eab308;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:99px;margin-bottom:4px}
-  .gal-narr{font-size:12px;color:var(--muted);line-height:1.5;margin-top:4px}
+  #galPreUploadWrap{display:none;margin-bottom:12px;padding:12px;background:#1e293b;border-radius:10px;border:1px dashed #475569}
+  #galPreUploadGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .gal-pre-card{border-radius:10px;overflow:hidden;border:1px solid #334155;background:#0f172a;display:flex;flex-direction:column}
+  .gal-pre-img-wrap{position:relative}
+  .gal-pre-card img{width:100%;height:175px;object-fit:cover;display:block}
+  .gal-pre-body{padding:10px 12px}
+  .gal-act-badge{display:inline-block;background:rgba(250,204,21,0.16);color:#eab308;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:3px 9px;border-radius:99px;margin-bottom:6px}
+  .gal-hl{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;letter-spacing:.02em;text-transform:uppercase;color:var(--text);line-height:1.18;margin-bottom:5px}
+  .cap-text{font-size:14px;font-weight:600;color:var(--text);line-height:1.45;opacity:0.92}
+  .gal-narr{font-size:13px;color:var(--muted);line-height:1.55;margin-top:8px;padding-left:10px;border-left:3px solid var(--yellow)}
+  .lb-wrap{touch-action:pan-y;user-select:none}
+  .lb-wrap img{transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .18s ease}
+  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.25);background:rgba(5,8,20,0.65);color:#fff;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation;backdrop-filter:blur(6px)}
+  .lb-nav:hover{background:rgba(250,204,21,0.9);color:#0b1330;border-color:#facc15}
+  .lb-prev{left:10px}
+  .lb-next{right:10px}
+  .lb-count{position:absolute;top:10px;left:10px;z-index:5;background:rgba(5,8,20,0.7);color:#f8fafc;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid rgba(255,255,255,0.18)}
   .lb-meta{max-width:92vw;width:720px;margin:10px auto 0;text-align:left;color:#f8fafc;background:rgba(15,23,42,0.88);padding:12px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.14)}
   .lb-meta h4{margin:0 0 4px;font-size:16px;color:#facc15;font-family:Poppins,sans-serif;text-transform:none}
   .lb-meta p{margin:0;font-size:13px;line-height:1.55;color:#e2e8f0}
@@ -187,9 +192,19 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
         <input id="galCaptionInput" type="text" placeholder="One-sentence sports caption" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:15px;">
       </div>
     </div>
-    <div style="margin-bottom:10px;">
-      <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Narrative Caption (2–4 sentences, Auto-filled or Manual)</label>
-      <textarea id="galNarrativeInput" rows="2" placeholder="Polished sports-journalist play description..." style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:14px;"></textarea>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:10px;">
+      <div>
+        <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Narrative Caption (2–4 sentences, Auto-filled or Manual)</label>
+        <textarea id="galNarrativeInput" rows="2" placeholder="Polished sports-journalist play description..." style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:14px;"></textarea>
+      </div>
+      <div>
+        <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Text Display Style</label>
+        <select id="galDisplayMode" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:14px;">
+          <option value="both">Short Caption + Narrative</option>
+          <option value="short">Short Caption Only</option>
+          <option value="narrative">Narrative Only</option>
+        </select>
+      </div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;background:#1e293b;border-radius:8px;border:1px solid #334155;">
       <input id="galGeminiKey" type="password" placeholder="Paste free Gemini API Key (saved on this device only)" style="flex:1;min-width:200px;padding:7px 10px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px;">
@@ -210,8 +225,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
 </div>
 
 <dialog id="lb">
-  <div class="lb-wrap">
+  <div class="lb-wrap" id="lbWrap">
+    <span class="lb-count" id="lbCount"></span>
+    <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Previous photo">&#8249;</button>
     <img id="lbImg" alt="">
+    <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Next photo">&#8250;</button>
     <span class="wm-badge">COBL<span class="wx">x</span>Street 11 Basketball</span>
   </div>
   <div id="lbMeta" class="lb-meta" style="display:none;"><h4 id="lbMetaTitle"></h4><p id="lbMetaNarr"></p></div>
@@ -238,6 +256,12 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     <input id="galEditShort" type="text" placeholder="One-sentence caption" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;font-size:15px;">
     <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Narrative</label>
     <textarea id="galEditNarr" rows="3" placeholder="2-4 sentence play description..." style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:12px;font-size:14px;"></textarea>
+    <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Text Display Style</label>
+    <select id="galEditDisplayMode" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:12px;font-size:14px;">
+      <option value="both">Short Caption + Narrative</option>
+      <option value="short">Short Caption Only</option>
+      <option value="narrative">Narrative Only</option>
+    </select>
     <button type="button" id="galEditSaveBtn" style="width:100%;padding:10px;border-radius:8px;border:0;background:#38bdf8;color:#082f49;font-weight:800;cursor:pointer;">Save Caption Changes</button>
   </div>
 </div>
@@ -323,27 +347,92 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   document.getElementById('lbShareFb')?.addEventListener('click', () => shareToSocial('facebook', currentLbPhoto));
   document.getElementById('lbShareIg')?.addEventListener('click', () => shareToSocial('instagram', currentLbPhoto));
 
-  window.openLightbox = function(src, alt, headline, narrative){
-    currentLbPhoto = { src, caption: alt || '', headline: headline || '', narrative: narrative || '' };
-    lbImg.src = src; lbImg.alt = alt || '';
+  let lbItems = [];
+  let lbIndex = 0;
+
+  function renderLbAt(idx){
+    if (!lbItems.length) return;
+    lbIndex = ((idx % lbItems.length) + lbItems.length) % lbItems.length;
+    const item = lbItems[lbIndex];
+    currentLbPhoto = item;
+    lbImg.style.transition = 'none';
+    lbImg.style.transform = 'translateX(0)';
+    lbImg.src = item.src;
+    lbImg.alt = item.alt || item.caption || '';
+    const cnt = document.getElementById('lbCount');
+    if (cnt) cnt.textContent = `${lbIndex + 1} / ${lbItems.length}`;
     if (lbDl) {
-      lbDl.href = src;
-      lbDl.download = (headline || alt ? (headline || alt).toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,32) : 'cobl-action') + '.jpg';
+      lbDl.href = item.src;
+      const slug = (item.headline || item.caption || 'cobl-action').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,32);
+      lbDl.download = slug + '.jpg';
     }
     const metaBox = document.getElementById('lbMeta');
     const metaTitle = document.getElementById('lbMetaTitle');
     const metaNarr = document.getElementById('lbMetaNarr');
     if (metaBox && metaTitle && metaNarr) {
-      if (headline || narrative) {
-        metaTitle.textContent = headline || alt || '';
-        metaNarr.textContent = narrative || alt || '';
+      if (item.headline || item.narrative || item.caption) {
+        metaTitle.textContent = item.headline || item.caption || '';
+        metaNarr.textContent = item.narrative || item.caption || '';
         metaBox.style.display = 'block';
       } else {
         metaBox.style.display = 'none';
       }
     }
-    lb.showModal();
+  }
+
+  window.openLightboxAt = function(idx){
+    if (!lbItems.length) return;
+    renderLbAt(idx);
+    if (!lb.open) lb.showModal();
   };
+
+  window.openLightbox = function(src, alt, headline, narrative){
+    lbItems = [{ src, alt: alt || '', caption: alt || '', headline: headline || '', narrative: narrative || '' }];
+    renderLbAt(0);
+    if (!lb.open) lb.showModal();
+  };
+
+  document.getElementById('lbPrev')?.addEventListener('click', (e) => { e.stopPropagation(); renderLbAt(lbIndex - 1); });
+  document.getElementById('lbNext')?.addEventListener('click', (e) => { e.stopPropagation(); renderLbAt(lbIndex + 1); });
+  document.addEventListener('keydown', (e) => {
+    if (!lb.open) return;
+    if (e.key === 'ArrowLeft') renderLbAt(lbIndex - 1);
+    else if (e.key === 'ArrowRight') renderLbAt(lbIndex + 1);
+  });
+
+  // Touch sideways swipe on Lightbox
+  const lbWrap = document.getElementById('lbWrap');
+  if (lbWrap) {
+    let sx = 0, sy = 0, dx = 0, swiping = false;
+    lbWrap.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      dx = 0;
+      swiping = true;
+      lbImg.style.transition = 'none';
+    }, { passive: true });
+    lbWrap.addEventListener('touchmove', (e) => {
+      if (!swiping || e.touches.length !== 1) return;
+      dx = e.touches[0].clientX - sx;
+      const dy = e.touches[0].clientY - sy;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        lbImg.style.transform = `translateX(${dx * 0.6}px)`;
+      }
+    }, { passive: true });
+    lbWrap.addEventListener('touchend', () => {
+      if (!swiping) return;
+      swiping = false;
+      lbImg.style.transition = 'transform .22s cubic-bezier(.22,1,.36,1)';
+      if (dx < -45) {
+        renderLbAt(lbIndex + 1);
+      } else if (dx > 45) {
+        renderLbAt(lbIndex - 1);
+      } else {
+        lbImg.style.transform = 'translateX(0)';
+      }
+    });
+  }
 
   function parseFsVal(v){
     if (!v || typeof v !== 'object') return null;
@@ -494,18 +583,13 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
             <div class="shot" data-lb-open="${esc(p.liveId || '')}">
               <img src="${esc(src)}" alt="${esc(altText)}" loading="lazy" decoding="async">
               <span class="wm-badge">COBL<span class="wx">x</span>Street 11 Basketball</span>
-              <div class="shot-cap-overlay">
-                ${actionType ? `<span class="sco-act">${esc(actionType)}</span>` : ''}
-                ${headline ? `<div class="sco-hl">${esc(headline)}</div>` : ''}
-                <div class="sco-cap">${esc(caption)}</div>
-              </div>
             </div>
           </article>
           <div class="cap-outside">
             ${actionType ? `<span class="gal-act-badge">${esc(actionType)}</span>` : ''}
             ${headline ? `<div class="gal-hl">${esc(headline)}</div>` : ''}
-            <div class="cap-text">${esc(caption)}</div>
-            ${narrative ? `<div class="gal-narr">${esc(narrative)}</div>` : ''}
+            ${(p.displayMode !== 'narrative' || !narrative) ? `<div class="cap-text">${esc(caption)}</div>` : ''}
+            ${(narrative && p.displayMode !== 'short') ? `<div class="gal-narr">${esc(narrative)}</div>` : ''}
             <div class="links">
               <a href="${esc(gameLink)}">Game result →</a>
               ${ytHTML}
@@ -518,6 +602,17 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
         </div>`;
     }).join('');
 
+    lbItems = allPhotos.map(p => {
+      const game = byId[p.gameId];
+      const caption = (p.short_caption && p.short_caption.trim()) ? p.short_caption : ((p.caption && p.caption.trim()) ? p.caption : (autoCaption(p, game) || 'COBL Action Photo'));
+      return {
+        src: p.src || p.thumb,
+        alt: p.alt_text || caption,
+        caption,
+        headline: p.headline || '',
+        narrative: p.narrative || ''
+      };
+    });
     const shots = grid.querySelectorAll('.shot');
     allPhotos.forEach((p, idx) => {
       const el = shots[idx];
@@ -525,7 +620,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
       const game = byId[p.gameId];
       const caption = (p.short_caption && p.short_caption.trim()) ? p.short_caption : ((p.caption && p.caption.trim()) ? p.caption : (autoCaption(p, game) || 'COBL Action Photo'));
       const fullSrc = p.src || p.thumb;
-      el.onclick = () => openLightbox(fullSrc, p.alt_text || caption, p.headline || '', p.narrative || '');
+      el.onclick = () => openLightboxAt(idx);
       const card = el.closest('.pitem');
       const shareObj = { src: fullSrc, caption, headline: p.headline || '', narrative: p.narrative || '' };
       card?.querySelector('[data-share-fb]')?.addEventListener('click', () => shareToSocial('facebook', shareObj));
@@ -542,6 +637,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
         document.getElementById('galEditHeadline').value = p.headline || '';
         document.getElementById('galEditShort').value = p.short_caption || p.caption || '';
         document.getElementById('galEditNarr').value = p.narrative || '';
+        document.getElementById('galEditDisplayMode').value = p.displayMode || 'both';
         document.getElementById('galEditModal').style.display = 'flex';
       };
     });
@@ -665,6 +761,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     const headline = document.getElementById('galEditHeadline').value.trim();
     const short_caption = document.getElementById('galEditShort').value.trim() || 'COBL Action Photo';
     const narrative = document.getElementById('galEditNarr').value.trim();
+    const displayMode = document.getElementById('galEditDisplayMode').value || 'both';
     const saveBtn = document.getElementById('galEditSaveBtn');
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving...';
@@ -674,11 +771,12 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
         headline,
         short_caption,
         caption: short_caption,
-        narrative
+        narrative,
+        displayMode
       }, { merge: true });
       const idx = livePhotos.findIndex(x => x.liveId === lid);
       if (idx !== -1) {
-        Object.assign(livePhotos[idx], { action_type, headline, short_caption, caption: short_caption, narrative });
+        Object.assign(livePhotos[idx], { action_type, headline, short_caption, caption: short_caption, narrative, displayMode });
         try { localStorage.setItem(GAL_CACHE_KEY, JSON.stringify(livePhotos)); } catch {}
       }
       document.getElementById('galEditModal').style.display = 'none';
@@ -785,7 +883,9 @@ Return ONLY valid JSON with keys: headline (max 10 words), short_caption (one se
     }
     wrap.style.display = 'block';
     const hl = (document.getElementById('galHeadlineInput')?.value || '').trim();
-    const cap = (document.getElementById('galCaptionInput')?.value || '').trim() || 'Caption preview will appear here...';
+    const cap = (document.getElementById('galCaptionInput')?.value || '').trim() || 'Short caption preview...';
+    const narr = (document.getElementById('galNarrativeInput')?.value || '').trim();
+    const mode = document.getElementById('galDisplayMode')?.value || 'both';
     const act = (document.getElementById('galAiGenBtn')?.dataset.actionType || '').trim();
     if (prePreviewUrls.length !== files.length) {
       prePreviewUrls.forEach(u => URL.revokeObjectURL(u));
@@ -793,18 +893,23 @@ Return ONLY valid JSON with keys: headline (max 10 words), short_caption (one se
     }
     pGrid.innerHTML = prePreviewUrls.map((u, idx) => `
       <div class="gal-pre-card">
-        <img src="${u}" alt="Preview ${idx+1}">
-        <span class="wm-badge" style="position:absolute;top:8px;right:8px;">COBL<span class="wx">x</span>Street 11 Basketball</span>
-        <div class="shot-cap-overlay">
-          ${act ? `<span class="sco-act">${esc(act)}</span>` : ''}
-          ${hl ? `<div class="sco-hl">${esc(hl)}</div>` : ''}
-          <div class="sco-cap">${esc(cap)}</div>
+        <div class="gal-pre-img-wrap">
+          <img src="${u}" alt="Preview ${idx+1}">
+          <span class="wm-badge" style="position:absolute;bottom:8px;right:8px;">COBL<span class="wx">x</span>Street 11 Basketball</span>
+        </div>
+        <div class="gal-pre-body">
+          ${act ? `<span class="gal-act-badge">${esc(act)}</span>` : ''}
+          ${hl ? `<div class="gal-hl" style="color:#fff;font-size:17px;">${esc(hl)}</div>` : ''}
+          ${(mode !== 'narrative' || !narr) ? `<div class="cap-text" style="color:#e2e8f0;font-size:12px;">${esc(cap)}</div>` : ''}
+          ${(narr && mode !== 'short') ? `<div class="gal-narr" style="color:#cbd5e1;font-size:12px;">${esc(narr)}</div>` : ''}
         </div>
       </div>`).join('');
   }
   document.getElementById('galFileInput')?.addEventListener('change', renderPreUploadPreview);
   document.getElementById('galHeadlineInput')?.addEventListener('input', renderPreUploadPreview);
   document.getElementById('galCaptionInput')?.addEventListener('input', renderPreUploadPreview);
+  document.getElementById('galNarrativeInput')?.addEventListener('input', renderPreUploadPreview);
+  document.getElementById('galDisplayMode')?.addEventListener('change', renderPreUploadPreview);
 
   const aiBtn = document.getElementById('galAiGenBtn');
   if (aiBtn) {
@@ -889,6 +994,7 @@ Return ONLY valid JSON with keys: headline (max 10 words), short_caption (one se
             short_caption: cap || 'COBL Action Photo',
             caption: cap || 'COBL Action Photo',
             narrative: narr,
+            displayMode: document.getElementById('galDisplayMode')?.value || 'both',
             action_type: actType,
             alt_text: altTxt || cap || 'COBL Action Photo',
             tags,
