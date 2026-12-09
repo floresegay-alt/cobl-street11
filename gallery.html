@@ -78,6 +78,16 @@
   .gal-share-ig{border-color:#e1306c;color:#ec4899}
   .lb-share-fb{background:#1877f2;color:#fff;border:0;padding:10px 16px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;font-size:13px;touch-action:manipulation}
   .lb-share-ig{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff;border:0;padding:10px 16px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;font-size:13px;touch-action:manipulation}
+  .shot{position:relative}
+  .shot .wm-badge,.lb-wrap .wm-badge{top:10px !important;bottom:auto !important;right:10px !important}
+  .shot-cap-overlay{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;background:linear-gradient(180deg,rgba(5,8,20,0) 0%,rgba(5,8,20,0.58) 38%,rgba(5,8,20,0.92) 100%);color:#fff;text-align:left;pointer-events:none;z-index:2}
+  .shot-cap-overlay .sco-act{display:inline-block;background:#facc15;color:#0b1330;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:99px;margin-bottom:4px}
+  .shot-cap-overlay .sco-hl{font-weight:700;font-size:14px;line-height:1.25;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.85);margin-bottom:2px}
+  .shot-cap-overlay .sco-cap{font-size:12px;line-height:1.35;color:#e2e8f0;text-shadow:0 1px 3px rgba(0,0,0,0.85)}
+  #galPreUploadWrap{display:none;margin-bottom:12px;padding:10px;background:#1e293b;border-radius:10px;border:1px dashed #475569}
+  #galPreUploadGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+  .gal-pre-card{position:relative;border-radius:10px;overflow:hidden;border:1px solid #334155;background:#0f172a}
+  .gal-pre-card img{width:100%;height:190px;object-fit:cover;display:block}
   .gal-hl{font-weight:700;font-size:15px;color:var(--text);line-height:1.3;margin-bottom:3px}
   .gal-act-badge{display:inline-block;background:rgba(250,204,21,0.16);color:#eab308;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:99px;margin-bottom:4px}
   .gal-narr{font-size:12px;color:var(--muted);line-height:1.5;margin-top:4px}
@@ -186,6 +196,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
       <button type="button" id="galAiGenBtn" style="padding:8px 12px;border-radius:7px;border:1px solid #38bdf8;background:rgba(56,189,248,0.16);color:#38bdf8;font-weight:800;font-size:12px;cursor:pointer;">AI Write Caption</button>
       <label style="font-size:11px;color:#cbd5e1;display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="galAutoAiCheck" checked> Auto-caption on upload</label>
     </div>
+    <div id="galPreUploadWrap">
+      <div style="font-size:11px;font-weight:800;color:#facc15;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">Preview Before Upload (In-Photo Caption)</div>
+      <div id="galPreUploadGrid"></div>
+    </div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <button type="button" id="galUploadBtn" style="padding:10px 18px;border-radius:8px;border:0;background:#facc15;color:#0b1330;font-weight:800;font-size:13px;cursor:pointer;">Upload High-Res to Live Gallery</button>
       <span style="font-size:11px;color:#94a3b8;">Outputs up to 2048px Full-HD/2K &amp; auto-updates app and website immediately.</span>
@@ -225,6 +239,17 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Narrative</label>
     <textarea id="galEditNarr" rows="3" placeholder="2-4 sentence play description..." style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:12px;font-size:14px;"></textarea>
     <button type="button" id="galEditSaveBtn" style="width:100%;padding:10px;border-radius:8px;border:0;background:#38bdf8;color:#082f49;font-weight:800;cursor:pointer;">Save Caption Changes</button>
+  </div>
+</div>
+
+<div id="galConfirmModal" style="display:none;position:fixed;inset:0;z-index:10070;background:rgba(2,6,23,0.84);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:100%;max-width:380px;background:#0f172a;color:#f8fafc;border:1px solid #ef4444;border-radius:14px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,0.65);">
+    <h4 style="margin:0 0 8px;font-size:17px;color:#fca5a5;font-family:Poppins,sans-serif;text-transform:none;">Delete Photo</h4>
+    <p id="galConfirmMsg" style="margin:0 0 18px;font-size:13px;line-height:1.5;color:#cbd5e1;">Are you sure you want to delete this photo from the gallery?</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button type="button" id="galConfirmCancel" style="padding:8px 14px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;font-weight:700;cursor:pointer;">Cancel</button>
+      <button type="button" id="galConfirmOk" style="padding:8px 16px;border-radius:8px;border:0;background:#ef4444;color:#fff;font-weight:800;cursor:pointer;">Delete</button>
+    </div>
   </div>
 </div>
 
@@ -345,9 +370,23 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     return out;
   }
 
+  const GAL_HIDDEN_KEY = 'cobl_gallery_hidden_v1';
+  let hiddenStatic = [];
+  try {
+    const hc = JSON.parse(localStorage.getItem(GAL_HIDDEN_KEY) || 'null');
+    if (Array.isArray(hc)) hiddenStatic = hc;
+  } catch {}
+
   async function loadLiveGalleryPhotos(){
     try {
-      const idxDoc = await fetchFsDoc('gallery_index');
+      const [idxDoc, hidDoc] = await Promise.all([
+        fetchFsDoc('gallery_index'),
+        fetchFsDoc('gallery_hidden')
+      ]);
+      if (hidDoc && Array.isArray(hidDoc.hidden)) {
+        hiddenStatic = hidDoc.hidden;
+        try { localStorage.setItem(GAL_HIDDEN_KEY, JSON.stringify(hiddenStatic)); } catch {}
+      }
       const ids = (idxDoc && Array.isArray(idxDoc.ids)) ? idxDoc.ids : [];
       if (!ids.length) {
         try { localStorage.removeItem(GAL_CACHE_KEY); } catch {}
@@ -406,8 +445,30 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     return parts.join(' · ');
   }
 
+  function confirmDeletePhoto(msg){
+    return new Promise((resolve) => {
+      const cm = document.getElementById('galConfirmModal');
+      const msgEl = document.getElementById('galConfirmMsg');
+      const okBtn = document.getElementById('galConfirmOk');
+      const cancelBtn = document.getElementById('galConfirmCancel');
+      if (!cm || !okBtn || !cancelBtn) { resolve(window.confirm(msg)); return; }
+      if (msgEl) msgEl.textContent = msg;
+      cm.style.display = 'flex';
+      const done = (res) => {
+        cm.style.display = 'none';
+        okBtn.onclick = null; cancelBtn.onclick = null; cm.onclick = null;
+        resolve(res);
+      };
+      okBtn.onclick = () => done(true);
+      cancelBtn.onclick = () => done(false);
+      cm.onclick = (e) => { if (e.target === cm) done(false); };
+    });
+  }
+
   function renderGallery(){
-    const allPhotos = [...(livePhotos || []), ...(Array.isArray(basePhotos) ? basePhotos : [])];
+    const hidSet = new Set(hiddenStatic || []);
+    const visibleBase = (Array.isArray(basePhotos) ? basePhotos : []).filter(p => !hidSet.has(p.src || p.thumb));
+    const allPhotos = [...(livePhotos || []), ...visibleBase];
     if (!allPhotos.length){
       grid.innerHTML = '<div class="empty">No action photos available yet.</div>';
       return;
@@ -425,7 +486,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
       const ytLink = p.youtube ? p.youtube : `https://www.youtube.com/watch?v=${p.youtubeId}`;
       const ytHTML = p.youtube || p.youtubeId ? `<a class="yt" href="${esc(ytLink)}" target="_blank" rel="noopener">YouTube ↗</a>` : '';
       const editHTML = p.liveId ? `<button type="button" class="gal-edit-btn" data-gal-edit="${esc(p.liveId)}">Edit Caption</button>` : '';
-      const delHTML = p.liveId ? `<button type="button" class="gal-del-btn" data-gal-del="${esc(p.liveId)}">Delete</button>` : '';
+      const delKey = p.liveId ? `live:${p.liveId}` : `static:${p.src || p.thumb || ""}`;const delHTML = `<button type="button" class="gal-del-btn" data-gal-del="${esc(delKey)}">Delete</button>`;
 
       return `
         <div class="pitem">
@@ -433,6 +494,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
             <div class="shot" data-lb-open="${esc(p.liveId || '')}">
               <img src="${esc(src)}" alt="${esc(altText)}" loading="lazy" decoding="async">
               <span class="wm-badge">COBL<span class="wx">x</span>Street 11 Basketball</span>
+              <div class="shot-cap-overlay">
+                ${actionType ? `<span class="sco-act">${esc(actionType)}</span>` : ''}
+                ${headline ? `<div class="sco-hl">${esc(headline)}</div>` : ''}
+                <div class="sco-cap">${esc(caption)}</div>
+              </div>
             </div>
           </article>
           <div class="cap-outside">
@@ -482,17 +548,30 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
 
     grid.querySelectorAll('[data-gal-del]').forEach(btn => {
       btn.onclick = async () => {
-        const lid = btn.getAttribute('data-gal-del');
-        if (!lid || !db || !isAdmin) return;
-        if (!window.confirm('Delete this photo from the live gallery?')) return;
+        const raw = btn.getAttribute('data-gal-del') || '';
+        if (!raw || !db || !isAdmin) return;
+        const ok = await confirmDeletePhoto('Are you sure you want to delete this photo from the gallery?');
+        if (!ok) return;
         try {
-          await db.collection('siteSettings').doc(lid).delete();
-          const idxRef = db.collection('siteSettings').doc('gallery_index');
-          const snap = await idxRef.get();
-          const ids = snap.exists && Array.isArray(snap.data().ids) ? snap.data().ids.filter(x => x !== lid) : [];
-          await idxRef.set({ ids, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
-          livePhotos = livePhotos.filter(x => x.liveId !== lid);
-          try { localStorage.setItem(GAL_CACHE_KEY, JSON.stringify(livePhotos)); } catch {}
+          if (raw.startsWith('live:')) {
+            const lid = raw.slice(5);
+            await db.collection('siteSettings').doc(lid).delete();
+            const idxRef = db.collection('siteSettings').doc('gallery_index');
+            const snap = await idxRef.get();
+            const ids = snap.exists && Array.isArray(snap.data().ids) ? snap.data().ids.filter(x => x !== lid) : [];
+            await idxRef.set({ ids, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+            livePhotos = livePhotos.filter(x => x.liveId !== lid);
+            try { localStorage.setItem(GAL_CACHE_KEY, JSON.stringify(livePhotos)); } catch {}
+          } else if (raw.startsWith('static:')) {
+            const key = raw.slice(7);
+            const hidRef = db.collection('siteSettings').doc('gallery_hidden');
+            const snap = await hidRef.get();
+            const arr = snap.exists && Array.isArray(snap.data().hidden) ? snap.data().hidden.slice() : (hiddenStatic || []).slice();
+            if (key && !arr.includes(key)) arr.push(key);
+            await hidRef.set({ hidden: arr, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+            hiddenStatic = arr;
+            try { localStorage.setItem(GAL_HIDDEN_KEY, JSON.stringify(hiddenStatic)); } catch {}
+          }
           renderGallery();
         } catch (err) {
           alert('Delete failed: ' + err.message);
@@ -692,6 +771,41 @@ Return ONLY valid JSON with keys: headline (max 10 words), short_caption (one se
     return JSON.parse(raw);
   }
 
+  let prePreviewUrls = [];
+  function renderPreUploadPreview(){
+    const wrap = document.getElementById('galPreUploadWrap');
+    const pGrid = document.getElementById('galPreUploadGrid');
+    const inp = document.getElementById('galFileInput');
+    const files = inp && inp.files ? [...inp.files] : [];
+    if (!wrap || !pGrid) return;
+    if (!files.length) {
+      wrap.style.display = 'none';
+      pGrid.innerHTML = '';
+      return;
+    }
+    wrap.style.display = 'block';
+    const hl = (document.getElementById('galHeadlineInput')?.value || '').trim();
+    const cap = (document.getElementById('galCaptionInput')?.value || '').trim() || 'Caption preview will appear here...';
+    const act = (document.getElementById('galAiGenBtn')?.dataset.actionType || '').trim();
+    if (prePreviewUrls.length !== files.length) {
+      prePreviewUrls.forEach(u => URL.revokeObjectURL(u));
+      prePreviewUrls = files.map(f => URL.createObjectURL(f));
+    }
+    pGrid.innerHTML = prePreviewUrls.map((u, idx) => `
+      <div class="gal-pre-card">
+        <img src="${u}" alt="Preview ${idx+1}">
+        <span class="wm-badge" style="position:absolute;top:8px;right:8px;">COBL<span class="wx">x</span>Street 11 Basketball</span>
+        <div class="shot-cap-overlay">
+          ${act ? `<span class="sco-act">${esc(act)}</span>` : ''}
+          ${hl ? `<div class="sco-hl">${esc(hl)}</div>` : ''}
+          <div class="sco-cap">${esc(cap)}</div>
+        </div>
+      </div>`).join('');
+  }
+  document.getElementById('galFileInput')?.addEventListener('change', renderPreUploadPreview);
+  document.getElementById('galHeadlineInput')?.addEventListener('input', renderPreUploadPreview);
+  document.getElementById('galCaptionInput')?.addEventListener('input', renderPreUploadPreview);
+
   const aiBtn = document.getElementById('galAiGenBtn');
   if (aiBtn) {
     aiBtn.onclick = async () => {
@@ -713,7 +827,8 @@ Return ONLY valid JSON with keys: headline (max 10 words), short_caption (one se
           aiBtn.dataset.actionType = ai.action_type || '';
           aiBtn.dataset.altText = ai.alt_text || '';
           aiBtn.dataset.tags = JSON.stringify(ai.tags || []);
-          showAdminMsg('AI caption ready! Review below or click Upload High-Res to Live Gallery.', true);
+          renderPreUploadPreview();
+          showAdminMsg('AI caption ready! Review preview below or click Upload High-Res to Live Gallery.', true);
         }
       } catch (err) {
         showAdminMsg('AI caption failed: ' + err.message, false);
@@ -787,6 +902,7 @@ Return ONLY valid JSON with keys: headline (max 10 words), short_caption (one se
         livePhotos = [...added, ...livePhotos];
         try { localStorage.setItem(GAL_CACHE_KEY, JSON.stringify(livePhotos)); } catch {}
         inp.value = '';
+        renderPreUploadPreview();
         document.getElementById('galHeadlineInput').value = '';
         document.getElementById('galCaptionInput').value = '';
         document.getElementById('galNarrativeInput').value = '';
