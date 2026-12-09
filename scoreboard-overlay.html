@@ -195,7 +195,7 @@
       justify-content: space-between;
       gap: 14px;
       position: relative;
-      overflow: hidden;
+      overflow-x: auto;
     }
     .preview-label {
       font-size: 11px;
@@ -247,15 +247,40 @@
     body.layout-corner .sb-wrap { align-items: flex-start; transform-origin: left bottom; }
     body.layout-corner.pos-top .sb-wrap { transform-origin: left top; }
 
+    
+    .sb-stage-pill {
+      background: linear-gradient(90deg, rgba(13, 23, 54, 0.98) 0%, rgba(22, 40, 90, 0.98) 100%);
+      border: 1px solid rgba(255, 214, 10, 0.5);
+      border-bottom: 0;
+      color: var(--gold);
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 11px;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      padding: 3px 14px;
+      border-radius: 8px 8px 0 0;
+      margin-bottom: -6px;
+      z-index: 2;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
+    body.layout-corner .sb-stage-pill {
+      font-size: 10px;
+      padding: 2px 11px;
+      margin-left: 10px;
+    }
+
     .sb-bar {
       display: flex;
+      flex-wrap: nowrap;
       align-items: stretch;
       background: linear-gradient(180deg, rgba(13, 23, 54, 0.96) 0%, rgba(7, 13, 33, 0.98) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 214, 10, 0.24);
       border-radius: 12px;
       overflow: hidden;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-      min-height: 54px;
+      min-height: 50px;
+      white-space: nowrap;
     }
 
     .sb-brand {
@@ -269,6 +294,7 @@
       min-width: 112px;
       max-width: 132px;
       text-align: center;
+      flex-shrink: 0;
     }
     .sb-league {
       font-family: 'Anton', Impact, sans-serif;
@@ -276,6 +302,7 @@
       letter-spacing: 0.6px;
       color: var(--gold);
       line-height: 1.08;
+      white-space: normal;
     }
     .sb-live-pill {
       margin-top: 4px;
@@ -367,6 +394,33 @@
       text-transform: uppercase;
       margin-top: 2px;
     }
+    
+    .sb-score-box {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .sb-team.away .sb-score-box {
+      flex-direction: row-reverse;
+    }
+    body.layout-corner .sb-team.away .sb-score-box {
+      flex-direction: row;
+    }
+    .sb-standing {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: var(--gold);
+      background: rgba(255, 214, 10, 0.14);
+      border: 1px solid rgba(255, 214, 10, 0.35);
+      border-radius: 5px;
+      padding: 1px 5px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
     .sb-score {
       font-family: 'Anton', Impact, sans-serif;
       font-size: 32px;
@@ -446,7 +500,6 @@
       padding: 6px 12px;
     }
 
-    
     /* Sponsor Logos Strip */
     .sb-sponsors {
       display: flex;
@@ -666,6 +719,49 @@
           <option value="auto">Auto (Latest Live / Active Game)</option>
         </select>
       </div>
+            <div class="ctrl-field">
+        <label for="ovStageSelect">Game Stage</label>
+        <select id="ovStageSelect">
+          <option value="regular" selected>Regular Season</option>
+          <option value="qf">Quarterfinals</option>
+          <option value="sf">Semifinals</option>
+          <option value="finals">Finals</option>
+          <option value="none">None (Hide)</option>
+        </select>
+      </div>
+            <div class="ctrl-field">
+        <label for="ovSeriesSelect">Series Format</label>
+        <select id="ovSeriesSelect">
+          <option value="none" selected>Single Game</option>
+          <option value="bo3">Best of 3</option>
+          <option value="bo5">Best of 5</option>
+          <option value="bo7">Best of 7</option>
+          <option value="ko">Knockout</option>
+        </select>
+      </div>
+      <div class="ctrl-field">
+        <label for="ovSeriesGameSelect">Series Game / Standing</label>
+        <div style="display:flex;gap:6px;">
+          <select id="ovSeriesGameSelect" style="flex:1;">
+            <option value="">Game #</option>
+            <option value="G1">Game 1</option>
+            <option value="G2">Game 2</option>
+            <option value="G3">Game 3</option>
+            <option value="G4">Game 4</option>
+            <option value="G5">Game 5</option>
+            <option value="G6">Game 6</option>
+            <option value="G7">Game 7</option>
+          </select>
+          <input type="text" id="ovSeriesScoreInput" placeholder="e.g. 1-0" title="Series standing (Home-Away)" style="width:76px;text-align:center;" />
+        </div>
+      </div>
+      <div class="ctrl-field">
+        <label for="ovHomeStdInput">Team Standings (Auto or e.g. 5-1)</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="ovHomeStdInput" placeholder="Home (Auto)" style="flex:1;" />
+          <input type="text" id="ovAwayStdInput" placeholder="Away (Auto)" style="flex:1;" />
+        </div>
+      </div>
       <div class="ctrl-field">
         <label for="ovLayoutSelect">Stream Layout</label>
         <select id="ovLayoutSelect">
@@ -694,6 +790,7 @@
           <label class="toggle-chip"><input type="checkbox" id="ovQuarterChk" checked /> Quarter (Q1–Q4)</label>
           <label class="toggle-chip"><input type="checkbox" id="ovClockChk" /> Game Timer</label>
           <label class="toggle-chip"><input type="checkbox" id="ovSubChk" checked /> Team Fouls / Q-Scores</label>
+          <label class="toggle-chip"><input type="checkbox" id="ovStandingsChk" checked /> Team Standings (W-L)</label>
           <label class="toggle-chip"><input type="checkbox" id="ovLogosChk" checked /> Team Logos</label>
           <label class="toggle-chip"><input type="checkbox" id="ovSponsorsChk" checked /> 4 Sponsor Logos</label>
           <label class="toggle-chip"><input type="checkbox" id="ovTickerChk" checked /> Top Scorers / Play-by-Play Ticker</label>
@@ -767,6 +864,7 @@
 
   <div class="overlay-stage" id="overlayStage">
     <div class="sb-wrap" id="sbWrap">
+      <div class="sb-stage-pill" id="sbStagePill">REGULAR SEASON</div>
       <div class="sb-bar" id="sbBar">
         <div class="sb-brand">
           <span class="sb-league">COBLxStreet 11 Basketball</span>
@@ -780,7 +878,7 @@
             <div class="sb-team-name" id="sbHomeName">HOME</div>
             <div class="sb-team-sub" id="sbHomeSub">HOME</div>
           </div>
-          <div class="sb-score" id="sbHomeScore">0</div>
+          <div class="sb-score-box"><span class="sb-standing hide" id="sbHomeStanding">0-0</span><div class="sb-score" id="sbHomeScore">0</div></div>
         </div>
 
         <div class="sb-center">
@@ -795,7 +893,7 @@
             <div class="sb-team-name" id="sbAwayName">AWAY</div>
             <div class="sb-team-sub" id="sbAwaySub">AWAY</div>
           </div>
-          <div class="sb-score" id="sbAwayScore">0</div>
+          <div class="sb-score-box"><span class="sb-standing hide" id="sbAwayStanding">0-0</span><div class="sb-score" id="sbAwayScore">0</div></div>
         </div>
       </div>
 
@@ -812,6 +910,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="js/live-config.js"></script>
   <script src="js/livestats-adapter.js"></script>
+  <script src="js/app.js"></script>
   <script>
     (function () {
       'use strict';
@@ -835,6 +934,13 @@
 
       const state = {
         game: params.get('game') || 'auto',
+        stage: params.get('stage') || 'regular',
+        series: params.get('series') || 'none',
+        seriesGame: params.get('sGame') || '',
+        seriesScore: params.get('sScore') || '',
+        standings: params.get('std') !== '0',
+        homeStd: params.get('hStd') || '',
+        awayStd: params.get('aStd') || '',
         layout: params.get('layout') === 'corner' ? 'corner' : 'bar',
         pos: params.get('pos') === 'top' ? 'top' : 'bottom',
         scale: parseFloat(params.get('scale') || '1') || 1,
@@ -990,21 +1096,52 @@
         };
       }
 
+      let cachedWebsiteGames = null;
+      async function loadWebsiteGamesOnce() {
+        if (cachedWebsiteGames !== null) return cachedWebsiteGames;
+        let wg = [];
+        if (typeof window.loadGames === 'function') {
+          try {
+            const res = await window.loadGames();
+            if (Array.isArray(res) && res.length) wg = res;
+          } catch {}
+        }
+        if (!wg.length) {
+          for (const url of ['data/games.json', 'season-stats.json', 'season_stats.json']) {
+            try {
+              const r = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+              if (r.ok) {
+                const d = await r.json();
+                const arr = normalizeGames(d);
+                if (arr.length) { wg = wg.concat(arr); break; }
+              }
+            } catch {}
+          }
+        }
+        cachedWebsiteGames = wg;
+        return wg;
+      }
+
+      function canonicalTeamKey(raw) {
+        const s = shortTeamName(raw).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        return s;
+      }
+
       async function fetchLiveGames() {
         let list = [];
-        try {
-          const r = await fetch(`${RTDB_BASE}/games.json?t=${Date.now()}`, { cache: 'no-store' });
-          if (r.ok) {
-            const data = await r.json();
-            list = normalizeGames(data);
-          }
-        } catch {}
-
-        if (!list.length && typeof window.loadGames === 'function') {
-          try {
-            const g = await window.loadGames();
-            if (Array.isArray(g)) list = g;
-          } catch {}
+        const [rtdbRes, webGames] = await Promise.all([
+          fetch(`${RTDB_BASE}/games.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+          loadWebsiteGamesOnce()
+        ]);
+        if (Array.isArray(webGames) && webGames.length) {
+          list = webGames.slice();
+        }
+        const rtdbList = normalizeGames(rtdbRes);
+        if (rtdbList.length) {
+          const seen = new Set(list.map(x => String(x.id || '')));
+          rtdbList.forEach(g => {
+            if (!g.id || !seen.has(String(g.id))) list.push(g);
+          });
         }
 
         // Check /live/state.json (public read rule) or /live.json written by livestats.html (GO LIVE)
@@ -1124,7 +1261,25 @@
         tryNext();
       }
 
-      function renderScoreboard(g) {
+            function computeTeamRecords(games) {
+        const rec = {};
+        (games || []).forEach(gm => {
+          if (!gm || gm.id === 'livestats_current') return;
+          if (String(gm.status || '').toLowerCase() !== 'final') return;
+          if (gm.homeScore == null || gm.awayScore == null) return;
+          const h = canonicalTeamKey(gm.home);
+          const a = canonicalTeamKey(gm.away);
+          if (!h || !a) return;
+          if (!rec[h]) rec[h] = { w: 0, l: 0 };
+          if (!rec[a]) rec[a] = { w: 0, l: 0 };
+          const hs = Number(gm.homeScore), as = Number(gm.awayScore);
+          if (hs > as) { rec[h].w++; rec[a].l++; }
+          else if (as > hs) { rec[a].w++; rec[h].l++; }
+        });
+        return rec;
+      }
+
+function renderScoreboard(g) {
         const homeRaw = g ? g.home : 'Home Team';
         const awayRaw = g ? g.away : 'Away Team';
         const homeColor = getTeamColor(homeRaw);
@@ -1143,6 +1298,33 @@
 
         const hs = g && g.homeScore != null ? Number(g.homeScore) : 0;
         const as = g && g.awayScore != null ? Number(g.awayScore) : 0;
+                const hStdEl = document.getElementById('sbHomeStanding');
+        const aStdEl = document.getElementById('sbAwayStanding');
+        if (hStdEl && aStdEl) {
+          const recs = computeTeamRecords(state.games);
+          const hKey = canonicalTeamKey(homeRaw);
+          const aKey = canonicalTeamKey(awayRaw);
+          const hAuto = recs[hKey] ? `${recs[hKey].w}-${recs[hKey].l}` : '0-0';
+          const aAuto = recs[aKey] ? `${recs[aKey].w}-${recs[aKey].l}` : '0-0';
+          if (!isOverlay) {
+            const hInp = document.getElementById('ovHomeStdInput');
+            const aInp = document.getElementById('ovAwayStdInput');
+            if (hInp) hInp.placeholder = `Home (${hAuto})`;
+            if (aInp) aInp.placeholder = `Away (${aAuto})`;
+          }
+          if (!state.standings) {
+            hStdEl.classList.add('hide');
+            aStdEl.classList.add('hide');
+          } else {
+            const hTxt = (state.homeStd || '').trim() || hAuto;
+            const aTxt = (state.awayStd || '').trim() || aAuto;
+            hStdEl.textContent = hTxt;
+            aStdEl.textContent = aTxt;
+            hStdEl.classList.toggle('hide', !hTxt);
+            aStdEl.classList.toggle('hide', !aTxt);
+          }
+        }
+
         const hEl = document.getElementById('sbHomeScore');
         const aEl = document.getElementById('sbAwayScore');
         hEl.textContent = hs;
@@ -1166,6 +1348,30 @@
         pill.classList.toggle('is-live', !isFinal);
         dot.classList.toggle('hide', isFinal);
         pillText.textContent = isFinal ? 'FINAL' : 'LIVE';
+
+                const STAGE_LABELS = {
+          regular: 'REGULAR SEASON',
+          qf: 'QUARTERFINALS',
+          sf: 'SEMIFINALS',
+          finals: 'FINALS'
+        };
+        const SERIES_LABELS = {
+          bo3: 'BEST OF 3',
+          bo5: 'BEST OF 5',
+          bo7: 'BEST OF 7',
+          ko: 'KNOCKOUT'
+        };
+        const stageEl = document.getElementById('sbStagePill');
+        if (stageEl) {
+          const parts = [];
+          if (STAGE_LABELS[state.stage]) parts.push(STAGE_LABELS[state.stage]);
+          if (SERIES_LABELS[state.series]) parts.push(SERIES_LABELS[state.series]);
+          if (state.seriesGame) parts.push(state.seriesGame.replace(/^G/i, 'GAME '));
+          const sScore = (state.seriesScore || '').trim();
+          const txt = parts.join(' • ') + (sScore ? ` (${sScore})` : '');
+          stageEl.textContent = txt.trim();
+          stageEl.classList.toggle('hide', !txt.trim());
+        }
 
         const brandEl = document.querySelector('.sb-brand');
         if (brandEl) brandEl.classList.toggle('hide', !state.brand);
@@ -1261,6 +1467,13 @@
         const q = new URLSearchParams();
         q.set('overlay', '1');
         if (state.game && state.game !== 'auto') q.set('game', state.game);
+        if (state.stage && state.stage !== 'regular') q.set('stage', state.stage);
+        if (state.series && state.series !== 'none') q.set('series', state.series);
+        if (state.seriesGame) q.set('sGame', state.seriesGame);
+        if ((state.seriesScore || '').trim()) q.set('sScore', state.seriesScore.trim());
+        if (!state.standings) q.set('std', '0');
+        if ((state.homeStd || '').trim()) q.set('hStd', state.homeStd.trim());
+        if ((state.awayStd || '').trim()) q.set('aStd', state.awayStd.trim());
         if (state.layout !== 'bar') q.set('layout', state.layout);
         if (state.pos !== 'bottom') q.set('pos', state.pos);
         if (state.scale !== 1) q.set('scale', String(state.scale));
@@ -1280,6 +1493,71 @@
       }
 
       if (!isOverlay) {
+                        const seriesSel = document.getElementById('ovSeriesSelect');
+        if (seriesSel) {
+          seriesSel.value = state.series;
+          seriesSel.addEventListener('change', e => {
+            state.series = e.target.value;
+            updateGeneratedUrl();
+            renderScoreboard(pickGame(state.games));
+          });
+        }
+        const sGameSel = document.getElementById('ovSeriesGameSelect');
+        if (sGameSel) {
+          sGameSel.value = state.seriesGame;
+          sGameSel.addEventListener('change', e => {
+            state.seriesGame = e.target.value;
+            updateGeneratedUrl();
+            renderScoreboard(pickGame(state.games));
+          });
+        }
+        const sScoreInp = document.getElementById('ovSeriesScoreInput');
+        if (sScoreInp) {
+          sScoreInp.value = state.seriesScore;
+          sScoreInp.addEventListener('input', e => {
+            state.seriesScore = e.target.value;
+            updateGeneratedUrl();
+            renderScoreboard(pickGame(state.games));
+          });
+        }
+        const hStdInp = document.getElementById('ovHomeStdInput');
+        if (hStdInp) {
+          hStdInp.value = state.homeStd;
+          hStdInp.addEventListener('input', e => {
+            state.homeStd = e.target.value;
+            updateGeneratedUrl();
+            renderScoreboard(pickGame(state.games));
+          });
+        }
+        const aStdInp = document.getElementById('ovAwayStdInput');
+        if (aStdInp) {
+          aStdInp.value = state.awayStd;
+          aStdInp.addEventListener('input', e => {
+            state.awayStd = e.target.value;
+            updateGeneratedUrl();
+            renderScoreboard(pickGame(state.games));
+          });
+        }
+        const stdChk = document.getElementById('ovStandingsChk');
+        if (stdChk) {
+          stdChk.checked = state.standings;
+          stdChk.addEventListener('change', e => {
+            state.standings = e.target.checked;
+            updateGeneratedUrl();
+            renderScoreboard(pickGame(state.games));
+          });
+        }
+
+        const stageSel = document.getElementById('ovStageSelect');
+        if (stageSel) {
+          stageSel.value = state.stage;
+          stageSel.addEventListener('change', e => {
+            state.stage = e.target.value;
+            updateGeneratedUrl();
+            renderScoreboard(pickGame(state.games));
+          });
+        }
+
         document.getElementById('ovGameSelect').addEventListener('change', e => {
           state.game = e.target.value;
           updateGeneratedUrl();
