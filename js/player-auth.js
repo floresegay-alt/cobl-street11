@@ -190,6 +190,36 @@
       });
     },
     mountUI(getPlayersMap, onUpdated){
+      if (!document.getElementById('cobl-auth-responsive-css')) {
+        const rs = document.createElement('style');
+        rs.id = 'cobl-auth-responsive-css';
+        rs.textContent = `
+          #playerAuthBar button, #coblAuthModal button, #coblRegModal button, #coblAdminModal button, #coblConfirmModal button {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+          }
+          #coblAuthModal > div, #coblRegModal > div, #coblAdminModal > div {
+            max-height: 90vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+          }
+          @media (max-width: 560px) {
+            #playerAuthBar { flex-direction: column; align-items: stretch !important; gap: 8px !important; }
+            #coblAuthActions { margin-left: 0 !important; width: 100%; justify-content: flex-start; }
+            #coblAuthActions .filter-btn { flex: 1 1 auto; text-align: center; }
+            #coblRegForm > div[style*="grid-template-columns"],
+            #coblEditPane div[style*="grid-template-columns"] {
+              grid-template-columns: 1fr !important;
+            }
+            #coblAuthModal input, #coblAuthModal select, #coblAuthModal textarea,
+            #coblRegModal input, #coblRegModal select, #coblRegModal textarea,
+            #coblAdminModal input, #coblAdminModal select, #coblAdminModal textarea {
+              font-size: 16px !important;
+            }
+          }
+        `;
+        document.head.appendChild(rs);
+      }
       const host = document.getElementById('playerAuthBar');
       if (!host) return;
 
