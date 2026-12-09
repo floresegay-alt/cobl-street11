@@ -59,6 +59,18 @@
   .lb-wrap img{display:block;max-width:92vw;max-height:84vh;filter:contrast(1.14) saturate(1.16) brightness(1.03)}
   .lb-wrap:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,transparent 58%,rgba(5,8,20,0.35) 100%);pointer-events:none}
   .lb-close{margin-top:12px;display:block;margin-left:auto;margin-right:auto;background:var(--yellow);color:#0b1330;border:0;border-radius:8px;padding:10px 22px;font:inherit;font-weight:700;cursor:pointer}
+  .lb-actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+  .lb-actions .lb-close{margin:0}
+  .lb-dl{background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.22);padding:10px 20px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;font-size:14px;touch-action:manipulation}
+  .gal-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .gal-title-row h1{margin-bottom:0}
+  .gal-admin-lock{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:5px 11px;font-size:11px;font-weight:700;cursor:pointer;opacity:0.45;transition:opacity .15s;touch-action:manipulation}
+  .gal-admin-lock:hover,.gal-admin-lock.active{opacity:1;border-color:#f59e0b;color:#f59e0b}
+  #galAdminPanel{display:none;background:#0f172a;color:#f8fafc;border:1px solid #f59e0b;border-radius:14px;padding:16px;margin-bottom:24px;box-shadow:0 12px 32px rgba(0,0,0,0.28)}
+  body.cobl-gal-admin #galAdminPanel{display:block}
+  .gal-del-btn{display:none;padding:3px 9px;border-radius:6px;border:1px solid #ef4444;background:rgba(239,68,68,0.14);color:#ef4444;font-size:11px;font-weight:700;cursor:pointer;touch-action:manipulation}
+  body.cobl-gal-admin .gal-del-btn{display:inline-block}
+  @media (max-width:600px){#galAdminFormGrid{grid-template-columns:1fr !important}}
 
   .empty{padding:60px 20px;text-align:center;color:var(--muted);font-size:16px;background:var(--surface);border-radius:16px;border:1px dashed var(--line)}
 
@@ -120,7 +132,32 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     </div>
   </nav>
 
-  <h1>Action Photos</h1>
+  <div class="gal-title-row">
+    <h1>Action Photos</h1>
+    <button type="button" id="galAdminLock" class="gal-admin-lock" title="Admin Upload">&#128274; Admin</button>
+  </div>
+
+  <div id="galAdminPanel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <strong style="color:#facc15;font-size:15px;">Admin: Upload High-Res Action Photos</strong>
+      <button type="button" id="galSignOutBtn" style="padding:5px 10px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-size:11px;font-weight:700;cursor:pointer;">Sign Out</button>
+    </div>
+    <div id="galAdminMsg" style="display:none;margin-bottom:10px;padding:8px 12px;border-radius:8px;font-size:13px;"></div>
+    <div id="galAdminFormGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div>
+        <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Select Photo(s) from Phone / Camera *</label>
+        <input id="galFileInput" type="file" accept="image/*" multiple style="width:100%;font-size:14px;color:#e2e8f0;background:#1e293b;padding:8px;border-radius:8px;border:1px solid #334155;">
+      </div>
+      <div>
+        <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Caption (Optional)</label>
+        <input id="galCaptionInput" type="text" placeholder="e.g. Fastbreak dunk vs Blue Lions" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:15px;">
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <button type="button" id="galUploadBtn" style="padding:10px 18px;border-radius:8px;border:0;background:#facc15;color:#0b1330;font-weight:800;font-size:13px;cursor:pointer;">Upload High-Res to Live Gallery</button>
+      <span style="font-size:11px;color:#94a3b8;">Outputs up to 2048px Full-HD/2K &amp; auto-updates app and website immediately.</span>
+    </div>
+  </div>
 
   <div id="photoGrid" class="grid">Loading…</div>
 </div>
@@ -130,7 +167,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     <img id="lbImg" alt="">
     <span class="wm-badge">COBL<span class="wx">x</span>Street 11 Basketball</span>
   </div>
-  <button type="button" class="lb-close" id="lbClose">Close</button>
+  <div class="lb-actions">
+    <a id="lbDownload" class="lb-dl" href="#" download="cobl-action-photo.jpg">Download HD</a>
+    <button type="button" class="lb-close" id="lbClose">Close</button>
+  </div>
 </dialog>
 
 <script src="js/livestats-adapter.js"></script>
@@ -140,30 +180,96 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   const grid = document.getElementById('photoGrid');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+  const ADMIN_EMAIL = 'floresegay@gmail.com';
+  const FS_BASE = 'https://firestore.googleapis.com/v1/projects/cobl-street11/databases/(default)/documents/siteSettings';
+  const GAL_CACHE_KEY = 'cobl_gallery_live_v1';
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyD5pJKHvMyuBu2f34E4qIksfZzSbjXIP2s",
+    authDomain: "cobl-street11.firebaseapp.com",
+    databaseURL: "https://cobl-street11-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "cobl-street11",
+    storageBucket: "cobl-street11.firebasestorage.app",
+    messagingSenderId: "97562040111",
+    appId: "1:97562040111:web:ce5f693a678dcf4538f3da"
+  };
+
   const lb = document.getElementById('lb');
   const lbImg = document.getElementById('lbImg');
+  const lbDl = document.getElementById('lbDownload');
   document.getElementById('lbClose').addEventListener('click', () => lb.close());
   lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
   window.openLightbox = function(src, alt){
     lbImg.src = src; lbImg.alt = alt || '';
+    if (lbDl) {
+      lbDl.href = src;
+      lbDl.download = (alt ? alt.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,32) : 'cobl-action') + '.jpg';
+    }
     lb.showModal();
   };
 
-  let photos = [], games = [];
-  try {
-    const [pRes, gRes] = await Promise.all([
-      fetch('data/photos.json', { cache: 'no-store' }),
-      loadGames()
-    ]);
-    if (pRes.ok) photos = await pRes.json();
-    games = gRes;
-  } catch (e) {
-    grid.innerHTML = '<div class="empty">Could not load photos.</div>';
-    return;
+  function parseFsVal(v){
+    if (!v || typeof v !== 'object') return null;
+    if ('stringValue' in v) return v.stringValue;
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('doubleValue' in v) return Number(v.doubleValue);
+    if ('booleanValue' in v) return v.booleanValue;
+    if ('arrayValue' in v) return ((v.arrayValue && v.arrayValue.values) || []).map(parseFsVal);
+    if ('mapValue' in v) {
+      const o = {}; const f = (v.mapValue && v.mapValue.fields) || {};
+      Object.keys(f).forEach(k => { o[k] = parseFsVal(f[k]); });
+      return o;
+    }
+    return null;
   }
 
-  if (!Array.isArray(photos) || !photos.length){
-    grid.innerHTML = '<div class="empty">No action photos available yet.</div>';
+  async function fetchFsDoc(docId){
+    const r = await fetch(`${FS_BASE}/${encodeURIComponent(docId)}`, { cache: 'no-store' });
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (!j || !j.fields) return null;
+    const out = {};
+    Object.keys(j.fields).forEach(k => { out[k] = parseFsVal(j.fields[k]); });
+    return out;
+  }
+
+  async function loadLiveGalleryPhotos(){
+    try {
+      const idxDoc = await fetchFsDoc('gallery_index');
+      const ids = (idxDoc && Array.isArray(idxDoc.ids)) ? idxDoc.ids : [];
+      if (!ids.length) {
+        try { localStorage.removeItem(GAL_CACHE_KEY); } catch {}
+        return [];
+      }
+      const docs = await Promise.all(ids.map(id => fetchFsDoc(id).catch(() => null)));
+      const valid = docs.filter(d => d && d.src);
+      try { localStorage.setItem(GAL_CACHE_KEY, JSON.stringify(valid)); } catch {}
+      return valid;
+    } catch {
+      try {
+        const c = JSON.parse(localStorage.getItem(GAL_CACHE_KEY) || 'null');
+        return Array.isArray(c) ? c : [];
+      } catch { return []; }
+    }
+  }
+
+  let cachedLive = [];
+  try {
+    const c = JSON.parse(localStorage.getItem(GAL_CACHE_KEY) || 'null');
+    if (Array.isArray(c)) cachedLive = c;
+  } catch {}
+
+  let basePhotos = [], games = [], livePhotos = cachedLive;
+  try {
+    const [pRes, gRes, liveRes] = await Promise.all([
+      fetch('data/photos.json', { cache: 'default' }),
+      loadGames(),
+      loadLiveGalleryPhotos()
+    ]);
+    if (pRes.ok) basePhotos = await pRes.json();
+    games = gRes;
+    livePhotos = liveRes;
+  } catch (e) {
+    grid.innerHTML = '<div class="empty">Could not load photos.</div>';
     return;
   }
 
@@ -176,47 +282,197 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
 
   function autoCaption(photo, game){
     const parts = [];
-    if (photo.player?.name){
-      parts.push(`${photo.player.name}${photo.player.number != null ? ` (#${photo.player.number})` : ''}`);
-    }
-    if (photo.player?.team) parts.push(photo.player.team);
-    if (game){
-      const d = fmtDate(game.date);
-      if (d) parts.push(d);
-      const opp = game.home === photo.player?.team ? `vs ${game.away}`
-                : game.away === photo.player?.team ? `vs ${game.home}`
-                : `${game.home} vs ${game.away}`;
+    if (photo.player) parts.push(photo.player);
+    if (photo.team) parts.push(photo.team);
+    if (game) {
+      const dateStr = fmtDate(game.date);
+      if (dateStr) parts.push(dateStr);
+      const opp = game.away === photo.team ? `vs ${game.home}` : `vs ${game.away}`;
       if (opp) parts.push(opp);
     }
     return parts.join(' · ');
   }
 
-  grid.innerHTML = photos.map(p => {
-    const game = byId[p.gameId];
-    const caption = (p.caption && p.caption.trim()) ? p.caption : autoCaption(p, game);
-    const src = p.thumb || p.src;
-    const fullSrc = p.src || src;
-    const gameLink = p.gameId ? `results.html#${encodeURIComponent(p.gameId)}` : 'results.html';
-    const ytLink = p.youtube ? p.youtube : `https://www.youtube.com/watch?v=${p.youtubeId}`;
-    const ytHTML = p.youtube || p.youtubeId ? `<a class="yt" href="${esc(ytLink)}" target="_blank" rel="noopener">YouTube ↗</a>` : '';
+  function renderGallery(){
+    const allPhotos = [...(livePhotos || []), ...(Array.isArray(basePhotos) ? basePhotos : [])];
+    if (!allPhotos.length){
+      grid.innerHTML = '<div class="empty">No action photos available yet.</div>';
+      return;
+    }
+    grid.innerHTML = allPhotos.map(p => {
+      const game = byId[p.gameId];
+      const caption = (p.caption && p.caption.trim()) ? p.caption : (autoCaption(p, game) || 'COBL Action Photo');
+      const src = p.thumb || p.src;
+      const fullSrc = p.src || src;
+      const gameLink = p.gameId ? `results.html#${encodeURIComponent(p.gameId)}` : 'results.html';
+      const ytLink = p.youtube ? p.youtube : `https://www.youtube.com/watch?v=${p.youtubeId}`;
+      const ytHTML = p.youtube || p.youtubeId ? `<a class="yt" href="${esc(ytLink)}" target="_blank" rel="noopener">YouTube ↗</a>` : '';
+      const delHTML = p.liveId ? `<button type="button" class="gal-del-btn" data-gal-del="${esc(p.liveId)}">Delete</button>` : '';
 
-    return `
-      <div class="pitem">
-        <article class="pcard">
-          <div class="shot" onclick="openLightbox('${esc(fullSrc)}','${esc(caption)}')">
-            <img src="${esc(src)}" alt="${esc(caption)}" loading="lazy">
-            <span class="wm-badge">COBL<span class="wx">x</span>Street 11 Basketball</span>
+      return `
+        <div class="pitem">
+          <article class="pcard">
+            <div class="shot" onclick="openLightbox('${esc(fullSrc)}','${esc(caption)}')">
+              <img src="${esc(src)}" alt="${esc(caption)}" loading="lazy" decoding="async">
+              <span class="wm-badge">COBL<span class="wx">x</span>Street 11 Basketball</span>
+            </div>
+          </article>
+          <div class="cap-outside">
+            <div class="cap-text">${esc(caption)}</div>
+            <div class="links">
+              <a href="${esc(gameLink)}">Game result →</a>
+              ${ytHTML}
+              ${delHTML}
+            </div>
           </div>
-        </article>
-        <div class="cap-outside">
-          <div class="cap-text">${esc(caption)}</div>
-          <div class="links">
-            <a href="${esc(gameLink)}">Game result →</a>
-            ${ytHTML}
-          </div>
-        </div>
-      </div>`;
-  }).join('');
+        </div>`;
+    }).join('');
+
+    grid.querySelectorAll('[data-gal-del]').forEach(btn => {
+      btn.onclick = async () => {
+        const lid = btn.getAttribute('data-gal-del');
+        if (!lid || !db || !isAdmin) return;
+        if (!window.confirm('Delete this photo from the live gallery?')) return;
+        try {
+          await db.collection('siteSettings').doc(lid).delete();
+          const idxRef = db.collection('siteSettings').doc('gallery_index');
+          const snap = await idxRef.get();
+          const ids = snap.exists && Array.isArray(snap.data().ids) ? snap.data().ids.filter(x => x !== lid) : [];
+          await idxRef.set({ ids, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+          livePhotos = livePhotos.filter(x => x.liveId !== lid);
+          try { localStorage.setItem(GAL_CACHE_KEY, JSON.stringify(livePhotos)); } catch {}
+          renderGallery();
+        } catch (err) {
+          alert('Delete failed: ' + err.message);
+        }
+      };
+    });
+  }
+
+  renderGallery();
+
+  // Admin-only High-Res Photo Upload (2048px Full-HD/2K + 720px Thumb)
+  let auth = null, db = null, isAdmin = false;
+  function showAdminMsg(txt, ok){
+    const m = document.getElementById('galAdminMsg');
+    if (!m) return;
+    m.style.display = 'block';
+    m.style.background = ok ? 'rgba(16,185,129,0.18)' : 'rgba(239,68,68,0.18)';
+    m.style.color = ok ? '#6ee7b7' : '#fca5a5';
+    m.textContent = txt;
+  }
+
+  function encodeHighRes(file){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read photo file.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Unsupported image format.'));
+        img.onload = () => {
+          const renderScaled = (maxDim, q) => {
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, w, h);
+            return c.toDataURL('image/jpeg', q);
+          };
+          let src = renderScaled(2048, 0.90);
+          if (src.length > 760000) src = renderScaled(1920, 0.85);
+          if (src.length > 760000) src = renderScaled(1600, 0.82);
+          const thumb = renderScaled(720, 0.82);
+          resolve({ src, thumb });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function initAdminFirebase(){
+    if (auth || !window.firebase) return;
+    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+    auth = app.auth();
+    db = app.firestore();
+    auth.onAuthStateChanged(user => {
+      isAdmin = !!(user && String(user.email || '').toLowerCase() === ADMIN_EMAIL);
+      document.body.classList.toggle('cobl-gal-admin', isAdmin);
+      const lock = document.getElementById('galAdminLock');
+      if (lock) {
+        lock.classList.toggle('active', isAdmin);
+        lock.textContent = isAdmin ? 'Admin Mode' : '🔒 Admin';
+      }
+    });
+  }
+
+  const lockBtn = document.getElementById('galAdminLock');
+  if (lockBtn) {
+    lockBtn.onclick = async () => {
+      initAdminFirebase();
+      if (!auth) { showAdminMsg('Firebase still loading, try again in a moment.', false); return; }
+      if (!isAdmin) {
+        try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
+        catch (err) { alert(err.message); }
+      }
+    };
+  }
+  const soBtn = document.getElementById('galSignOutBtn');
+  if (soBtn) soBtn.onclick = () => { if (auth) auth.signOut(); };
+
+  const upBtn = document.getElementById('galUploadBtn');
+  if (upBtn) {
+    upBtn.onclick = async () => {
+      if (!isAdmin || !db) return;
+      const inp = document.getElementById('galFileInput');
+      const files = inp && inp.files ? [...inp.files] : [];
+      if (!files.length) { showAdminMsg('Please select at least one photo from your phone.', false); return; }
+      const cap = (document.getElementById('galCaptionInput').value || '').trim();
+      upBtn.disabled = true;
+      upBtn.textContent = `Uploading 0/${files.length}...`;
+      try {
+        const idxRef = db.collection('siteSettings').doc('gallery_index');
+        const idxSnap = await idxRef.get();
+        let ids = idxSnap.exists && Array.isArray(idxSnap.data().ids) ? idxSnap.data().ids.slice() : [];
+        const added = [];
+        for (let i = 0; i < files.length; i++) {
+          upBtn.textContent = `Processing ${i + 1}/${files.length}...`;
+          const { src, thumb } = await encodeHighRes(files[i]);
+          const liveId = `gal_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          const docData = {
+            liveId,
+            src,
+            thumb,
+            caption: cap || 'COBL Action Photo',
+            createdAt: Date.now()
+          };
+          await db.collection('siteSettings').doc(liveId).set(docData);
+          ids.unshift(liveId);
+          added.push(docData);
+        }
+        await idxRef.set({ ids, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        livePhotos = [...added, ...livePhotos];
+        try { localStorage.setItem(GAL_CACHE_KEY, JSON.stringify(livePhotos)); } catch {}
+        inp.value = '';
+        document.getElementById('galCaptionInput').value = '';
+        renderGallery();
+        showAdminMsg(`Uploaded ${added.length} high-res photo(s) to live gallery!`, true);
+      } catch (err) {
+        showAdminMsg('Upload failed: ' + err.message, false);
+      } finally {
+        upBtn.disabled = false;
+        upBtn.textContent = 'Upload High-Res to Live Gallery';
+      }
+    };
+  }
+
+  window.addEventListener('load', () => {
+    if (window.firebase) initAdminFirebase();
+  });
 })();
 </script>
 <script>
@@ -245,6 +501,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   ).join('');
 })();
 </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
+  <script src="js/app-shell.js" defer></script>
   <script src="js/live-config.js" defer></script>
 </body>
 </html>
