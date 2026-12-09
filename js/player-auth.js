@@ -24,6 +24,14 @@
     "Team 10 - SAESL - Purple",
     "Team 11 - The Champs"
   ];
+  function getTeamsList(){
+    const cfg = window.__coblSiteConfig;
+    if (cfg && Array.isArray(cfg.teamsList) && cfg.teamsList.length) {
+      const cleaned = cfg.teamsList.map(t => String(t || '').trim()).filter(t => t && t !== 'Undrafted / Trade Block');
+      if (cleaned.length) return ['Undrafted / Trade Block', ...cleaned];
+    }
+    return TEAMS_LIST.slice();
+  }
 
   const isConfigured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('PASTE_');
   const FS_CACHE_KEY = 'cobl_fs_profiles_v1';
@@ -141,6 +149,9 @@
         if (ov.position) playersObj[pid].position = ov.position;
         if (ov.bio != null) playersObj[pid].bio = ov.bio;
         if (ov.nickname != null) playersObj[pid].nickname = ov.nickname;
+        if (ov.jerseyName != null) playersObj[pid].jerseyName = ov.jerseyName;
+        if (ov.rookie !== undefined) playersObj[pid].rookie = ov.rookie === true || ov.rookie === 'true';
+        if (ov.classification != null) playersObj[pid].classification = ov.classification;
         if (ov.photo) playersObj[pid].photo = ov.photo;
       });
     },
@@ -165,6 +176,16 @@
         adminBtn.style.cssText = 'display:none;background:#f59e0b;color:#111827;border-color:#f59e0b;';
         adminBtn.textContent = 'Admin: Approvals & Draft';
         actionsWrap.appendChild(adminBtn);
+      }
+
+      if (!document.getElementById('coblDownloadCsvBtn')) {
+        const dlBtn = document.createElement('button');
+        dlBtn.type = 'button';
+        dlBtn.className = 'filter-btn';
+        dlBtn.id = 'coblDownloadCsvBtn';
+        dlBtn.style.cssText = 'display:none;background:#0ea5e9;color:#fff;border-color:#0ea5e9;';
+        dlBtn.textContent = 'Download Players CSV';
+        actionsWrap.appendChild(dlBtn);
       }
 
       if (!document.getElementById('coblRegOpenBtn')) {
@@ -237,7 +258,25 @@
                 <option value="">Keep current</option>
                 <option>Point Guard</option><option>Shooting Guard</option><option>Small Forward</option><option>Power Forward</option><option>Center</option>
               </select>
-              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Nickname / Jersey Name</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+                <div>
+                  <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Rookie / Veteran</label>
+                  <select id="coblEditRookie" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;">
+                    <option value="false">Veteran</option>
+                    <option value="true">Rookie</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Jersey Name</label>
+                  <input id="coblEditJerseyName" type="text" placeholder="Name on jersey" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;">
+                </div>
+              </div>
+              <div id="coblAdminClassWrap" style="display:none;margin-bottom:10px;">
+                <label style="display:block;font-size:12px;color:#facc15;margin-bottom:4px;">Player Classification (Admin Only)</label>
+                <input id="coblEditClass" type="text" list="coblClassList" placeholder="e.g. A, B, C" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #f59e0b;background:#1e293b;color:#fff;">
+                <datalist id="coblClassList"><option value="A"><option value="B"><option value="C"></datalist>
+              </div>
+              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Nickname</label>
               <input id="coblEditNick" type="text" placeholder="Optional nickname" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">
               <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Profile Photo (Optional)</label>
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
@@ -382,7 +421,10 @@
             <div id="coblSitePane" style="display:none;">
               <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Season Title / Number (e.g. Season 3, Season 4)</label>
               <input id="coblSiteSeason" type="text" value="Season 3" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:12px;">
-              <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:6px;">Edit Team Names (Auto-updates across site)</label>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <label style="font-size:12px;color:#94a3b8;">Teams (<span id="coblTeamCount">11</span> active) — Edit, Add, or Delete</label>
+                <button type="button" id="coblAddTeamBtn" style="padding:4px 10px;border-radius:6px;border:1px solid #38bdf8;background:rgba(56,189,248,0.15);color:#38bdf8;font-size:11px;font-weight:800;cursor:pointer;">+ Add Team</button>
+              </div>
               <div id="coblSiteTeamsList" style="display:grid;gap:8px;margin-bottom:12px;"></div>
               <button type="button" id="coblSiteSave" style="width:100%;padding:10px;border-radius:8px;border:0;background:#10b981;color:#06281e;font-weight:800;cursor:pointer;">Save Teams &amp; Season to Backend</button>
             </div>
@@ -416,9 +458,16 @@
         const alreadyOwned = adminMode || (currentUser && ov.ownerUid === currentUser.uid);
         document.getElementById('coblClaimWrap').style.display = alreadyOwned ? 'none' : 'block';
         document.getElementById('coblAdminNameWrap').style.display = adminMode ? 'block' : 'none';
+        document.getElementById('coblAdminClassWrap').style.display = adminMode ? 'block' : 'none';
         document.getElementById('coblDeletePlayerBtn').style.display = adminMode ? 'block' : 'none';
-        if (adminMode) document.getElementById('coblEditName').value = p.name || '';
+        if (adminMode) {
+          document.getElementById('coblEditName').value = p.name || '';
+          document.getElementById('coblEditClass').value = (ov.classification != null ? ov.classification : p.classification) || '';
+        }
         document.getElementById('coblEditPos').value = ov.position || p.position || '';
+        const isRookie = ov.rookie !== undefined ? (ov.rookie === true || ov.rookie === 'true') : (p.rookie === true);
+        document.getElementById('coblEditRookie').value = isRookie ? 'true' : 'false';
+        document.getElementById('coblEditJerseyName').value = (ov.jerseyName != null ? ov.jerseyName : p.jerseyName) || '';
         document.getElementById('coblEditNick').value = ov.nickname || p.nickname || '';
         document.getElementById('coblEditBio').value = ov.bio || p.bio || '';
         pendingPhotoData = null;
@@ -443,7 +492,7 @@
             pane.innerHTML = '<div style="padding:16px;text-align:center;color:#94a3b8;border:1px dashed #334155;border-radius:10px;">No pending registrations right now.</div>';
             return;
           }
-          const teamOpts = TEAMS_LIST.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+          const teamOpts = getTeamsList().map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
           pane.innerHTML = items.map(it => `
             <div style="border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:10px;background:#1e293b;">
               <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
@@ -524,7 +573,7 @@
         pSel.innerHTML = opts;
         if (preselectId && map[preselectId]) pSel.value = preselectId;
         sSel.innerHTML = `<option value="">— No swap (just move player to team below) —</option>` + opts;
-        tSel.innerHTML = TEAMS_LIST.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+        tSel.innerHTML = getTeamsList().map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
         const syncTrade = () => {
           const pA = map[pSel.value] || {};
           const swapId = sSel.value;
@@ -570,6 +619,30 @@
         adminModal.style.display = 'flex';
       };
       document.getElementById('coblAdminClose').onclick = () => { adminModal.style.display = 'none'; };
+      const renderSiteTeamRows = (teamsArr, teamMap) => {
+        const wrap = document.getElementById('coblSiteTeamsList');
+        const countEl = document.getElementById('coblTeamCount');
+        const renderRow = (t, idx) => {
+          const val = (teamMap && teamMap[t]) || t;
+          const label = t.includes(' - ') ? t.split(' - ')[0] : `Team ${idx + 1}`;
+          return `<div class="cobl-site-team-row" style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:#94a3b8;min-width:64px;">${esc(label)}</span><input class="cobl-site-team-input" data-team-orig="${esc(t)}" type="text" value="${esc(val)}" style="flex:1;padding:7px 10px;border-radius:7px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13px;"><button type="button" class="cobl-del-team-btn" style="padding:6px 9px;border-radius:6px;border:1px solid #ef4444;background:rgba(239,68,68,0.14);color:#fca5a5;font-size:11px;font-weight:700;cursor:pointer;">Del</button></div>`;
+        };
+        wrap.innerHTML = teamsArr.map((t, idx) => renderRow(t, idx)).join('');
+        const updateCount = () => {
+          if (countEl) countEl.textContent = wrap.querySelectorAll('.cobl-site-team-row').length;
+        };
+        updateCount();
+        wrap.querySelectorAll('.cobl-del-team-btn').forEach(btn => {
+          btn.onclick = () => {
+            const row = btn.closest('.cobl-site-team-row');
+            const name = row.querySelector('.cobl-site-team-input').value.trim() || 'this team';
+            if (!window.confirm(`Delete "${name}" from the active teams list?`)) return;
+            row.remove();
+            updateCount();
+          };
+        });
+      };
+
       const populateSitePane = async () => {
         const cfg = Object.assign({ seasonLabel: 'Season 3', teamNames: {} }, window.__coblSiteConfig || {});
         if (db) {
@@ -579,11 +652,20 @@
           } catch {}
         }
         document.getElementById('coblSiteSeason').value = cfg.seasonLabel || 'Season 3';
+        const baseTeams = (Array.isArray(cfg.teamsList) && cfg.teamsList.length)
+          ? cfg.teamsList.filter(t => t && t !== 'Undrafted / Trade Block')
+          : TEAMS_LIST.filter(t => t !== 'Undrafted / Trade Block');
+        renderSiteTeamRows(baseTeams, cfg.teamNames || {});
+      };
+
+      document.getElementById('coblAddTeamBtn').onclick = () => {
         const wrap = document.getElementById('coblSiteTeamsList');
-        wrap.innerHTML = TEAMS_LIST.filter(t => t !== 'Undrafted / Trade Block').map(t => {
-          const val = (cfg.teamNames && cfg.teamNames[t]) || t;
-          return `<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:#94a3b8;min-width:72px;">${esc(t.split(' - ')[0])}</span><input data-team-orig="${esc(t)}" type="text" value="${esc(val)}" style="flex:1;padding:7px 10px;border-radius:7px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:13px;"></div>`;
-        }).join('');
+        const currentInputs = [...wrap.querySelectorAll('.cobl-site-team-input')];
+        const nextNum = currentInputs.length + 1;
+        const newTeam = `Team ${nextNum} - New Team`;
+        const currentList = currentInputs.map(inp => inp.value.trim()).filter(Boolean);
+        currentList.push(newTeam);
+        renderSiteTeamRows(currentList, {});
       };
 
       const deletePlayerById = async (pid, msgElId) => {
@@ -649,18 +731,23 @@
         if (!isAdmin() || !db) return;
         const seasonLabel = document.getElementById('coblSiteSeason').value.trim() || 'Season 3';
         const teamNames = {};
-        document.querySelectorAll('#coblSiteTeamsList input[data-team-orig]').forEach(inp => {
+        const teamsList = [];
+        document.querySelectorAll('#coblSiteTeamsList .cobl-site-team-input').forEach(inp => {
           const orig = inp.getAttribute('data-team-orig');
           const val = inp.value.trim() || orig;
-          teamNames[orig] = val;
+          if (val) {
+            teamsList.push(val);
+            if (orig) teamNames[orig] = val;
+          }
         });
         try {
           await db.collection('siteSettings').doc('config').set({
             seasonLabel,
             teamNames,
+            teamsList,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
-          const cfg = { seasonLabel, teamNames };
+          const cfg = { seasonLabel, teamNames, teamsList };
           try { localStorage.setItem('cobl_site_config_v1', JSON.stringify(cfg)); } catch {}
           if (window.__coblApplySiteConfig) window.__coblApplySiteConfig(cfg);
           showMsg('Saved team names & season to backend!', true, 'coblAdminMsg');
@@ -784,6 +871,8 @@
           populatePlayers();
           document.body.classList.toggle('cobl-admin', isAdmin());
           if (adminBtn) adminBtn.style.display = isAdmin() ? 'inline-block' : 'none';
+          const dlBtnOn = document.getElementById('coblDownloadCsvBtn');
+          if (dlBtnOn) dlBtnOn.style.display = isAdmin() ? 'inline-block' : 'none';
           if (isAdmin()) {
             db.collection('pendingRegistrations').where('status', '==', 'pending').get()
               .then(s => { if (adminBtn && s.size) adminBtn.textContent = `Admin: Approvals (${s.size})`; })
@@ -795,8 +884,46 @@
           document.getElementById('coblEditPane').style.display = 'none';
           document.body.classList.remove('cobl-admin');
           if (adminBtn) adminBtn.style.display = 'none';
+          const dlBtnOff = document.getElementById('coblDownloadCsvBtn');
+          if (dlBtnOff) dlBtnOff.style.display = 'none';
         }
       });
+
+      const dlBtnEl = document.getElementById('coblDownloadCsvBtn');
+      if (dlBtnEl) {
+        dlBtnEl.onclick = () => {
+          if (!isAdmin()) return;
+          const map = getPlayersMap() || {};
+          const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+          const headers = ['ID','Name','Team','Number','Position','Rookie/Veteran','Classification','Jersey Name','Nickname','Availability','Bio'];
+          const rows = [headers.map(csvCell).join(',')];
+          Object.keys(map).sort((a,b) => (map[a].team||'').localeCompare(map[b].team||'', undefined, {numeric:true}) || (map[a].name||'').localeCompare(map[b].name||'')).forEach(id => {
+            const p = map[id] || {};
+            rows.push([
+              id,
+              p.name || '',
+              p.team || '',
+              p.number != null ? p.number : '',
+              p.position || '',
+              p.rookie ? 'Rookie' : 'Veteran',
+              p.classification || '',
+              p.jerseyName || '',
+              p.nickname || '',
+              p.availability || '',
+              p.bio || ''
+            ].map(csvCell).join(','));
+          });
+          const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'cobl-all-players-details.csv';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+      }
 
       document.getElementById('coblGoogleBtn').onclick = async () => {
         try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
@@ -821,6 +948,8 @@
         const pid = document.getElementById('coblPlayerSelect').value;
         const code = document.getElementById('coblClaimInput').value.trim().toUpperCase();
         const pos = document.getElementById('coblEditPos').value;
+        const rookie = document.getElementById('coblEditRookie').value === 'true';
+        const jerseyName = document.getElementById('coblEditJerseyName').value.trim();
         const nick = document.getElementById('coblEditNick').value.trim();
         const bio = document.getElementById('coblEditBio').value.trim();
         const existing = firestoreProfiles[pid];
@@ -836,10 +965,15 @@
           }
           const payload = {
             position: pos,
+            rookie: rookie,
+            jerseyName: jerseyName,
             nickname: nick,
             bio: bio,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           };
+          if (adminEditing) {
+            payload.classification = document.getElementById('coblEditClass').value.trim();
+          }
           if (!adminEditing) {
             payload.ownerUid = currentUser.uid;
             if (!existing || !existing.ownerUid) payload.claimCode = code;

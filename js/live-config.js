@@ -8,6 +8,10 @@
     if ('integerValue' in v) return Number(v.integerValue);
     if ('doubleValue' in v) return Number(v.doubleValue);
     if ('booleanValue' in v) return v.booleanValue;
+    if ('arrayValue' in v) {
+      const vals = (v.arrayValue && v.arrayValue.values) || [];
+      return vals.map(parseFsVal);
+    }
     if ('mapValue' in v) {
       const out = {};
       const fields = (v.mapValue && v.mapValue.fields) || {};
@@ -20,6 +24,9 @@
   function applyConfig(cfg){
     if (!cfg || typeof cfg !== 'object') return;
     window.__coblSiteConfig = cfg;
+    if (typeof window.__coblOnSiteConfig === 'function') {
+      try { window.__coblOnSiteConfig(cfg); } catch {}
+    }
     const teamMap = cfg.teamNames || {};
     const seasonLabel = cfg.seasonLabel && String(cfg.seasonLabel).trim();
 
