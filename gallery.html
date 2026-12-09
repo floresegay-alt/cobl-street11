@@ -184,7 +184,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     </div>
     <div id="galAdminAiGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
       <div>
-        <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Headline (Auto-filled or Manual)</label>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <label style="font-size:12px;color:#94a3b8;">Headline (Edits auto-sync caption &amp; narrative)</label>
+          <button type="button" id="galSyncFromHlBtn" style="padding:2px 8px;border-radius:5px;border:1px solid #38bdf8;background:rgba(56,189,248,0.14);color:#38bdf8;font-size:10px;font-weight:700;cursor:pointer;">Sync</button>
+        </div>
         <input id="galHeadlineInput" type="text" placeholder="Punchy headline (max 10 words)" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:15px;">
       </div>
       <div>
@@ -250,7 +253,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     <input type="hidden" id="galEditId">
     <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Action Type (Badge)</label>
     <input id="galEditAction" type="text" placeholder="e.g. Fast-break layup" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;font-size:15px;">
-    <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Headline</label>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <label style="font-size:12px;color:#94a3b8;">Headline (Edits auto-sync caption &amp; narrative)</label>
+      <button type="button" id="galEditSyncBtn" style="padding:2px 8px;border-radius:5px;border:1px solid #38bdf8;background:rgba(56,189,248,0.14);color:#38bdf8;font-size:10px;font-weight:700;cursor:pointer;">Sync from Headline</button>
+    </div>
     <input id="galEditHeadline" type="text" placeholder="Punchy headline" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;font-size:15px;">
     <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Short Caption</label>
     <input id="galEditShort" type="text" placeholder="One-sentence caption" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;font-size:15px;">
@@ -959,6 +965,91 @@ Return ONLY valid JSON with keys: headline (max 10 words), short_caption (one se
   document.getElementById('galCaptionInput')?.addEventListener('input', renderPreUploadPreview);
   document.getElementById('galNarrativeInput')?.addEventListener('input', renderPreUploadPreview);
   document.getElementById('galDisplayMode')?.addEventListener('change', renderPreUploadPreview);
+
+  async function rewriteFromHeadline(headlineText, thumbDataUrl){
+    const apiKey = (document.getElementById('galGeminiKey')?.value || '').trim() || (localStorage.getItem('cobl_gemini_key') || '');
+    if (!apiKey || !headlineText) return null;
+    const rosterText = await getRosterContext();
+    const prompt = `You are a professional basketball sports journalist. The editor updated the photo headline to:
+"${headlineText}"
+
+League Roster:
+${rosterText || 'Not available'}
+
+Update the short_caption and narrative so they match this exact edited headline (keep any player name, team, or action stated in the headline, active voice, energetic sports-media tone, no clichés).
+Return ONLY valid JSON with keys: short_caption (one sentence, max 25 words), narrative (2-4 sentences, 60-100 words), action_type.`;
+
+    const parts = [{ text: prompt }];
+    if (thumbDataUrl && thumbDataUrl.startsWith('data:image/')) {
+      parts.push({ inline_data: { mime_type: 'image/jpeg', data: thumbDataUrl.split(',')[1] } });
+    }
+    const reqBody = JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json' } });
+    let model = '';
+    try { model = localStorage.getItem('cobl_gemini_model') || 'gemini-2.5-flash'; } catch { model = 'gemini-2.5-flash'; }
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: reqBody }
+    );
+    if (!res.ok) return null;
+    const json = await res.json();
+    const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+    return JSON.parse(raw);
+  }
+
+  async function syncPanelFromHeadline(){
+    const hl = (document.getElementById('galHeadlineInput')?.value || '').trim();
+    const apiKey = (document.getElementById('galGeminiKey')?.value || '').trim();
+    if (!hl || !apiKey) return;
+    const syncBtn = document.getElementById('galSyncFromHlBtn');
+    if (syncBtn) { syncBtn.disabled = true; syncBtn.textContent = 'Syncing...'; }
+    try {
+      const inp = document.getElementById('galFileInput');
+      const file = inp && inp.files && inp.files[0];
+      let aiThumb = '';
+      if (file) {
+        const enc = await encodeHighRes(file);
+        aiThumb = enc.aiThumb;
+      }
+      const res = await rewriteFromHeadline(hl, aiThumb);
+      if (res) {
+        if (res.short_caption) document.getElementById('galCaptionInput').value = res.short_caption;
+        if (res.narrative) document.getElementById('galNarrativeInput').value = res.narrative;
+        if (res.action_type && document.getElementById('galAiGenBtn')) {
+          document.getElementById('galAiGenBtn').dataset.actionType = res.action_type;
+        }
+        renderPreUploadPreview();
+        showAdminMsg('Caption & narrative auto-updated from your edited headline!', true);
+      }
+    } catch {}
+    finally {
+      if (syncBtn) { syncBtn.disabled = false; syncBtn.textContent = 'Sync'; }
+    }
+  }
+
+  document.getElementById('galSyncFromHlBtn')?.addEventListener('click', syncPanelFromHeadline);
+  document.getElementById('galHeadlineInput')?.addEventListener('change', syncPanelFromHeadline);
+
+  async function syncEditModalFromHeadline(){
+    const hl = (document.getElementById('galEditHeadline')?.value || '').trim();
+    const lid = document.getElementById('galEditId')?.value;
+    if (!hl) return;
+    const syncBtn = document.getElementById('galEditSyncBtn');
+    if (syncBtn) { syncBtn.disabled = true; syncBtn.textContent = 'Syncing...'; }
+    try {
+      const p = livePhotos.find(x => x.liveId === lid);
+      const res = await rewriteFromHeadline(hl, (p && (p.thumb || p.src)) || '');
+      if (res) {
+        if (res.short_caption) document.getElementById('galEditShort').value = res.short_caption;
+        if (res.narrative) document.getElementById('galEditNarr').value = res.narrative;
+        if (res.action_type) document.getElementById('galEditAction').value = res.action_type;
+      }
+    } catch {}
+    finally {
+      if (syncBtn) { syncBtn.disabled = false; syncBtn.textContent = 'Sync from Headline'; }
+    }
+  }
+  document.getElementById('galEditSyncBtn')?.addEventListener('click', syncEditModalFromHeadline);
+  document.getElementById('galEditHeadline')?.addEventListener('change', syncEditModalFromHeadline);
 
   const aiBtn = document.getElementById('galAiGenBtn');
   if (aiBtn) {
