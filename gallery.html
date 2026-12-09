@@ -667,16 +667,18 @@ Return ONLY valid JSON with keys: headline (max 10 words), short_caption (one se
       const mRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
       if (mRes.ok) {
         const mJson = await mRes.json();
-        const found = (mJson.models || []).find(m =>
+        const valid = (mJson.models || []).filter(m =>
           Array.isArray(m.supportedGenerationMethods) &&
           m.supportedGenerationMethods.includes('generateContent') &&
-          /flash/i.test(m.name)
-        ) || (mJson.models || []).find(m =>
-          Array.isArray(m.supportedGenerationMethods) &&
-          m.supportedGenerationMethods.includes('generateContent')
+          !/tts|embedding|aqa|imagen|veo|lyria|audio|robotics|computer-use|gemma/i.test(m.name)
         );
-        if (found && found.name) {
-          res = await tryModel(found.name.replace(/^models\//, ''));
+        valid.sort((a, b) => {
+          const score = n => (/flash/i.test(n) ? 0 : /pro/i.test(n) ? 1 : 2) + (/preview|exp/i.test(n) ? 0.5 : 0);
+          return score(a.name) - score(b.name);
+        });
+        for (const m of valid.slice(0, 6)) {
+          res = await tryModel(m.name.replace(/^models\//, ''));
+          if (res.ok) break;
         }
       }
     }
