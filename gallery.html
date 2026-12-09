@@ -41,7 +41,7 @@
   .pcard:hover .shot img{transform:scale(1.03)}
 
   /* Top-Right Watermark in COBL x Street 11 Basketball Theme Colors */
-  .wm-badge{position:absolute;top:10px;right:10px;z-index:2;background:rgba(10,31,143,0.82);backdrop-filter:blur(4px);color:#fff;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:12px;letter-spacing:0.04em;padding:4px 10px;border-radius:6px;border:1px solid rgba(255,214,10,0.65);pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,0.35)}
+  .wm-badge{position:absolute;top:10px;right:10px;bottom:auto !important;height:auto !important;width:auto !important;display:inline-block !important;line-height:1.2 !important;z-index:2;background:rgba(10,31,143,0.82);backdrop-filter:blur(4px);color:#fff;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:12px;letter-spacing:0.04em;padding:4px 10px;border-radius:6px;border:1px solid rgba(255,214,10,0.65);pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,0.35)}
   .wm-badge .wx{color:var(--yellow)}
 
   .cap-outside{padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:rgba(15,22,51,0.88);border-left:3px solid var(--yellow);border-radius:10px;color:#f8fafc;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -212,12 +212,12 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
       <label style="font-size:11px;color:#cbd5e1;display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="galAutoAiCheck" checked> Auto-caption on upload</label>
     </div>
     <div id="galPreUploadWrap">
-      <div style="font-size:11px;font-weight:800;color:#facc15;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">Preview Before Upload (In-Photo Caption)</div>
+      <div style="font-size:11px;font-weight:800;color:#facc15;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">Preview Before Upload</div>
       <div id="galPreUploadGrid"></div>
     </div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <button type="button" id="galUploadBtn" style="padding:10px 18px;border-radius:8px;border:0;background:#facc15;color:#0b1330;font-weight:800;font-size:13px;cursor:pointer;">Upload High-Res to Live Gallery</button>
-      <span style="font-size:11px;color:#94a3b8;">Outputs up to 2048px Full-HD/2K &amp; auto-updates app and website immediately.</span>
+      <span style="font-size:11px;color:#94a3b8;">Outputs up to 2400px High-Res &amp; auto-updates app and website immediately.</span>
     </div>
   </div>
 
