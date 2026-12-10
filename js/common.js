@@ -321,7 +321,7 @@
     { id: 7, name: 'Team 7 - Team Aurum', short: 'Team Aurum', hex: '#eab308', logo: './img/teams/team-7.jpg', aliases: ['team 7', 'team aurum', 'aurum', 'gold'] },
     { id: 8, name: 'Team 8 - Greyhounds', short: 'Greyhounds', hex: '#64748b', logo: './img/teams/team-8.jpg', aliases: ['team 8', 'greyhounds', 'grayhounds', 'gray', 'grey'] },
     { id: 9, name: 'Team 9 - Kumpadres', short: 'Kumpadres', hex: '#0d9488', logo: './img/teams/team-9.jpg', aliases: ['team 9', 'kumpadres', 'teal'] },
-    { id: 10, name: 'Team 10 - Purple', short: 'Purple', hex: '#9333ea', logo: './img/teams/team-10.jpg', aliases: ['team 10', 'purple'] },
+    { id: 10, name: 'Team 10 - SAESL - Purple', short: 'SAESL', hex: '#9333ea', logo: './img/teams/team-10.jpg', aliases: ['team 10', 'saesl', 'purple'] },
     { id: 11, name: 'Team 11 - The Champs', short: 'The Champs', hex: '#991b1b', logo: './img/teams/team-11.jpg', aliases: ['team 11', 'the champs', 'champs', 'maroon'] }
   ];
 
