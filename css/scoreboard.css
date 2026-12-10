@@ -552,6 +552,8 @@ body.ctrl-body {
   color: #fff;
   background: #1e293b;
   transition: transform 0.08s ease, opacity 0.15s ease;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .btn:active { transform: scale(0.96); }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -783,4 +785,21 @@ body.ctrl-body {
     min-height: 44px;
     font-size: 13px;
   }
+}
+
+.ctrl-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.ctrl-row-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.ctrl-row-2 .btn-sm,
+.ctrl-row-4 .btn-sm {
+  min-height: 38px;
+  font-size: 12px;
+  padding: 6px 4px;
 }
