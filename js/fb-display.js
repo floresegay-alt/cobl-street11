@@ -11,7 +11,8 @@
     formatPeriod,
     playBuzzerSound,
     escapeHtml,
-    generateQrSvg
+    generateQrSvg,
+    matchCoblTeam
   } = window.COBLCommon;
 
   const {
@@ -111,8 +112,13 @@
   function renderTeamLogo(imgEl, badgeEl, name, logoUrl) {
     const initials = (String(name || 'T').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('') || 'T').toUpperCase();
     badgeEl.textContent = initials;
-    if (logoUrl && String(logoUrl).trim()) {
-      imgEl.src = logoUrl;
+    let resolved = logoUrl && String(logoUrl).trim() ? String(logoUrl).trim() : '';
+    if (!resolved && typeof matchCoblTeam === 'function') {
+      const matched = matchCoblTeam(name);
+      if (matched) resolved = matched.logo;
+    }
+    if (resolved) {
+      imgEl.src = resolved;
       imgEl.onload = () => { imgEl.classList.remove('hide'); badgeEl.classList.add('hide'); };
       imgEl.onerror = () => { imgEl.classList.add('hide'); badgeEl.classList.remove('hide'); };
     } else {
@@ -152,6 +158,12 @@
 
     document.getElementById('dispPossHome').classList.toggle('active', ic.possession === 'home');
     document.getElementById('dispPossAway').classList.toggle('active', ic.possession === 'away');
+    const cBtn = document.getElementById('dispClockToggleBtn');
+    if (cBtn) {
+      cBtn.textContent = currentState.clock.running ? 'Pause Clock' : 'Start Clock';
+      cBtn.classList.toggle('red', !!currentState.clock.running);
+      cBtn.classList.toggle('green', !currentState.clock.running);
+    }
 
     // Trigger buzzer if interpolated clock just hit 0 while running
     if (currentState.clock.running && ic.tenths === 0 && Date.now() - lastAutoBuzzedAt > 3000) {
@@ -204,6 +216,154 @@
     if (!currentState || !currentState.settings || currentState.settings.soundEnabled !== false) {
       playBuzzerSound(950);
     }
+  }
+
+
+  // 1-Phone On-Screen Controls Toggle & Actions
+  const ctrlToggleBtn = document.getElementById('dispToggleCtrlBtn');
+  let controlsOn = params.get('ctrl') === '1' || localStorage.getItem('cobl_disp_ctrl_on') === '1';
+  function applyControlsMode() {
+    document.body.classList.toggle('disp-controls-on', controlsOn);
+    if (ctrlToggleBtn) {
+      ctrlToggleBtn.classList.toggle('is-active', controlsOn);
+      ctrlToggleBtn.textContent = controlsOn ? 'Hide Controls' : '1-Phone Controls';
+    }
+  }
+  applyControlsMode();
+  if (ctrlToggleBtn) {
+    ctrlToggleBtn.addEventListener('click', () => {
+      controlsOn = !controlsOn;
+      localStorage.setItem('cobl_disp_ctrl_on', controlsOn ? '1' : '0');
+      applyControlsMode();
+    });
+  }
+
+  async function mutateDisplayState(mutator) {
+    if (!currentState) return;
+    const next = JSON.parse(JSON.stringify(currentState));
+    const ic = getInterpolatedClocks(next);
+    next.clock.tenths = ic.tenths;
+    next.clock.shotTenths = ic.shotTenths;
+    next.clock.syncedAt = Date.now();
+    mutator(next);
+    renderState(next);
+    try { await saveRoomState(roomCode, next); } catch (_) {}
+  }
+
+  document.querySelectorAll('[data-dscore]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const side = btn.getAttribute('data-dscore');
+      const delta = Number(btn.getAttribute('data-ddelta')) || 0;
+      mutateDisplayState((st) => {
+        st[side].score = Math.max(0, (Number(st[side].score) || 0) + delta);
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-dfoul]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const side = btn.getAttribute('data-dfoul');
+      const delta = Number(btn.getAttribute('data-ddelta')) || 0;
+      mutateDisplayState((st) => {
+        st[side].fouls = Math.max(0, (Number(st[side].fouls) || 0) + delta);
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-dto]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const side = btn.getAttribute('data-dto');
+      const delta = Number(btn.getAttribute('data-ddelta')) || 0;
+      const limit = (currentState && currentState.settings && currentState.settings.timeoutsPerHalf) || 3;
+      mutateDisplayState((st) => {
+        st[side].timeouts = Math.max(0, Math.min(limit, (Number(st[side].timeouts) || 0) + delta));
+      });
+    });
+  });
+
+  const dispClockToggleBtn = document.getElementById('dispClockToggleBtn');
+  if (dispClockToggleBtn) {
+    dispClockToggleBtn.addEventListener('click', () => {
+      mutateDisplayState((st) => {
+        const willRun = !st.clock.running;
+        st.clock.running = willRun;
+        st.clock.shotRunning = willRun && (st.settings?.shotClockEnabled !== false);
+      });
+    });
+  }
+  const dispShot24Btn = document.getElementById('dispShot24Btn');
+  if (dispShot24Btn) {
+    dispShot24Btn.addEventListener('click', () => {
+      mutateDisplayState((st) => {
+        st.clock.shotTenths = (Number(st.settings?.shotClockSeconds) || 24) * 10;
+      });
+    });
+  }
+  const dispShot14Btn = document.getElementById('dispShot14Btn');
+  if (dispShot14Btn) {
+    dispShot14Btn.addEventListener('click', () => {
+      mutateDisplayState((st) => {
+        st.clock.shotTenths = 140;
+      });
+    });
+  }
+  const dispPrevQtrBtn = document.getElementById('dispPrevQtrBtn');
+  if (dispPrevQtrBtn) {
+    dispPrevQtrBtn.addEventListener('click', () => {
+      mutateDisplayState((st) => {
+        st.clock.period = Math.max(1, (Number(st.clock.period) || 1) - 1);
+      });
+    });
+  }
+  const dispNextQtrBtn = document.getElementById('dispNextQtrBtn');
+  if (dispNextQtrBtn) {
+    dispNextQtrBtn.addEventListener('click', () => {
+      mutateDisplayState((st) => {
+        st.clock.period = Math.min(9, (Number(st.clock.period) || 1) + 1);
+      });
+    });
+  }
+  const dispPossToggleBtn = document.getElementById('dispPossToggleBtn');
+  if (dispPossToggleBtn) {
+    dispPossToggleBtn.addEventListener('click', () => {
+      mutateDisplayState((st) => {
+        st.clock.possession = st.clock.possession === 'home' ? 'away' : 'home';
+      });
+    });
+  }
+  const dispResetClockBtn = document.getElementById('dispResetClockBtn');
+  if (dispResetClockBtn) {
+    dispResetClockBtn.addEventListener('click', () => {
+      mutateDisplayState((st) => {
+        st.clock.running = false;
+        st.clock.shotRunning = false;
+        st.clock.tenths = (Number(st.settings?.quarterMinutes) || 10) * 600;
+        st.clock.shotTenths = (Number(st.settings?.shotClockSeconds) || 24) * 10;
+      });
+    });
+  }
+  const dispBuzzerBtn = document.getElementById('dispBuzzerBtn');
+  if (dispBuzzerBtn) {
+    dispBuzzerBtn.addEventListener('click', () => {
+      triggerBuzzer();
+      mutateDisplayState((st) => {
+        st.buzzerSeq = (Number(st.buzzerSeq) || 0) + 1;
+      });
+    });
+  }
+  const dispResetGameBtn = document.getElementById('dispResetGameBtn');
+  if (dispResetGameBtn) {
+    dispResetGameBtn.addEventListener('click', () => {
+      if (!confirm('Reset scores, fouls, timeouts, and clock to start a new game?')) return;
+      const def = createDefaultState(roomCode);
+      mutateDisplayState((st) => {
+        st.home.score = 0; st.home.fouls = 0; st.home.timeouts = st.settings?.timeoutsPerHalf || 3;
+        st.away.score = 0; st.away.fouls = 0; st.away.timeouts = st.settings?.timeoutsPerHalf || 3;
+        st.clock = def.clock;
+        st.clock.tenths = (Number(st.settings?.quarterMinutes) || 10) * 600;
+        st.clock.shotTenths = (Number(st.settings?.shotClockSeconds) || 24) * 10;
+      });
+    });
   }
 
   async function init() {

@@ -310,7 +310,49 @@
     return { toSvg };
   })();
 
+
+  const COBL_TEAMS = [
+    { id: 1, name: 'Team 1 - Green', short: 'Green', hex: '#16a34a', logo: './img/teams/team-1.jpg', aliases: ['team 1', 'green'] },
+    { id: 2, name: 'Team 2 - Pareng Bay', short: 'Pareng Bay', hex: '#1e293b', logo: './img/teams/team-2.jpg', aliases: ['team 2', 'pareng bay', 'pareng', 'black'] },
+    { id: 3, name: 'Team 3 - White Kingsmen', short: 'White Kingsmen', hex: '#cbd5e1', logo: './img/teams/team-3.jpg', aliases: ['team 3', 'white kingsmen', 'kingsmen', 'white'] },
+    { id: 4, name: 'Team 4 - Blue Lions', short: 'Blue Lions', hex: '#2563eb', logo: './img/teams/team-4.jpg', aliases: ['team 4', 'blue lions', 'lions', 'blue'] },
+    { id: 5, name: 'Team 5 - Orange', short: 'Orange', hex: '#ea580c', logo: './img/teams/team-5.jpg', aliases: ['team 5', 'orange'] },
+    { id: 6, name: 'Team 6 - Red Rebels', short: 'Red Rebels', hex: '#dc2626', logo: './img/teams/team-6.jpg', aliases: ['team 6', 'red rebels', 'rebels', 'red'] },
+    { id: 7, name: 'Team 7 - Team Aurum', short: 'Team Aurum', hex: '#eab308', logo: './img/teams/team-7.jpg', aliases: ['team 7', 'team aurum', 'aurum', 'gold'] },
+    { id: 8, name: 'Team 8 - Greyhounds', short: 'Greyhounds', hex: '#64748b', logo: './img/teams/team-8.jpg', aliases: ['team 8', 'greyhounds', 'grayhounds', 'gray', 'grey'] },
+    { id: 9, name: 'Team 9 - Kumpadres', short: 'Kumpadres', hex: '#0d9488', logo: './img/teams/team-9.jpg', aliases: ['team 9', 'kumpadres', 'teal'] },
+    { id: 10, name: 'Team 10 - Purple', short: 'Purple', hex: '#9333ea', logo: './img/teams/team-10.jpg', aliases: ['team 10', 'purple'] },
+    { id: 11, name: 'Team 11 - The Champs', short: 'The Champs', hex: '#991b1b', logo: './img/teams/team-11.jpg', aliases: ['team 11', 'the champs', 'champs', 'maroon'] }
+  ];
+
+  function matchCoblTeam(input) {
+    const q = String(input || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!q) return null;
+    // 1. Check explicit "team <num>" or "<num>" first (exact number match so 1 != 10/11)
+    const numMatch = q.match(/^(?:team\s*|t)?(\d{1,2})(?:\b|\s|-)/i);
+    if (numMatch) {
+      const id = Number(numMatch[1]);
+      const byId = COBL_TEAMS.find((t) => t.id === id);
+      if (byId) return byId;
+    }
+    // 2. Exact name / short / alias match
+    for (const t of COBL_TEAMS) {
+      if (q === t.name.toLowerCase() || q === t.short.toLowerCase()) return t;
+      if (t.aliases.some((a) => q === a)) return t;
+    }
+    // 3. Partial substring match (at least 3 chars, longest alias first)
+    if (q.length >= 3) {
+      for (const t of COBL_TEAMS) {
+        if (t.name.toLowerCase().includes(q) || t.short.toLowerCase().includes(q)) return t;
+        if (t.aliases.some((a) => a.length >= 3 && (q.includes(a) || a.includes(q)))) return t;
+      }
+    }
+    return null;
+  }
+
   global.COBLCommon = {
+    COBL_TEAMS,
+    matchCoblTeam,
     formatClock,
     formatShotClock,
     formatPeriod,

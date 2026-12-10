@@ -10,7 +10,9 @@
     formatClock,
     formatShotClock,
     formatPeriod,
-    escapeHtml
+    escapeHtml,
+    COBL_TEAMS,
+    matchCoblTeam
   } = window.COBLCommon;
 
   const {
@@ -550,10 +552,53 @@
     });
   }
 
+
+  // Populate COBL team autocomplete list
+  const teamsDatalist = document.getElementById('coblTeamsDatalist');
+  if (teamsDatalist && Array.isArray(COBL_TEAMS)) {
+    teamsDatalist.innerHTML = COBL_TEAMS.map((t) => `<option value="${escapeHtml(t.name)}"></option>`).join('');
+  }
+
+  function applyTeamNameAndAutoLogo(side, rawName) {
+    if (!currentState || !currentState[side]) return;
+    const clean = String(rawName || '').trim().slice(0, 28) || (side === 'home' ? 'HOME' : 'AWAY');
+    currentState[side].name = clean;
+    const matched = matchCoblTeam(clean);
+    const curLogo = String(currentState[side].logo || '');
+    const isCustomUploaded = curLogo.startsWith('data:image/');
+    if (matched) {
+      if (!isCustomUploaded) currentState[side].logo = matched.logo;
+      currentState[side].color = matched.hex;
+      const colorInp = document.getElementById(side === 'home' ? 'ctrlHomeColorInp' : 'ctrlAwayColorInp');
+      if (colorInp) colorInp.value = matched.hex;
+    } else if (!isCustomUploaded) {
+      currentState[side].logo = '';
+    }
+  }
+
+  ['home', 'away'].forEach((side) => {
+    const inp = document.getElementById(side === 'home' ? 'ctrlHomeNameInp' : 'ctrlAwayNameInp');
+    if (!inp) return;
+    let timer = null;
+    const syncTypedName = () => {
+      if (!requireAuth()) return;
+      applyTeamNameAndAutoLogo(side, inp.value);
+      commitState(false);
+    };
+    inp.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(syncTypedName, 250);
+    });
+    inp.addEventListener('change', () => {
+      clearTimeout(timer);
+      syncTypedName();
+    });
+  });
+
   document.getElementById('ctrlSaveHomeBtn').addEventListener('click', async () => {
     if (!requireAuth()) return;
     const logo = await readCompressedLogo(document.getElementById('ctrlHomeLogoFile'));
-    currentState.home.name = document.getElementById('ctrlHomeNameInp').value.trim().slice(0, 28) || 'HOME';
+    applyTeamNameAndAutoLogo('home', document.getElementById('ctrlHomeNameInp').value);
     currentState.home.color = document.getElementById('ctrlHomeColorInp').value;
     if (logo) currentState.home.logo = logo;
     commitState(false);
@@ -562,7 +607,7 @@
   document.getElementById('ctrlSaveAwayBtn').addEventListener('click', async () => {
     if (!requireAuth()) return;
     const logo = await readCompressedLogo(document.getElementById('ctrlAwayLogoFile'));
-    currentState.away.name = document.getElementById('ctrlAwayNameInp').value.trim().slice(0, 28) || 'AWAY';
+    applyTeamNameAndAutoLogo('away', document.getElementById('ctrlAwayNameInp').value);
     currentState.away.color = document.getElementById('ctrlAwayColorInp').value;
     if (logo) currentState.away.logo = logo;
     commitState(false);
