@@ -803,3 +803,56 @@ body.ctrl-body {
   font-size: 12px;
   padding: 6px 4px;
 }
+
+/* 1-Phone On-Screen Controls inside Display */
+.disp-inline-ctrl {
+  display: none;
+  gap: 0.45vh;
+}
+body.disp-controls-on .disp-inline-ctrl {
+  display: grid;
+}
+body.disp-controls-on .team-score {
+  font-size: clamp(72px, 16vw, 320px);
+}
+body.disp-controls-on .game-clock {
+  font-size: clamp(54px, 9.5vw, 195px);
+}
+body.disp-controls-on .shot-clock {
+  font-size: clamp(42px, 7vw, 145px);
+}
+body.disp-controls-on .disp-btn.is-active {
+  background: var(--gold);
+  color: #081028;
+  border-color: var(--gold);
+}
+.disp-ctrl-row-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4vw;
+}
+.disp-ctrl-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4vw;
+}
+.disp-cbtn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.7vh;
+  min-height: clamp(28px, 4.2vh, 48px);
+  padding: 0.35vh 0.3vw;
+  font-weight: 800;
+  font-size: clamp(11px, 1.05vw, 20px);
+  color: #fff;
+  background: #1e293b;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.disp-cbtn:active { transform: scale(0.96); }
+.disp-cbtn.blue { background: #2563eb; border-color: #3b82f6; }
+.disp-cbtn.red { background: #dc2626; border-color: #ef4444; }
+.disp-cbtn.green { background: #16a34a; border-color: #22c55e; }
+.disp-cbtn.gold { background: var(--gold); color: #081028; border-color: var(--gold); }
+.disp-cbtn.ghost { background: rgba(255, 255, 255, 0.1); }
