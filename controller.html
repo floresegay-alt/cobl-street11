@@ -253,7 +253,7 @@
         <div class="ctrl-row">
           <div class="ctrl-field" style="flex:2;">
             <label for="ctrlHomeNameInp">Team Name</label>
-            <input class="ctrl-input" id="ctrlHomeNameInp" type="text" maxlength="28" />
+            <input class="ctrl-input" id="ctrlHomeNameInp" type="text" maxlength="28" list="coblTeamsDatalist" placeholder="Type team name (auto-loads logo)" />
           </div>
           <div class="ctrl-field" style="flex:1;">
             <label for="ctrlHomeColorInp">Color</label>
@@ -272,7 +272,7 @@
         <div class="ctrl-row">
           <div class="ctrl-field" style="flex:2;">
             <label for="ctrlAwayNameInp">Team Name</label>
-            <input class="ctrl-input" id="ctrlAwayNameInp" type="text" maxlength="28" />
+            <input class="ctrl-input" id="ctrlAwayNameInp" type="text" maxlength="28" list="coblTeamsDatalist" placeholder="Type team name (auto-loads logo)" />
           </div>
           <div class="ctrl-field" style="flex:1;">
             <label for="ctrlAwayColorInp">Color</label>
@@ -382,6 +382,7 @@
         <div id="ctrlHistoryList" style="display:grid;gap:6px;font-size:13px;"></div>
       </div>
     </section>
+    <datalist id="coblTeamsDatalist"></datalist>
   </main>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
