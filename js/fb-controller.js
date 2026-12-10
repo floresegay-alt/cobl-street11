@@ -259,6 +259,10 @@
     document.getElementById('ctrlAwayFoulsVal').textContent = st.away.fouls;
     document.getElementById('ctrlHomeToVal').textContent = st.home.timeouts;
     document.getElementById('ctrlAwayToVal').textContent = st.away.timeouts;
+    const hfm = document.getElementById('ctrlHomeFoulsMain'); if (hfm) hfm.textContent = st.home.fouls;
+    const afm = document.getElementById('ctrlAwayFoulsMain'); if (afm) afm.textContent = st.away.fouls;
+    const htm = document.getElementById('ctrlHomeToMain'); if (htm) htm.textContent = st.home.timeouts;
+    const atm = document.getElementById('ctrlAwayToMain'); if (atm) atm.textContent = st.away.timeouts;
 
     document.getElementById('ctrlUndoBtn').disabled = !undoStack.length;
     document.getElementById('ctrlRedoBtn').disabled = !redoStack.length;
@@ -363,6 +367,15 @@
     syncClockSnapshot();
     currentState.clock.tenths += 10;
     commitState(false);
+  });
+  document.querySelectorAll('button[data-clock-adj]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!requireAuth()) return;
+      haptic(15);
+      syncClockSnapshot();
+      currentState.clock.tenths = Math.max(0, (currentState.clock.tenths || 0) + Number(btn.dataset.clockAdj));
+      commitState(false);
+    });
   });
   document.getElementById('ctrlClockResetBtn').addEventListener('click', () => {
     if (!requireAuth()) return;
