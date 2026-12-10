@@ -384,14 +384,25 @@
   }
 
 
-  // 6. League News & Stats Update Detector ONLY (ignores website/HTML/app code updates)
-  const LS_NEWS_SIG = 'cobl_league_news_sig_v1';
+  // 6. League News & Stats Content-Hash Detector (ignores GitHub Pages rebuilds/ETags)
+  const LS_NEWS_SIG = 'cobl_league_news_hash_v2';
+  const LS_NEWS_COOLDOWN = 'cobl_league_news_last_notif_v2';
 
-  async function fetchSignature(url) {
+  function hashStr(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+
+  async function fetchContentHash(url) {
     try {
-      const res = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+      const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) return '';
-      return res.headers.get('etag') || res.headers.get('last-modified') || res.headers.get('content-length') || '';
+      const body = await res.text();
+      return body ? hashStr(body) : '';
     } catch (_) {
       return '';
     }
@@ -399,9 +410,9 @@
 
   async function checkSiteOrNewsUpdate() {
     const [repSig, recapSig, statsSig] = await Promise.all([
-      fetchSignature('./data/league-report.json'),
-      fetchSignature('./data/game-recaps.json'),
-      fetchSignature('./season-stats.json')
+      fetchContentHash('./data/league-report.json'),
+      fetchContentHash('./data/game-recaps.json'),
+      fetchContentHash('./season-stats.json')
     ]);
     const combined = [repSig, recapSig, statsSig].join('|');
     if (!combined.replace(/\|/g, '')) return false;
@@ -413,6 +424,9 @@
     }
     if (prev !== combined) {
       localStorage.setItem(LS_NEWS_SIG, combined);
+      const lastNotif = Number(localStorage.getItem(LS_NEWS_COOLDOWN) || 0);
+      if (Date.now() - lastNotif < 30 * 60 * 1000) return false;
+      localStorage.setItem(LS_NEWS_COOLDOWN, String(Date.now()));
       showNewsAlertToast('COBLxStreet 11 League News Update', 'New league news, game recaps, or standings are live.');
       if (localStorage.getItem(LS_NOTIF_KEY) === '1' && 'Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
         navigator.serviceWorker.ready.then((reg) => {
@@ -434,8 +448,7 @@
     wireInstallButtons();
     if (isIOS && !isStandalone) showInstallBanner();
     checkWeeklyReportUpdate();
-    checkSiteOrNewsUpdate(false);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkSiteOrNewsUpdate(false); });
-    setInterval(() => checkSiteOrNewsUpdate(false), 3 * 60 * 1000);
+    checkSiteOrNewsUpdate();
+    setInterval(() => checkSiteOrNewsUpdate(), 15 * 60 * 1000);
   });
 })();
