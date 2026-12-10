@@ -56,86 +56,131 @@
     </nav>
 
     <!-- TAB 1: SCORE & CLOCK -->
-    <section id="tabMain" class="ctrl-tab-pane" style="display:grid;gap:12px;">
-      <!-- Clocks -->
+    <section id="tabMain" class="ctrl-tab-pane" style="display:grid;gap:10px;">
+      <div class="ctrl-live-grid">
+        <!-- 1. TOP: POINTS & FOULS (TIGHT TOGETHER) -->
+        <div class="ctrl-score-grid">
+          <div class="ctrl-team-box" id="ctrlHomeBox">
+            <div class="ctrl-team-head">
+              <span class="ctrl-team-title" id="ctrlHomeName">HOME</span>
+              <span class="ctrl-team-score" id="ctrlHomeScore">0</span>
+            </div>
+            <div class="ctrl-pts-3">
+              <button type="button" class="btn btn-blue" data-score="home" data-delta="1">+1</button>
+              <button type="button" class="btn btn-blue" data-score="home" data-delta="2">+2</button>
+              <button type="button" class="btn btn-blue" data-score="home" data-delta="3">+3</button>
+            </div>
+            <div class="ctrl-tight-row">
+              <div class="ctrl-mini-stat">
+                <span>Fouls: <strong id="ctrlHomeFoulsMain">0</strong></span>
+                <div class="ctrl-mini-btns">
+                  <button type="button" class="btn btn-ghost btn-sm" data-foul="home" data-delta="-1">-</button>
+                  <button type="button" class="btn btn-blue btn-sm" data-foul="home" data-delta="1">+F</button>
+                </div>
+              </div>
+              <div class="ctrl-tight-sub">
+                <button type="button" class="btn btn-ghost btn-sm" data-score="home" data-delta="-1">-1 Pt</button>
+                <div class="ctrl-mini-stat">
+                  <span>TO: <strong id="ctrlHomeToMain">3</strong></span>
+                  <div class="ctrl-mini-btns">
+                    <button type="button" class="btn btn-ghost btn-sm" data-to="home" data-delta="-1">-</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-to="home" data-delta="1">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ctrl-team-box" id="ctrlAwayBox">
+            <div class="ctrl-team-head">
+              <span class="ctrl-team-title" id="ctrlAwayName">AWAY</span>
+              <span class="ctrl-team-score" id="ctrlAwayScore">0</span>
+            </div>
+            <div class="ctrl-pts-3">
+              <button type="button" class="btn btn-red" data-score="away" data-delta="1">+1</button>
+              <button type="button" class="btn btn-red" data-score="away" data-delta="2">+2</button>
+              <button type="button" class="btn btn-red" data-score="away" data-delta="3">+3</button>
+            </div>
+            <div class="ctrl-tight-row">
+              <div class="ctrl-mini-stat">
+                <span>Fouls: <strong id="ctrlAwayFoulsMain">0</strong></span>
+                <div class="ctrl-mini-btns">
+                  <button type="button" class="btn btn-ghost btn-sm" data-foul="away" data-delta="-1">-</button>
+                  <button type="button" class="btn btn-red btn-sm" data-foul="away" data-delta="1">+F</button>
+                </div>
+              </div>
+              <div class="ctrl-tight-sub">
+                <button type="button" class="btn btn-ghost btn-sm" data-score="away" data-delta="-1">-1 Pt</button>
+                <div class="ctrl-mini-stat">
+                  <span>TO: <strong id="ctrlAwayToMain">3</strong></span>
+                  <div class="ctrl-mini-btns">
+                    <button type="button" class="btn btn-ghost btn-sm" data-to="away" data-delta="-1">-</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-to="away" data-delta="1">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. BELOW: GAME CLOCK & SHOT CLOCK -->
+        <div class="ctrl-card ctrl-clock-card">
+          <div class="ctrl-clock-readout">
+            <div>
+              <div style="font-size:11px;color:#94a3b8;font-weight:700;">GAME CLOCK • <span id="ctrlPeriodLbl">Q1</span></div>
+              <div class="ctrl-clock-big" id="ctrlClockVal">10:00</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px;color:#94a3b8;font-weight:700;">SHOT CLOCK</div>
+              <div class="ctrl-shot-big" id="ctrlShotVal">24</div>
+            </div>
+          </div>
+
+          <div class="ctrl-row">
+            <button type="button" class="btn btn-green btn-xl" id="ctrlClockToggleBtn" style="flex:2;">Start Clock</button>
+            <button type="button" class="btn btn-gold btn-xl" id="ctrlShot24Btn" style="flex:1;">24s</button>
+            <button type="button" class="btn btn-gold btn-xl" id="ctrlShot14Btn" style="flex:1;">14s</button>
+          </div>
+
+          <div class="ctrl-clock-nudge">
+            <button type="button" class="btn btn-ghost" data-clock-adj="-600">-1m</button>
+            <button type="button" class="btn btn-ghost" data-clock-adj="-100">-10s</button>
+            <button type="button" class="btn btn-ghost" id="ctrlClockMinus1Btn">-1s</button>
+            <button type="button" class="btn btn-ghost" id="ctrlClockPlus1Btn">+1s</button>
+            <button type="button" class="btn btn-ghost" data-clock-adj="100">+10s</button>
+            <button type="button" class="btn btn-ghost" data-clock-adj="600">+1m</button>
+          </div>
+
+          <div class="ctrl-row">
+            <button type="button" class="btn btn-red btn-sm" id="ctrlShotToggleBtn">Shot Start/Stop</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="ctrlPrevPeriodBtn">◀ Qtr</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="ctrlPossBtn">Poss: HOME</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="ctrlNextPeriodBtn">Qtr ▶</button>
+          </div>
+
+          <div class="ctrl-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="ctrlUndoBtn">↩ Undo</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="ctrlRedoBtn">↪ Redo</button>
+            <button type="button" class="btn btn-gold btn-sm" id="ctrlBuzzerBtn">🔔 Buzzer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. ALL SETTINGS / SET TIMER / UTILITY BELOW -->
       <div class="ctrl-card">
-        <div class="ctrl-clock-readout">
-          <div>
-            <div style="font-size:11px;color:#94a3b8;font-weight:700;">GAME CLOCK • <span id="ctrlPeriodLbl">Q1</span></div>
-            <div class="ctrl-clock-big" id="ctrlClockVal">10:00</div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-size:11px;color:#94a3b8;font-weight:700;">SHOT CLOCK</div>
-            <div class="ctrl-shot-big" id="ctrlShotVal">24</div>
-          </div>
-        </div>
-
+        <h3>Set Timer &amp; Quick Options</h3>
         <div class="ctrl-row">
-          <button type="button" class="btn btn-green" id="ctrlClockToggleBtn">Start Clock</button>
-          <button type="button" class="btn btn-ghost" id="ctrlClockMinus1Btn">-1s</button>
-          <button type="button" class="btn btn-ghost" id="ctrlClockPlus1Btn">+1s</button>
-          <button type="button" class="btn btn-ghost" id="ctrlClockResetBtn">Reset</button>
-        </div>
-
-        <div class="ctrl-row">
-          <input class="ctrl-input" id="ctrlSetClockInput" type="text" placeholder="MM:SS (e.g. 02:30)" style="flex:2;" />
+          <input class="ctrl-input" id="ctrlSetClockInput" type="text" placeholder="Set Timer MM:SS (e.g. 02:30)" style="flex:2;" />
           <button type="button" class="btn btn-blue" id="ctrlSetClockBtn" style="flex:1;">Set Time</button>
+          <button type="button" class="btn btn-ghost" id="ctrlClockResetBtn" style="flex:1;">Reset Clock</button>
         </div>
-
         <div class="ctrl-row">
-          <button type="button" class="btn btn-red" id="ctrlShotToggleBtn">Shot Start/Stop</button>
-          <button type="button" class="btn btn-gold" id="ctrlShot24Btn">Reset 24</button>
-          <button type="button" class="btn btn-gold" id="ctrlShot14Btn">Reset 14</button>
-        </div>
-
-        <div class="ctrl-row">
-          <button type="button" class="btn btn-ghost" id="ctrlPrevPeriodBtn">◀ Prev Qtr</button>
-          <button type="button" class="btn btn-ghost" id="ctrlPossBtn">Poss: HOME</button>
-          <button type="button" class="btn btn-ghost" id="ctrlNextPeriodBtn">Next Qtr ▶</button>
-        </div>
-      </div>
-
-      <!-- Scores -->
-      <div class="ctrl-score-grid">
-        <div class="ctrl-team-box" id="ctrlHomeBox">
-          <div class="ctrl-team-head">
-            <span class="ctrl-team-title" id="ctrlHomeName">HOME</span>
-            <span class="ctrl-team-score" id="ctrlHomeScore">0</span>
-          </div>
-          <select class="ctrl-select" id="ctrlHomeScorerSel" style="min-height:36px;font-size:13px;">
-            <option value="">Team Points (No Player)</option>
+          <select class="ctrl-select" id="ctrlHomeScorerSel" style="font-size:13px;">
+            <option value="">Home Scorer: Team</option>
           </select>
-          <div class="ctrl-pts-row">
-            <button type="button" class="btn btn-blue" data-score="home" data-delta="1">+1</button>
-            <button type="button" class="btn btn-blue" data-score="home" data-delta="2">+2</button>
-            <button type="button" class="btn btn-blue" data-score="home" data-delta="3">+3</button>
-            <button type="button" class="btn btn-ghost" data-score="home" data-delta="-1">-1</button>
-          </div>
-        </div>
-
-        <div class="ctrl-team-box" id="ctrlAwayBox">
-          <div class="ctrl-team-head">
-            <span class="ctrl-team-title" id="ctrlAwayName">AWAY</span>
-            <span class="ctrl-team-score" id="ctrlAwayScore">0</span>
-          </div>
-          <select class="ctrl-select" id="ctrlAwayScorerSel" style="min-height:36px;font-size:13px;">
-            <option value="">Team Points (No Player)</option>
+          <select class="ctrl-select" id="ctrlAwayScorerSel" style="font-size:13px;">
+            <option value="">Away Scorer: Team</option>
           </select>
-          <div class="ctrl-pts-row">
-            <button type="button" class="btn btn-red" data-score="away" data-delta="1">+1</button>
-            <button type="button" class="btn btn-red" data-score="away" data-delta="2">+2</button>
-            <button type="button" class="btn btn-red" data-score="away" data-delta="3">+3</button>
-            <button type="button" class="btn btn-ghost" data-score="away" data-delta="-1">-1</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Utility Actions -->
-      <div class="ctrl-card">
-        <div class="ctrl-row">
-          <button type="button" class="btn btn-ghost" id="ctrlUndoBtn">↩ Undo</button>
-          <button type="button" class="btn btn-ghost" id="ctrlRedoBtn">↪ Redo</button>
-          <button type="button" class="btn btn-gold" id="ctrlBuzzerBtn">🔔 Buzzer</button>
         </div>
         <div class="ctrl-row">
           <button type="button" class="btn btn-ghost" id="ctrlSwapBtn">⇄ Swap Sides</button>
