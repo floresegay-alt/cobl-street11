@@ -73,10 +73,10 @@ body.display-body.font-system { --font-display: system-ui, -apple-system, 'Segoe
 .display-shell {
   width: 100vw;
   height: 100vh;
-  padding: 1.6vh 2vw;
+  padding: 1vh 1.2vw;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  gap: 1.4vh;
+  gap: 1vh;
   position: relative;
 }
 .display-shell.is-buzzer {
@@ -145,8 +145,8 @@ body.display-body.font-system { --font-display: system-ui, -apple-system, 'Segoe
 /* Main 3-Column Scoreboard Grid */
 .disp-main {
   display: grid;
-  grid-template-columns: 1fr 0.92fr 1fr;
-  gap: 1.6vw;
+  grid-template-columns: 1fr 1.04fr 1fr;
+  gap: 1.1vw;
   min-height: 0;
 }
 
@@ -154,10 +154,10 @@ body.display-body.font-system { --font-display: system-ui, -apple-system, 'Segoe
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 1.8vh;
-  padding: 2vh 1.8vw;
+  padding: 1.2vh 1.2vw;
   display: grid;
   grid-template-rows: auto 1fr auto auto;
-  gap: 1.2vh;
+  gap: 0.8vh;
   position: relative;
   overflow: hidden;
 }
@@ -199,7 +199,7 @@ body.display-body.font-system { --font-display: system-ui, -apple-system, 'Segoe
 
 .team-name {
   font-family: var(--font-display);
-  font-size: clamp(22px, 3.4vw, 84px);
+  font-size: clamp(24px, 3.7vw, 92px);
   line-height: 1.02;
   text-transform: uppercase;
   letter-spacing: 0.06vw;
@@ -216,8 +216,8 @@ body.display-body.font-system { --font-display: system-ui, -apple-system, 'Segoe
 }
 .team-score {
   font-family: var(--font-display);
-  font-size: clamp(64px, 14.5vw, 310px);
-  line-height: 0.92;
+  font-size: clamp(92px, 21vw, 430px);
+  line-height: 0.84;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.1vw;
 }
@@ -314,26 +314,26 @@ body.display-body.font-system { --font-display: system-ui, -apple-system, 'Segoe
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 1.8vh;
-  padding: 2vh 1.4vw;
+  padding: 1.2vh 1vw;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 1.4vh;
+  gap: 1vh;
 }
 .game-clock-box {
   width: 100%;
   background: #02050f;
   border: 2px solid rgba(255, 214, 10, 0.42);
   border-radius: 1.4vh;
-  padding: 1.8vh 1vw;
+  padding: 1.2vh 0.8vw;
   text-align: center;
 }
 body.theme-light .game-clock-box { background: #0f172a; }
 .game-clock {
   font-family: var(--font-display);
-  font-size: clamp(48px, 8.6vw, 190px);
-  line-height: 0.95;
+  font-size: clamp(68px, 11.8vw, 250px);
+  line-height: 0.88;
   color: var(--gold);
   font-variant-numeric: tabular-nums;
 }
@@ -359,7 +359,7 @@ body.theme-light .game-clock-box { background: #0f172a; }
 }
 .period-badge {
   font-family: var(--font-display);
-  font-size: clamp(24px, 3.6vw, 80px);
+  font-size: clamp(30px, 4.4vw, 96px);
   padding: 0.8vh 2vw;
   border-radius: 1vh;
   background: var(--panel-2);
@@ -368,7 +368,7 @@ body.theme-light .game-clock-box { background: #0f172a; }
 }
 
 .shot-clock-box {
-  width: 72%;
+  width: 82%;
   background: #02050f;
   border: 2px solid rgba(239, 68, 68, 0.55);
   border-radius: 1.4vh;
@@ -385,8 +385,8 @@ body.theme-light .shot-clock-box { background: #0f172a; }
 }
 .shot-clock {
   font-family: var(--font-display);
-  font-size: clamp(36px, 6.2vw, 136px);
-  line-height: 0.98;
+  font-size: clamp(52px, 8.8vw, 185px);
+  line-height: 0.9;
   color: #ff4d4f;
   font-variant-numeric: tabular-nums;
 }
@@ -435,6 +435,7 @@ body.theme-light .shot-clock-box { background: #0f172a; }
  * ============================================================================ */
 body.ctrl-body {
   min-height: 100vh;
+  overflow-x: hidden;
   background: #060b19;
   color: #f8fafc;
   font-family: var(--font-body);
@@ -450,15 +451,15 @@ body.ctrl-body {
   background: rgba(11, 20, 48, 0.96);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(255, 214, 10, 0.25);
-  padding: 10px 14px;
+  padding: 8px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 .ctrl-title {
   font-weight: 900;
-  font-size: 15px;
+  font-size: 14px;
   color: var(--gold);
   letter-spacing: 0.4px;
 }
@@ -466,11 +467,12 @@ body.ctrl-body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 4px 9px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
 }
 .ctrl-status-dot {
   width: 8px;
@@ -482,23 +484,32 @@ body.ctrl-body {
 
 .ctrl-container {
   max-width: 680px;
+  width: 100%;
   margin: 0 auto;
-  padding: 12px;
+  padding: 10px;
   display: grid;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
+}
+.ctrl-container > *,
+.ctrl-tab-pane > *,
+.ctrl-live-grid > *,
+.ctrl-score-grid > * {
+  min-width: 0;
 }
 
 .ctrl-card {
   background: #0e1938;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 16px;
-  padding: 12px;
+  border-radius: 14px;
+  padding: 10px;
   display: grid;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
 }
 .ctrl-card h3 {
   margin: 0;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.7px;
@@ -508,17 +519,21 @@ body.ctrl-body {
 .ctrl-tabs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: 5px;
 }
 .ctrl-tab {
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: #0c1530;
   color: #cbd5e1;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
-  padding: 10px 6px;
-  border-radius: 12px;
+  padding: 8px 4px;
+  border-radius: 10px;
   cursor: pointer;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ctrl-tab.active {
   background: var(--gold);
@@ -528,11 +543,11 @@ body.ctrl-body {
 
 .btn {
   border: 0;
-  border-radius: 12px;
-  min-height: 46px;
-  padding: 10px 12px;
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 8px 10px;
   font-weight: 800;
-  font-size: 15px;
+  font-size: 14px;
   cursor: pointer;
   color: #fff;
   background: #1e293b;
@@ -549,34 +564,38 @@ body.ctrl-body {
 .ctrl-score-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
 }
 .ctrl-team-box {
   background: #091229;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px;
-  padding: 10px;
+  padding: 8px;
   display: grid;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
 }
 .ctrl-team-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
+  min-width: 0;
 }
 .ctrl-team-title {
   font-weight: 900;
-  font-size: 14px;
+  font-size: 13px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
 .ctrl-team-score {
   font-family: var(--font-display);
-  font-size: 38px;
+  font-size: 36px;
   line-height: 1;
   color: var(--gold);
+  flex-shrink: 0;
 }
 .ctrl-pts-row {
   display: grid;
@@ -591,7 +610,7 @@ body.ctrl-body {
   background: #050a18;
   border: 1px solid rgba(255, 214, 10, 0.35);
   border-radius: 12px;
-  padding: 10px 14px;
+  padding: 8px 12px;
 }
 .ctrl-clock-big {
   font-family: var(--font-display);
@@ -608,25 +627,27 @@ body.ctrl-body {
 
 .ctrl-row {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
-.ctrl-row > * { flex: 1; min-width: 72px; }
+.ctrl-row > * { flex: 1; min-width: 0; }
 
 .ctrl-input, .ctrl-select {
   width: 100%;
-  min-height: 44px;
+  min-height: 42px;
   background: #060b19;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 10px;
   color: #fff;
-  padding: 8px 12px;
-  font-size: 15px;
+  padding: 8px 10px;
+  font-size: 14px;
   font-weight: 600;
+  min-width: 0;
 }
 .ctrl-field {
   display: grid;
   gap: 5px;
+  min-width: 0;
 }
 .ctrl-field label {
   font-size: 12px;
@@ -636,7 +657,7 @@ body.ctrl-body {
 
 .roster-row {
   display: grid;
-  grid-template-columns: 52px 1fr auto auto auto;
+  grid-template-columns: 48px 1fr auto auto auto;
   gap: 6px;
   align-items: center;
   background: #091229;
@@ -654,8 +675,112 @@ body.ctrl-body {
   min-width: 0;
 }
 .btn-sm {
-  min-height: 36px;
-  padding: 6px 9px;
-  font-size: 12px;
+  min-height: 34px;
+  padding: 5px 7px;
+  font-size: 11px;
   border-radius: 8px;
+  white-space: nowrap;
+}
+
+/* Enhanced One-Thumb Controller Ergonomics */
+.btn-xl { min-height: 52px; font-size: 17px; font-weight: 900; padding: 8px 6px; }
+.ctrl-pts-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.ctrl-pts-3 .btn { min-height: 50px; padding: 6px 2px; font-size: 19px; font-weight: 900; }
+.ctrl-clock-nudge { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.ctrl-clock-nudge .btn { min-height: 38px; padding: 5px 2px; font-size: 12px; }
+
+.ctrl-live-grid {
+  display: grid;
+  gap: 10px;
+}
+.ctrl-tight-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+.ctrl-tight-sub {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px;
+  align-items: stretch;
+}
+.ctrl-mini-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  background: #060b19;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9px;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 0;
+}
+.ctrl-mini-stat strong { font-size: 14px; color: var(--gold); }
+.ctrl-mini-btns {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.ctrl-mini-stat .btn-sm {
+  min-height: 30px;
+  padding: 4px 7px;
+}
+
+/* Bigger Side-by-Side Layout when Phone is in Landscape */
+@media (orientation: landscape) and (min-width: 560px) {
+  .ctrl-header {
+    padding: 5px 12px;
+  }
+  .ctrl-container {
+    max-width: 100%;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .ctrl-tab {
+    padding: 6px;
+    font-size: 11px;
+  }
+  .ctrl-live-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: stretch;
+  }
+  .ctrl-team-box {
+    padding: 10px;
+    gap: 8px;
+  }
+  .ctrl-team-score {
+    font-size: 48px;
+  }
+  .ctrl-team-title {
+    font-size: 16px;
+  }
+  .ctrl-pts-3 .btn {
+    min-height: 58px;
+    font-size: 23px;
+  }
+  .ctrl-mini-stat {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .ctrl-mini-stat .btn-sm {
+    min-height: 34px;
+    padding: 4px 9px;
+    font-size: 12px;
+  }
+  .ctrl-clock-big {
+    font-size: 44px;
+  }
+  .ctrl-shot-big {
+    font-size: 36px;
+  }
+  .btn-xl {
+    min-height: 56px;
+    font-size: 19px;
+  }
+  .ctrl-clock-nudge .btn {
+    min-height: 44px;
+    font-size: 13px;
+  }
 }
