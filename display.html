@@ -19,6 +19,7 @@
       </div>
       <div class="disp-top-actions">
         <span class="disp-conn-dot" id="dispConnDot" title="Server Connection"></span>
+        <button type="button" class="disp-btn" id="dispToggleCtrlBtn">1-Phone Controls</button>
         <button type="button" class="disp-btn" id="dispToggleQrBtn">Hide QR</button>
         <button type="button" class="disp-btn" id="dispFullscreenBtn">Fullscreen (F11)</button>
       </div>
@@ -38,6 +39,20 @@
           <div class="team-score" id="dispHomeScore">0</div>
         </div>
 
+        <div class="disp-inline-ctrl">
+          <div class="disp-ctrl-row-4">
+            <button type="button" class="disp-cbtn blue" data-dscore="home" data-ddelta="1">+1</button>
+            <button type="button" class="disp-cbtn blue" data-dscore="home" data-ddelta="2">+2</button>
+            <button type="button" class="disp-cbtn blue" data-dscore="home" data-ddelta="3">+3</button>
+            <button type="button" class="disp-cbtn ghost" data-dscore="home" data-ddelta="-1">-1</button>
+          </div>
+          <div class="disp-ctrl-row-4">
+            <button type="button" class="disp-cbtn blue" data-dfoul="home" data-ddelta="1">+Foul</button>
+            <button type="button" class="disp-cbtn ghost" data-dfoul="home" data-ddelta="-1">-F</button>
+            <button type="button" class="disp-cbtn ghost" data-dto="home" data-ddelta="-1">-TO</button>
+            <button type="button" class="disp-cbtn ghost" data-dto="home" data-ddelta="1">+TO</button>
+          </div>
+        </div>
         <div class="team-meta-row">
           <div class="meta-box">
             <span class="meta-lbl">Team Fouls</span>
@@ -69,6 +84,23 @@
           <div class="shot-clock-lbl">Shot Clock</div>
           <div class="shot-clock" id="dispShotClock">24</div>
         </div>
+        <div class="disp-inline-ctrl" style="width:100%;">
+          <div class="disp-ctrl-row-3">
+            <button type="button" class="disp-cbtn green" id="dispClockToggleBtn" style="grid-column:span 2;">Start Clock</button>
+            <button type="button" class="disp-cbtn gold" id="dispShot24Btn">24s</button>
+          </div>
+          <div class="disp-ctrl-row-4">
+            <button type="button" class="disp-cbtn gold" id="dispShot14Btn">14s</button>
+            <button type="button" class="disp-cbtn ghost" id="dispPrevQtrBtn">◀ Qtr</button>
+            <button type="button" class="disp-cbtn ghost" id="dispNextQtrBtn">Qtr ▶</button>
+            <button type="button" class="disp-cbtn ghost" id="dispPossToggleBtn">Poss ⇄</button>
+          </div>
+          <div class="disp-ctrl-row-3">
+            <button type="button" class="disp-cbtn ghost" id="dispResetClockBtn">Reset Clk</button>
+            <button type="button" class="disp-cbtn gold" id="dispBuzzerBtn">🔔 Buzzer</button>
+            <button type="button" class="disp-cbtn red" id="dispResetGameBtn">Reset All</button>
+          </div>
+        </div>
       </section>
 
       <!-- AWAY TEAM -->
@@ -83,6 +115,20 @@
           <div class="team-score" id="dispAwayScore">0</div>
         </div>
 
+        <div class="disp-inline-ctrl">
+          <div class="disp-ctrl-row-4">
+            <button type="button" class="disp-cbtn red" data-dscore="away" data-ddelta="1">+1</button>
+            <button type="button" class="disp-cbtn red" data-dscore="away" data-ddelta="2">+2</button>
+            <button type="button" class="disp-cbtn red" data-dscore="away" data-ddelta="3">+3</button>
+            <button type="button" class="disp-cbtn ghost" data-dscore="away" data-ddelta="-1">-1</button>
+          </div>
+          <div class="disp-ctrl-row-4">
+            <button type="button" class="disp-cbtn red" data-dfoul="away" data-ddelta="1">+Foul</button>
+            <button type="button" class="disp-cbtn ghost" data-dfoul="away" data-ddelta="-1">-F</button>
+            <button type="button" class="disp-cbtn ghost" data-dto="away" data-ddelta="-1">-TO</button>
+            <button type="button" class="disp-cbtn ghost" data-dto="away" data-ddelta="1">+TO</button>
+          </div>
+        </div>
         <div class="team-meta-row">
           <div class="meta-box">
             <span class="meta-lbl">Team Fouls</span>
