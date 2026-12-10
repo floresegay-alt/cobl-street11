@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>COBL Scoreboard — Controller</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#0b1430" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/scoreboard.css" />
+</head>
+<body class="ctrl-body">
+  <!-- Sticky Header -->
+  <header class="ctrl-header">
+    <div>
+      <div class="ctrl-title">COBL SCOREBOARD</div>
+      <div style="font-size:11px;color:#94a3b8;">Room: <strong id="ctrlHeaderRoom">------</strong></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" class="btn btn-ghost btn-sm" id="ctrlSwitchRoomBtn">Room</button>
+      <div class="ctrl-status" id="ctrlStatus">
+        <span class="ctrl-status-dot"></span>
+        <span id="ctrlStatusText">Connecting…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="ctrl-container">
+    <!-- Room Join / PIN Card -->
+    <section class="ctrl-card" id="ctrlJoinCard">
+      <h3>Join Court Room</h3>
+      <div class="ctrl-row">
+        <div class="ctrl-field">
+          <label for="ctrlRoomInput">6-Digit Room Code</label>
+          <input class="ctrl-input" id="ctrlRoomInput" type="tel" maxlength="6" placeholder="e.g. 482910" />
+        </div>
+        <div class="ctrl-field">
+          <label for="ctrlPinInput">PIN (if locked)</label>
+          <input class="ctrl-input" id="ctrlPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Optional" />
+        </div>
+      </div>
+      <div class="ctrl-row">
+        <button type="button" class="btn btn-gold" id="ctrlJoinBtn">Connect to Court</button>
+      </div>
+      <div id="ctrlJoinMsg" style="font-size:12px;color:#fca5a5;"></div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="ctrl-tabs">
+      <button type="button" class="ctrl-tab active" data-tab="tabMain">Score &amp; Clock</button>
+      <button type="button" class="ctrl-tab" data-tab="tabFouls">Fouls &amp; Roster</button>
+      <button type="button" class="ctrl-tab" data-tab="tabTeams">Teams &amp; Theme</button>
+      <button type="button" class="ctrl-tab" data-tab="tabSettings">Settings &amp; Export</button>
+    </nav>
+
+    <!-- TAB 1: SCORE & CLOCK -->
+    <section id="tabMain" class="ctrl-tab-pane" style="display:grid;gap:12px;">
+      <!-- Clocks -->
+      <div class="ctrl-card">
+        <div class="ctrl-clock-readout">
+          <div>
+            <div style="font-size:11px;color:#94a3b8;font-weight:700;">GAME CLOCK • <span id="ctrlPeriodLbl">Q1</span></div>
+            <div class="ctrl-clock-big" id="ctrlClockVal">10:00</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px;color:#94a3b8;font-weight:700;">SHOT CLOCK</div>
+            <div class="ctrl-shot-big" id="ctrlShotVal">24</div>
+          </div>
+        </div>
+
+        <div class="ctrl-row">
+          <button type="button" class="btn btn-green" id="ctrlClockToggleBtn">Start Clock</button>
+          <button type="button" class="btn btn-ghost" id="ctrlClockMinus1Btn">-1s</button>
+          <button type="button" class="btn btn-ghost" id="ctrlClockPlus1Btn">+1s</button>
+          <button type="button" class="btn btn-ghost" id="ctrlClockResetBtn">Reset</button>
+        </div>
+
+        <div class="ctrl-row">
+          <input class="ctrl-input" id="ctrlSetClockInput" type="text" placeholder="MM:SS (e.g. 02:30)" style="flex:2;" />
+          <button type="button" class="btn btn-blue" id="ctrlSetClockBtn" style="flex:1;">Set Time</button>
+        </div>
+
+        <div class="ctrl-row">
+          <button type="button" class="btn btn-red" id="ctrlShotToggleBtn">Shot Start/Stop</button>
+          <button type="button" class="btn btn-gold" id="ctrlShot24Btn">Reset 24</button>
+          <button type="button" class="btn btn-gold" id="ctrlShot14Btn">Reset 14</button>
+        </div>
+
+        <div class="ctrl-row">
+          <button type="button" class="btn btn-ghost" id="ctrlPrevPeriodBtn">◀ Prev Qtr</button>
+          <button type="button" class="btn btn-ghost" id="ctrlPossBtn">Poss: HOME</button>
+          <button type="button" class="btn btn-ghost" id="ctrlNextPeriodBtn">Next Qtr ▶</button>
+        </div>
+      </div>
+
+      <!-- Scores -->
+      <div class="ctrl-score-grid">
+        <div class="ctrl-team-box" id="ctrlHomeBox">
+          <div class="ctrl-team-head">
+            <span class="ctrl-team-title" id="ctrlHomeName">HOME</span>
+            <span class="ctrl-team-score" id="ctrlHomeScore">0</span>
+          </div>
+          <select class="ctrl-select" id="ctrlHomeScorerSel" style="min-height:36px;font-size:13px;">
+            <option value="">Team Points (No Player)</option>
+          </select>
+          <div class="ctrl-pts-row">
+            <button type="button" class="btn btn-blue" data-score="home" data-delta="1">+1</button>
+            <button type="button" class="btn btn-blue" data-score="home" data-delta="2">+2</button>
+            <button type="button" class="btn btn-blue" data-score="home" data-delta="3">+3</button>
+            <button type="button" class="btn btn-ghost" data-score="home" data-delta="-1">-1</button>
+          </div>
+        </div>
+
+        <div class="ctrl-team-box" id="ctrlAwayBox">
+          <div class="ctrl-team-head">
+            <span class="ctrl-team-title" id="ctrlAwayName">AWAY</span>
+            <span class="ctrl-team-score" id="ctrlAwayScore">0</span>
+          </div>
+          <select class="ctrl-select" id="ctrlAwayScorerSel" style="min-height:36px;font-size:13px;">
+            <option value="">Team Points (No Player)</option>
+          </select>
+          <div class="ctrl-pts-row">
+            <button type="button" class="btn btn-red" data-score="away" data-delta="1">+1</button>
+            <button type="button" class="btn btn-red" data-score="away" data-delta="2">+2</button>
+            <button type="button" class="btn btn-red" data-score="away" data-delta="3">+3</button>
+            <button type="button" class="btn btn-ghost" data-score="away" data-delta="-1">-1</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Utility Actions -->
+      <div class="ctrl-card">
+        <div class="ctrl-row">
+          <button type="button" class="btn btn-ghost" id="ctrlUndoBtn">↩ Undo</button>
+          <button type="button" class="btn btn-ghost" id="ctrlRedoBtn">↪ Redo</button>
+          <button type="button" class="btn btn-gold" id="ctrlBuzzerBtn">🔔 Buzzer</button>
+        </div>
+        <div class="ctrl-row">
+          <button type="button" class="btn btn-ghost" id="ctrlSwapBtn">⇄ Swap Sides</button>
+          <button type="button" class="btn btn-red" id="ctrlResetGameBtn">Reset Game</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FOULS & ROSTER -->
+    <section id="tabFouls" class="ctrl-tab-pane hide" style="display:grid;gap:12px;">
+      <div class="ctrl-score-grid">
+        <div class="ctrl-card">
+          <h3 id="ctrlFoulsHomeTitle">HOME Fouls &amp; TO</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Team Fouls: <strong id="ctrlHomeFoulsVal">0</strong></span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-ghost btn-sm" data-foul="home" data-delta="-1">-</button>
+              <button type="button" class="btn btn-blue btn-sm" data-foul="home" data-delta="1">+Foul</button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Timeouts: <strong id="ctrlHomeToVal">3</strong></span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-ghost btn-sm" data-to="home" data-delta="-1">-TO</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-to="home" data-delta="1">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-card">
+          <h3 id="ctrlFoulsAwayTitle">AWAY Fouls &amp; TO</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Team Fouls: <strong id="ctrlAwayFoulsVal">0</strong></span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-ghost btn-sm" data-foul="away" data-delta="-1">-</button>
+              <button type="button" class="btn btn-red btn-sm" data-foul="away" data-delta="1">+Foul</button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Timeouts: <strong id="ctrlAwayToVal">3</strong></span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-ghost btn-sm" data-to="away" data-delta="-1">-TO</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-to="away" data-delta="1">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3>Home Roster (Jersey #, Name, Pts, Fouls)</h3>
+          <button type="button" class="btn btn-gold btn-sm" id="ctrlAddHomePlayerBtn">+ Player</button>
+        </div>
+        <div id="ctrlHomeRosterList" style="display:grid;gap:6px;"></div>
+      </div>
+
+      <div class="ctrl-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3>Away Roster (Jersey #, Name, Pts, Fouls)</h3>
+          <button type="button" class="btn btn-gold btn-sm" id="ctrlAddAwayPlayerBtn">+ Player</button>
+        </div>
+        <div id="ctrlAwayRosterList" style="display:grid;gap:6px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TEAMS & THEME -->
+    <section id="tabTeams" class="ctrl-tab-pane hide" style="display:grid;gap:12px;">
+      <div class="ctrl-card">
+        <h3>Home Team</h3>
+        <div class="ctrl-row">
+          <div class="ctrl-field" style="flex:2;">
+            <label for="ctrlHomeNameInp">Team Name</label>
+            <input class="ctrl-input" id="ctrlHomeNameInp" type="text" maxlength="28" />
+          </div>
+          <div class="ctrl-field" style="flex:1;">
+            <label for="ctrlHomeColorInp">Color</label>
+            <input class="ctrl-input" id="ctrlHomeColorInp" type="color" value="#2563eb" style="padding:4px;" />
+          </div>
+        </div>
+        <div class="ctrl-field">
+          <label for="ctrlHomeLogoFile">Upload Logo (Offline Data URL)</label>
+          <input class="ctrl-input" id="ctrlHomeLogoFile" type="file" accept="image/*" />
+        </div>
+        <button type="button" class="btn btn-blue" id="ctrlSaveHomeBtn">Save Home Team</button>
+      </div>
+
+      <div class="ctrl-card">
+        <h3>Away Team</h3>
+        <div class="ctrl-row">
+          <div class="ctrl-field" style="flex:2;">
+            <label for="ctrlAwayNameInp">Team Name</label>
+            <input class="ctrl-input" id="ctrlAwayNameInp" type="text" maxlength="28" />
+          </div>
+          <div class="ctrl-field" style="flex:1;">
+            <label for="ctrlAwayColorInp">Color</label>
+            <input class="ctrl-input" id="ctrlAwayColorInp" type="color" value="#dc2626" style="padding:4px;" />
+          </div>
+        </div>
+        <div class="ctrl-field">
+          <label for="ctrlAwayLogoFile">Upload Logo (Offline Data URL)</label>
+          <input class="ctrl-input" id="ctrlAwayLogoFile" type="file" accept="image/*" />
+        </div>
+        <button type="button" class="btn btn-red" id="ctrlSaveAwayBtn">Save Away Team</button>
+      </div>
+
+      <div class="ctrl-card">
+        <h3>Display Theme &amp; Font</h3>
+        <div class="ctrl-row">
+          <div class="ctrl-field">
+            <label for="ctrlThemeSel">Theme</label>
+            <select class="ctrl-select" id="ctrlThemeSel">
+              <option value="dark">Dark Arena</option>
+              <option value="light">Light High-Contrast</option>
+              <option value="team">Team Colors</option>
+            </select>
+          </div>
+          <div class="ctrl-field">
+            <label for="ctrlFontSel">Scoreboard Font</label>
+            <select class="ctrl-select" id="ctrlFontSel">
+              <option value="anton">Impact / Anton</option>
+              <option value="oswald">Oswald Condensed</option>
+              <option value="system">Clean Sans</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS, PIN & HISTORY -->
+    <section id="tabSettings" class="ctrl-tab-pane hide" style="display:grid;gap:12px;">
+      <div class="ctrl-card">
+        <h3>Game Rules &amp; Clock Settings</h3>
+        <div class="ctrl-row">
+          <div class="ctrl-field">
+            <label for="ctrlQtrPresetSel">Quarter Length Preset</label>
+            <select class="ctrl-select" id="ctrlQtrPresetSel">
+              <option value="10">FIBA (10 min)</option>
+              <option value="12">NBA (12 min)</option>
+              <option value="8">Youth / 8 min</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="ctrl-field">
+            <label for="ctrlQtrCustomInp">Minutes</label>
+            <input class="ctrl-input" id="ctrlQtrCustomInp" type="number" min="1" max="30" value="10" />
+          </div>
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-field">
+            <label for="ctrlTimeoutLimitInp">Timeouts per Team</label>
+            <input class="ctrl-input" id="ctrlTimeoutLimitInp" type="number" min="1" max="7" value="3" />
+          </div>
+          <div class="ctrl-field">
+            <label for="ctrlFoulLimitSel">Player Foul Limit</label>
+            <select class="ctrl-select" id="ctrlFoulLimitSel">
+              <option value="5">5 Fouls (FIBA)</option>
+              <option value="6">6 Fouls (NBA)</option>
+            </select>
+          </div>
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-field">
+            <label for="ctrlShotSecInp">Shot Clock (sec)</label>
+            <input class="ctrl-input" id="ctrlShotSecInp" type="number" min="5" max="45" value="24" />
+          </div>
+          <div class="ctrl-field">
+            <label for="ctrlShotEnabledSel">Shot Clock</label>
+            <select class="ctrl-select" id="ctrlShotEnabledSel">
+              <option value="1">Enabled (24 / 14s)</option>
+              <option value="0">Disabled</option>
+            </select>
+          </div>
+          <div class="ctrl-field">
+            <label for="ctrlSoundSel">Display Buzzer Sound</label>
+            <select class="ctrl-select" id="ctrlSoundSel">
+              <option value="1">Sound On</option>
+              <option value="0">Muted</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-gold" id="ctrlSaveSettingsBtn">Save Rules</button>
+      </div>
+
+      <div class="ctrl-card">
+        <h3>Controller Security (Optional PIN)</h3>
+        <div class="ctrl-row">
+          <input class="ctrl-input" id="ctrlNewPinInp" type="tel" maxlength="6" placeholder="4-6 digit PIN (blank = unlock)" />
+          <button type="button" class="btn btn-ghost" id="ctrlSetPinBtn">Set PIN</button>
+        </div>
+      </div>
+
+      <div class="ctrl-card">
+        <h3>Game History &amp; Box Score Export</h3>
+        <div class="ctrl-row">
+          <button type="button" class="btn btn-blue" id="ctrlSaveHistoryBtn">Save Game to History</button>
+          <button type="button" class="btn btn-ghost" id="ctrlExportCsvBtn">Export CSV</button>
+          <button type="button" class="btn btn-ghost" id="ctrlExportPdfBtn">Print / PDF</button>
+        </div>
+        <div id="ctrlHistoryList" style="display:grid;gap:6px;font-size:13px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+  <script src="./js/common.js"></script>
+  <script src="./js/fb-sync.js"></script>
+  <script src="./js/fb-controller.js"></script>
+</body>
+</html>

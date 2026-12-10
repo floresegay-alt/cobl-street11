@@ -1,158 +1,44 @@
-/* COBL x Street 11 — Service Worker (v1.0.0)
- * Strategy:
- *   - Core HTML/JS/Icon shell: Cache-first with background refresh
- *   - Weekly JSON feeds (league-report, season-stats, schedule, teams, games, players):
- *     Network-first so online users get fresh stats immediately and offline users
- *     still see the last cached report, standings, and schedule.
- */
-const CACHE_VERSION = 'cobl-s11-v1.0.6';
-const SHELL_CACHE = `${CACHE_VERSION}-shell`;
-const DATA_CACHE = `${CACHE_VERSION}-data`;
-
-const SHELL_ASSETS = [
-  './',
-  './index.html',
-  './standings.html',
-  './teams.html',
-  './players.html',
-  './schedule.html',
-  './results.html',
-  './season.html',
-  './gallery.html',
+/* COBL Zero-Install Scoreboard Service Worker */
+const CACHE_NAME = 'cobl-fb-scoreboard-v1';
+const APP_SHELL = [
+  './controller.html',
+  './display.html',
+  './css/scoreboard.css',
+  './js/common.js',
+  './js/fb-sync.js',
+  './js/fb-controller.js',
+  './js/fb-display.js',
   './manifest.webmanifest',
-  './js/app-shell.js',
-  './js/tracker.js',
   './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
-];
-
-const DATA_PATHS = [
-  'data/league-report.json',
-  'season-stats.json',
-  'schedule.json',
-  'teams.json',
-  'data/games.json',
-  'data/players.json',
-  'data/game-recaps.json',
-  'data/photos.json',
-  'data/rookies.json'
+  './icons/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((k) => !k.startsWith(CACHE_VERSION))
-          .map((k) => caches.delete(k))
-      )
-    )
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
-});
-
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
 });
 
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-
-  const url = new URL(req.url);
+  const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-
-  const isDataFeed = DATA_PATHS.some((p) => url.pathname.endsWith('/' + p) || url.pathname.endsWith(p));
-
-  // Network-first for JSON data feeds (last report, standings, schedule available offline)
-  if (isDataFeed) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(DATA_CACHE).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(req))
-    );
-    return;
-  }
-
-  // Network-first for HTML navigation so page updates appear quickly, falling back to cache offline
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
-    );
-    return;
-  }
-
-  // Stale-while-revalidate for JS, CSS, and icons
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
-  );
-});
-
-// Web Push notification handler (weekly reports & game-day alerts)
-self.addEventListener('push', (event) => {
-  let payload = {
-    title: 'COBL x Street 11 Update',
-    body: 'New weekly League Report or game-day update is live!',
-    url: './index.html'
-  };
-  try {
-    if (event.data) payload = Object.assign(payload, event.data.json());
-  } catch (_) {}
-
-  event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: './icons/icon-192.png',
-      badge: './icons/icon-192.png',
-      data: { url: payload.url || './index.html' }
-    })
-  );
-});
-
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || './index.html';
-  event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
-      for (const client of clients) {
-        if (client.url.includes(targetUrl) && 'focus' in client) return client.focus();
-      }
-      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
-    })
+    fetch(event.request)
+      .then((res) => {
+        if (event.request.method === 'GET' && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

@@ -1,35 +1,25 @@
 {
-  "name": "COBLxStreet 11 Basketball",
-  "short_name": "COBLxStreet 11",
-  "description": "Official COBL x Street 11 Season 3 league news, standings, teams, players, and game schedules.",
-  "start_url": "./index.html",
+  "name": "COBL Scoreboard Controller",
+  "short_name": "COBL Board",
+  "description": "Zero-Install COBL Basketball Scoreboard Controller & Display PWA",
+  "start_url": "./controller.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#06116b",
-  "theme_color": "#06116b",
-  "categories": [
-    "sports",
-    "news"
-  ],
+  "orientation": "portrait",
+  "background_color": "#060b19",
+  "theme_color": "#0b1430",
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ]
 }
