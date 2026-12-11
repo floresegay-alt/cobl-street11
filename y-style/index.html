@@ -73,7 +73,8 @@ nav a:hover{border-color:var(--gold)}
 .pd{display:grid;gap:18px}
 .zoom{overflow:hidden;border-radius:12px;cursor:zoom-in}
 .zoom svg{display:block;width:100%;transition:transform .3s}
-.zoom:hover svg{transform:scale(1.6)}
+.zoom img{transition:transform .3s}
+.zoom:hover svg,.zoom:hover img{transform:scale(1.6)}
 .opts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .opts button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 14px;cursor:pointer}
 .opts button[aria-pressed=true]{border-color:var(--btn);background:var(--blush);color:var(--ink)}
@@ -126,7 +127,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <blockquote>“The Lumi studs are light enough to forget I’m wearing them.” <br><small>Mei L.</small></blockquote>
 <blockquote>“Packaging was lovely and the ring fit perfectly with the size guide.” <br><small>Andrea R.</small></blockquote>
 <blockquote>“My go-to gift shop now. Fast delivery too.” <br><small>Priya S.</small></blockquote></div></section>
-<section class="sec wrap" id="studio"><h2>Photo studio</h2><p style="max-width:56ch;color:var(--muted)">Upload a product photo. It is levelled, brightened, sharpened, cropped and exported at up to 2400 px, all in your browser.</p><div class="stu"><div class="ctl"><input class="vh" id="pf" type="file" accept="image/*"><label class="btn" for="pf" style="cursor:pointer">Choose photo</label><select id="sc" aria-label="Crop"><option value="1">Square 1:1</option><option value="0.8">Portrait 4:5</option><option value="orig">Original shape</option></select><select id="sl" aria-label="Size"><option value="2400">2400 px</option><option value="1600">1600 px</option><option value="1000">1000 px</option></select><select id="sf" aria-label="Format"><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select><label>Enhance <input id="sk" type="range" min="0" max="100" value="70"></label></div><div class="pair"><figure><img id="bf" alt="Original photo"><figcaption>Original</figcaption></figure><figure><img id="out" alt="Enhanced photo"><figcaption id="info">Enhanced</figcaption></figure></div><div class="ctl"><button class="btn o" id="dl">Download</button><select id="sp" aria-label="Product"></select><button class="btn" id="sa">Use on product</button></div></div></section>
 <section class="sec wrap"><h2>Our story</h2><p style="max-width:60ch;color:var(--muted)">Y-Style began with one idea: jewellery that looks considered without costing a month’s pay. We design in small batches, choose skin-friendly materials and keep each piece simple enough to mix with what you already own.</p></section>
 <section class="nl"><div class="wrap"><h2>Join the list</h2><p>New drops and 10% off your first order.</p><form id="nlf"><input type="email" required placeholder="Email address" aria-label="Email address"><button class="btn">Subscribe</button></form></div></section>
 </main>
@@ -173,6 +173,7 @@ var P=[
 ["Layered Duo","Necklaces",72,0,"Rose","Rose gold vermeil","Two chains of different lengths, worn as one.",8,18]
 ].map(function(a,i){return{id:i,n:a[0],c:a[1],p:a[2],s:a[3],col:a[4],m:a[5],d:a[6],pop:a[7],nw:a[8],st:[12,3,0,20,9,4,15,8,2,11,6,10,18,5,2,14,7,9][i]}});
 var VAR={Rings:["5","6","7","8","9"],Bracelets:["S 15cm","M 17cm","L 19cm"],Watches:["Leather strap","Mesh strap"]};
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function art(p,w){if(p.img)return '<img src="'+p.img+'" alt="'+p.n+'" style="width:100%;height:auto;display:block;aspect-ratio:1/1;object-fit:cover">';var f=COL[p.col],g="#b8955a",h="";var c=p.c;
 if(c=="Earrings")h='<circle cx="75" cy="85" r="14" fill="'+f+'" stroke="'+g+'" stroke-width="3"/><circle cx="125" cy="85" r="14" fill="'+f+'" stroke="'+g+'" stroke-width="3"/><path d="M75 99v28M125 99v28" stroke="'+g+'" stroke-width="3"/><circle cx="75" cy="135" r="9" fill="'+f+'"/><circle cx="125" cy="135" r="9" fill="'+f+'"/>';
 else if(c=="Rings")h='<ellipse cx="100" cy="115" rx="34" ry="30" fill="none" stroke="'+g+'" stroke-width="9"/><circle cx="100" cy="80" r="11" fill="'+f+'" stroke="'+g+'" stroke-width="3"/>';
@@ -180,7 +181,8 @@ else if(c=="Bracelets")h='<ellipse cx="100" cy="100" rx="55" ry="42" fill="none"
 else if(c=="Bangles")h='<ellipse cx="100" cy="100" rx="56" ry="44" fill="none" stroke="'+g+'" stroke-width="12"/><ellipse cx="100" cy="100" rx="56" ry="44" fill="none" stroke="'+f+'" stroke-width="4"/>';
 else if(c=="Watches")h='<rect x="86" y="30" width="28" height="140" rx="8" fill="'+f+'" stroke="'+g+'" stroke-width="2"/><circle cx="100" cy="100" r="34" fill="#fff" stroke="'+g+'" stroke-width="5"/><path d="M100 100V80M100 100l14 8" stroke="#2b2b2e" stroke-width="3" stroke-linecap="round"/>';
 else h='<path d="M45 50Q100 175 155 50" fill="none" stroke="'+g+'" stroke-width="3"/><circle cx="100" cy="127" r="13" fill="'+f+'" stroke="'+g+'" stroke-width="3"/>';
-return '<svg viewBox="0 0 200 200" role="img" aria-label="'+p.n+' placeholder image"><rect width="200" height="200" fill="#f3e9df"/>'+h+'</svg>'}
+var im='<img src="images/'+slug(p.n)+'.jpg" alt="'+p.n+'" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block" onerror="this.remove()">';
+return '<div style="position:relative;width:100%;aspect-ratio:1/1;overflow:hidden"><svg viewBox="0 0 200 200" role="img" aria-label="'+p.n+' placeholder image"><rect width="200" height="200" fill="#f3e9df"/>'+h+'</svg>'+im+'</div>'}
 function $(i){return document.getElementById(i)}
 function money(v){var r=v*RATE[cur];return SYM[cur]+(cur=="PHP"?Math.round(r).toLocaleString():r.toFixed(2))}
 function price(p){return p.s?'<span class="sale">'+money(p.s)+'</span><s>'+money(p.p)+'</s>':money(p.p)}
@@ -236,26 +238,6 @@ document.onkeydown=function(e){if(e.key=="Escape"){$("po").classList.remove("on"
 $("nav").innerHTML=CATS.map(function(c){return'<a href="#shop-'+c.toLowerCase()+'">'+c+'</a>'}).join("");
 $("cats").innerHTML=CATS.map(function(c){var p=P.filter(function(x){return x.c==c})[0];return'<a class="cat" href="#shop-'+c.toLowerCase()+'">'+art(p)+'<div>'+c+'</div></a>'}).join("");
 fill("fc",CATS,"All");fill("fm",Array.from(new Set(P.map(function(p){return p.m}))),"Any");fill("fcl",Object.keys(COL),"Any");
-var SI=null;
-function enhance(c,k){var x=c.getContext('2d'),w=c.width,h=c.height,d=x.getImageData(0,0,w,h),a=d.data,hs=new Uint32Array(256),i,n=w*h,s=0,lo,hi;
-for(i=0;i<a.length;i+=4)hs[(a[i]*.299+a[i+1]*.587+a[i+2]*.114)|0]++;
-for(lo=0;lo<255;lo++){s+=hs[lo];if(s>n*.01)break}
-s=0;for(hi=255;hi>0;hi--){s+=hs[hi];if(s>n*.01)break}
-if(hi-lo<30){lo=0;hi=255}
-var sc=255/(hi-lo),sat=1+.12*k;
-for(i=0;i<a.length;i+=4){var r=a[i]+((a[i]-lo)*sc-a[i])*k,g=a[i+1]+((a[i+1]-lo)*sc-a[i+1])*k,b=a[i+2]+((a[i+2]-lo)*sc-a[i+2])*k,l=r*.299+g*.587+b*.114;a[i]=l+(r-l)*sat;a[i+1]=l+(g-l)*sat;a[i+2]=l+(b-l)*sat}
-var o=new Uint8ClampedArray(a),q=.35*k,y,xx,ch,p;
-for(y=1;y<h-1;y++)for(xx=1;xx<w-1;xx++)for(ch=0;ch<3;ch++){p=(y*w+xx)*4+ch;a[p]=o[p]*(1+4*q)-q*(o[p-4]+o[p+4]+o[p-w*4]+o[p+w*4])}
-x.putImageData(d,0,0)}
-function run(){if(!SI)return;var cr=$('sc').value,L=+$('sl').value,k=$('sk').value/100,ar=cr=='orig'?SI.width/SI.height:+cr,sw=SI.width,sh=SI.height,sx=0,sy=0;
-if(sw/sh>ar){var nw=sh*ar;sx=(sw-nw)/2;sw=nw}else{var nh=sw/ar;sy=(sh-nh)/2;sh=nh}
-L=Math.min(L,Math.round(Math.max(sw,sh)));var w=ar>=1?L:Math.round(L*ar),h=ar>=1?Math.round(L/ar):L,c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(SI,sx,sy,sw,sh,0,0,w,h);enhance(c,k);
-$('out').src=c.toDataURL($('sf').value,.92);$('info').textContent='Enhanced, '+w+' × '+h+' px'}
-$('pf').onchange=function(){var f=this.files[0];if(!f)return;var im=new Image();im.onload=function(){SI=im;$('bf').src=im.src;run()};im.src=URL.createObjectURL(f)};
-['sc','sl','sf','sk'].forEach(function(i){$(i).onchange=run});$('sk').oninput=run;
-$('sp').innerHTML=P.map(function(p){return'<option value="'+p.id+'">'+p.n+'</option>'}).join('');
-$('sa').onclick=function(){if(!$('out').src){tst('Choose a photo first');return}var p=P[+$('sp').value];p.img=$('out').src;tst('Photo added to '+p.n);home();if(!$('shop').classList.contains('hidden'))shop()};
-$('dl').onclick=function(){if(!$('out').src){tst('Choose a photo first');return}var a=document.createElement('a');a.href=$('out').src;a.download='y-style-photo.'+($('sf').value=='image/webp'?'webp':'jpg');a.click()};
 window.onhashchange=route;route();
 </script>
 </body>
