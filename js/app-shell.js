@@ -198,27 +198,8 @@
     document.body.appendChild(nav);
     document.getElementById('coblNotifTabBtn').addEventListener('click', openSettingsModal);
 
-    let lastY = window.scrollY || window.pageYOffset || 0;
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(() => {
-        const currY = window.scrollY || window.pageYOffset || 0;
-        const diff = currY - lastY;
-        if (currY <= 12) {
-          nav.classList.remove('cobl-nav-hidden');
-        } else if (diff > 8) {
-          // Swiping up (reading down) -> hide nav for full-screen view
-          nav.classList.add('cobl-nav-hidden');
-        } else if (diff < -8) {
-          // Swiping down (scrolling back up) -> show nav
-          nav.classList.remove('cobl-nav-hidden');
-        }
-        lastY = currY < 0 ? 0 : currY;
-        ticking = false;
-      });
-    }, { passive: true });
+    // Keep bottom nav bar always visible across all pages
+    nav.classList.remove('cobl-nav-hidden');
   }
 
   // 3. Install App Prompt (Android Chrome + iOS Safari instructions)
