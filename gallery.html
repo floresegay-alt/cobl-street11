@@ -142,6 +142,12 @@ body{background:transparent;position:relative;z-index:1}
 body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court) center/cover no-repeat;pointer-events:none}
 @media (orientation:landscape){body::after{background-image:var(--court-land)}}
 </style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#06116b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="COBLxStreet 11 Basketball">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 </head>
 <body>
 <div class="wrap">
@@ -178,8 +184,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
         <input id="galFileInput" type="file" accept="image/*" multiple style="width:100%;font-size:14px;color:#e2e8f0;background:#1e293b;padding:8px;border-radius:8px;border:1px solid #334155;">
       </div>
       <div>
-        <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Game / Player Metadata (Optional for AI)</label>
-        <input id="galMetaInput" type="text" placeholder="e.g. Blue Lions vs Red Rebels, Q4, Dec 9" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:15px;">
+        <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Link to Actual Game (Stats, Result &amp; Play-by-Play)</label>
+        <select id="galGameSelect" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:14px;margin-bottom:6px;">
+          <option value="">Auto-detect / No specific game</option>
+        </select>
+        <input id="galMetaInput" type="text" placeholder="Extra notes (optional, e.g. Q4 buzzer beater)" style="width:100%;box-sizing:border-box;padding:8px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:14px;">
       </div>
     </div>
     <div id="galAdminAiGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
@@ -251,6 +260,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
       <button type="button" id="galEditClose" style="background:none;border:0;color:#94a3b8;font-size:22px;cursor:pointer;">&times;</button>
     </div>
     <input type="hidden" id="galEditId">
+    <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Linked Game (Stats &amp; Result)</label>
+    <select id="galEditGameSelect" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;font-size:14px;">
+      <option value="">No specific game</option>
+    </select>
     <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:4px;">Action Type (Badge)</label>
     <input id="galEditAction" type="text" placeholder="e.g. Fast-break layup" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;font-size:15px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
@@ -639,6 +652,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
         const p = livePhotos.find(x => x.liveId === lid);
         if (!p || !isAdmin) return;
         document.getElementById('galEditId').value = lid;
+        if (document.getElementById('galEditGameSelect')) document.getElementById('galEditGameSelect').value = p.gameId || '';
         document.getElementById('galEditAction').value = p.action_type || '';
         document.getElementById('galEditHeadline').value = p.headline || '';
         document.getElementById('galEditShort').value = p.short_caption || p.caption || '';
@@ -770,6 +784,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     const short_caption = document.getElementById('galEditShort').value.trim() || 'COBL Action Photo';
     const narrative = document.getElementById('galEditNarr').value.trim();
     const displayMode = document.getElementById('galEditDisplayMode').value || 'both';
+    const gameId = document.getElementById('galEditGameSelect')?.value || '';
     const saveBtn = document.getElementById('galEditSaveBtn');
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving...';
@@ -780,11 +795,12 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
         short_caption,
         caption: short_caption,
         narrative,
-        displayMode
+        displayMode,
+        gameId
       }, { merge: true });
       const idx = livePhotos.findIndex(x => x.liveId === lid);
       if (idx !== -1) {
-        Object.assign(livePhotos[idx], { action_type, headline, short_caption, caption: short_caption, narrative, displayMode });
+        Object.assign(livePhotos[idx], { action_type, headline, short_caption, caption: short_caption, narrative, displayMode, gameId });
         try { localStorage.setItem(GAL_CACHE_KEY, JSON.stringify(livePhotos)); } catch {}
       }
       document.getElementById('galEditModal').style.display = 'none';
@@ -808,6 +824,57 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     keyInp.addEventListener('change', () => {
       try { localStorage.setItem(GEMINI_LS_KEY, keyInp.value.trim()); } catch {}
     });
+  }
+
+  function populateGameSelects(){
+    const sorted = (games || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    const teamMap = (window.__coblSiteConfig && window.__coblSiteConfig.teamNames) || {};
+    const opts = sorted.map(gm => {
+      const h = teamMap[gm.home] || gm.home || 'Home';
+      const a = teamMap[gm.away] || gm.away || 'Away';
+      const sc = (gm.homeScore != null && gm.awayScore != null) ? ` (${gm.homeScore}-${gm.awayScore})` : '';
+      const dt = gm.date ? `${fmtDate(gm.date)} — ` : '';
+      return `<option value="${esc(gm.id)}">${esc(dt + h + ' vs ' + a + sc)}</option>`;
+    }).join('');
+    const s1 = document.getElementById('galGameSelect');
+    if (s1) s1.innerHTML = '<option value="">Auto-detect / No specific game</option>' + opts;
+    const s2 = document.getElementById('galEditGameSelect');
+    if (s2) s2.innerHTML = '<option value="">No specific game</option>' + opts;
+  }
+  populateGameSelects();
+
+  function buildGameContext(gameId){
+    const gm = byId[gameId];
+    if (!gm) return '';
+    const teamMap = (window.__coblSiteConfig && window.__coblSiteConfig.teamNames) || {};
+    const h = teamMap[gm.home] || gm.home;
+    const a = teamMap[gm.away] || gm.away;
+    const lines = [];
+    lines.push(`GAME RESULT: ${h} ${gm.homeScore ?? '-'} vs ${a} ${gm.awayScore ?? '-'} (${gm.status || 'final'}${gm.date ? ', ' + fmtDate(gm.date) : ''})`);
+    if (gm.quarters && Array.isArray(gm.quarters.home) && Array.isArray(gm.quarters.away)) {
+      lines.push(`QUARTER SCORES: ${h} [${gm.quarters.home.join(', ')}] | ${a} [${gm.quarters.away.join(', ')}]`);
+    }
+    if (Array.isArray(gm.boxScore) && gm.boxScore.length) {
+      const top = gm.boxScore.slice().sort((x, y) => (Number(y.pts)||0) - (Number(x.pts)||0)).slice(0, 10);
+      lines.push('BOX SCORE LEADERS:');
+      top.forEach(b => {
+        const t = teamMap[b.team] || b.team || '';
+        lines.push(`- ${b.name || 'Player'} (#${b.number ?? '?'}, ${t}): ${b.pts ?? 0} PTS, ${b.reb ?? 0} REB, ${b.ast ?? 0} AST, ${b.stl ?? 0} STL, ${b.blk ?? 0} BLK, ${b.p3m ?? 0} 3PM`);
+      });
+    }
+    const pbp = gm.pbp || gm.playByPlay || gm.actions || gm.events;
+    if (Array.isArray(pbp) && pbp.length) {
+      const sample = pbp.slice(-25).map(ev => {
+        if (typeof ev === 'string') return ev;
+        const q = ev.period || ev.quarter || '';
+        const clk = ev.clock || ev.time || '';
+        const desc = ev.description || ev.text || ev.action || ev.play || '';
+        const sc = (ev.homeScore != null && ev.awayScore != null) ? ` [${ev.homeScore}-${ev.awayScore}]` : '';
+        return `${q ? 'Q'+q+' ' : ''}${clk ? clk+' ' : ''}${desc}${sc}`.trim();
+      }).filter(Boolean);
+      if (sample.length) lines.push('PLAY-BY-PLAY HIGHLIGHTS:\n' + sample.join('\n'));
+    }
+    return lines.join('\n');
   }
 
   let cachedRosterContext = '';
@@ -840,22 +907,26 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     }
   }
 
-  async function generateAiCaption(thumbDataUrl, metadataText){
+  async function generateAiCaption(thumbDataUrl, metadataText, gameId){
     const apiKey = (document.getElementById('galGeminiKey')?.value || '').trim();
     if (!apiKey) return null;
     try { localStorage.setItem(GEMINI_LS_KEY, apiKey); } catch {}
     const b64 = thumbDataUrl.split(',')[1];
     const rosterText = await getRosterContext();
+    const gameCtx = gameId ? buildGameContext(gameId) : '';
     const prompt = `You are a professional basketball sports journalist and photo editor. For this action photo, write a polished narrative caption for a sports website.
 
 Optional metadata: ${metadataText || 'None provided'}
+
+LINKED GAME RESULTS, BOX SCORE STATS & PLAY-BY-PLAY:
+${gameCtx || 'No specific game linked yet'}
 
 LEAGUE ROSTER (Use ONLY to identify players when BOTH jersey color/team AND jersey number or jersey name are clearly visible in the photo):
 ${rosterText || 'Not available'}
 
 RULES
 1. Inspect jersey color/team name and jersey number/name carefully. Identify a player by name ONLY when BOTH their jersey number (or jersey name) AND team color/name clearly match the League Roster above, or when stated in Optional metadata. If unclear or hidden, do NOT guess—describe generically (e.g., "a guard in a white jersey").
-2. When a player is confidently matched, naturally include their name, #number, and team in the headline, short_caption, and narrative.
+2. When a player is confidently matched (or when Linked Game stats/results/play-by-play are provided), weave their name, #number, team, and real game stats/score/play-by-play context naturally into the narrative without inventing any unverified numbers.
 2. Identify the basketball action precisely (drive to the basket, step-back jumper, alley-oop, fast-break layup, block, steal, rebound, screen, dunk, free throw, etc.).
 3. Include relevant visual details: body position, defensive pressure, ball location, crowd or bench reaction, and court setting.
 4. Use an energetic, professional sports-media tone. Active voice, vivid verbs, no clichés or exaggeration.
@@ -966,15 +1037,19 @@ Return ONLY valid JSON with keys: headline (max 10 words), short_caption (one se
   document.getElementById('galNarrativeInput')?.addEventListener('input', renderPreUploadPreview);
   document.getElementById('galDisplayMode')?.addEventListener('change', renderPreUploadPreview);
 
-  async function rewriteFromHeadline(headlineText, thumbDataUrl){
+  async function rewriteFromHeadline(headlineText, thumbDataUrl, gameId){
     const apiKey = (document.getElementById('galGeminiKey')?.value || '').trim() || (localStorage.getItem('cobl_gemini_key') || '');
     if (!apiKey || !headlineText) return null;
     const rosterText = await getRosterContext();
+    const gameCtx = gameId ? buildGameContext(gameId) : '';
     const prompt = `You are a professional basketball sports journalist. The editor updated the photo headline to:
 "${headlineText}"
 
 League Roster:
 ${rosterText || 'Not available'}
+
+Linked Game Stats, Results & Play-by-Play:
+${gameCtx || 'None'}
 
 Update the short_caption and narrative so they match this exact edited headline (keep any player name, team, or action stated in the headline, active voice, energetic sports-media tone, no clichés).
 Return ONLY valid JSON with keys: short_caption (one sentence, max 25 words), narrative (2-4 sentences, 60-100 words), action_type.`;
@@ -1010,7 +1085,8 @@ Return ONLY valid JSON with keys: short_caption (one sentence, max 25 words), na
         const enc = await encodeHighRes(file);
         aiThumb = enc.aiThumb;
       }
-      const res = await rewriteFromHeadline(hl, aiThumb);
+      const gid = document.getElementById('galGameSelect')?.value || '';
+      const res = await rewriteFromHeadline(hl, aiThumb, gid);
       if (res) {
         if (res.short_caption) document.getElementById('galCaptionInput').value = res.short_caption;
         if (res.narrative) document.getElementById('galNarrativeInput').value = res.narrative;
@@ -1037,7 +1113,8 @@ Return ONLY valid JSON with keys: short_caption (one sentence, max 25 words), na
     if (syncBtn) { syncBtn.disabled = true; syncBtn.textContent = 'Syncing...'; }
     try {
       const p = livePhotos.find(x => x.liveId === lid);
-      const res = await rewriteFromHeadline(hl, (p && (p.thumb || p.src)) || '');
+      const gid = document.getElementById('galEditGameSelect')?.value || (p && p.gameId) || '';
+      const res = await rewriteFromHeadline(hl, (p && (p.thumb || p.src)) || '', gid);
       if (res) {
         if (res.short_caption) document.getElementById('galEditShort').value = res.short_caption;
         if (res.narrative) document.getElementById('galEditNarr').value = res.narrative;
@@ -1064,7 +1141,8 @@ Return ONLY valid JSON with keys: short_caption (one sentence, max 25 words), na
       try {
         const { aiThumb } = await encodeHighRes(file);
         const meta = (document.getElementById('galMetaInput')?.value || '').trim();
-        const ai = await generateAiCaption(aiThumb, meta);
+        const gid = document.getElementById('galGameSelect')?.value || '';
+        const ai = await generateAiCaption(aiThumb, meta, gid);
         if (ai) {
           document.getElementById('galHeadlineInput').value = ai.headline || '';
           document.getElementById('galCaptionInput').value = ai.short_caption || '';
@@ -1097,6 +1175,7 @@ Return ONLY valid JSON with keys: short_caption (one sentence, max 25 words), na
       const manualHl = (document.getElementById('galHeadlineInput')?.value || '').trim();
       const manualCap = (document.getElementById('galCaptionInput')?.value || '').trim();
       const manualNarr = (document.getElementById('galNarrativeInput')?.value || '').trim();
+      const selectedGameId = document.getElementById('galGameSelect')?.value || '';
       const metaText = (document.getElementById('galMetaInput')?.value || '').trim();
       const autoAi = document.getElementById('galAutoAiCheck')?.checked && !!(document.getElementById('galGeminiKey')?.value || '').trim();
       upBtn.disabled = true;
@@ -1117,7 +1196,7 @@ Return ONLY valid JSON with keys: short_caption (one sentence, max 25 words), na
           if (autoAi && (!cap || files.length > 1)) {
             upBtn.textContent = `AI Captioning ${i + 1}/${files.length}...`;
             try {
-              const ai = await generateAiCaption(aiThumb, metaText);
+              const ai = await generateAiCaption(aiThumb, metaText, selectedGameId);
               if (ai) {
                 hl = ai.headline || hl;
                 cap = ai.short_caption || cap;
@@ -1131,6 +1210,7 @@ Return ONLY valid JSON with keys: short_caption (one sentence, max 25 words), na
           const liveId = `gal_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
           const docData = {
             liveId,
+            gameId: selectedGameId,
             src,
             thumb,
             headline: hl,
