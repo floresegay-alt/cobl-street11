@@ -221,9 +221,9 @@
     .prof-body{padding:14px 14px 20px}
     .prof-meta h2{font-size:18px}
     .prof-kpis-strip{display:none}
-    .mob-kpi-bar{display:grid;grid-template-columns:repeat(4,1fr);background:#0f172a;color:#fff;padding:10px 8px;text-align:center;position:sticky;top:0;z-index:15}
-    .mob-kpi-bar div span{display:block;font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em}
-    .mob-kpi-bar div b{font-size:16px;font-weight:800;color:#facc15;font-variant-numeric:tabular-nums}
+    .mob-kpi-bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;background:#0f172a;color:#fff;padding:9px 6px;text-align:center;position:sticky;top:0;z-index:15}
+    .mob-kpi-bar div span{display:block;font-size:8.5px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em}
+    .mob-kpi-bar div b{font-size:13.5px;font-weight:800;color:#facc15;font-variant-numeric:tabular-nums}
     .prof-tabs{padding:8px 14px}
     .analytics-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
     .analytics-grid .acard{flex:0 0 88%;scroll-snap-align:start}
@@ -998,6 +998,8 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
           <div><span>GP</span><b>${gp}</b></div>
           <div><span>PPG</span><b>${ppg}</b></div>
           <div><span>RPG</span><b>${rpg}</b></div>
+          <div><span>APG</span><b>${apg}</b></div>
+          <div><span>FG%</span><b>${fgPct}</b></div>
           <div><span>EFF</span><b>${effDisp}</b></div>
         </div>
 
