@@ -1,43 +1,138 @@
-/* js/app.js — shared loader + standings */
+/* js/app.js — shared loader + Firebase RTDB auto-sync + standings */
 const DATA_URL     = 'data/games.json';
 const INCOMING_URL = 'data/incoming/index.json';
 const ROOKIES_URL  = 'data/rookies.json';
+const FB_GAMES_URL = 'https://cobl-street11-default-rtdb.asia-southeast1.firebasedatabase.app/games.json';
 
-async function fetchJson(url){
-  const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`${res.status} ${url}`);
-  return res.json();
+let _gamesPromise = null;
+
+async function fetchJson(url, cacheMode = 'default', timeoutMs = 8000){
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch(url, { cache: cacheMode, signal: ctrl ? ctrl.signal : undefined });
+    if (!res.ok) throw new Error(`${res.status} ${url}`);
+    return await res.json();
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function _normTeamKey(s){
+  return String(s || '')
+    .toLowerCase()
+    .replace(/^team\s+\d+\s*[-–—]\s*/i, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function _matchupKey(g){
+  if (!g || !g.date || !g.home || !g.away) return '';
+  const a = _normTeamKey(g.home);
+  const b = _normTeamKey(g.away);
+  if (!a || !b) return '';
+  return [g.date, a < b ? a : b, a < b ? b : a].join('|');
+}
+
+function _adaptFirebaseEntry(key, raw, rookies){
+  if (!raw || typeof raw !== 'object') return null;
+  const unwrapped = (raw.state && raw.state.teams) ? raw.state : raw;
+  const isLiveSlot = key === 'livestats_current';
+  const isGameOver = raw.status === 'final' || raw.gameOver === true || unwrapped.gameOver === true;
+  if (isLiveSlot && !isGameOver) return null;
+
+  if (unwrapped.teams && unwrapped.teams.A && unwrapped.teams.B && window.LiveStatsAdapter) {
+    try {
+      const adapted = window.LiveStatsAdapter.adapt(unwrapped, {
+        rookies,
+        meta: {
+          id: raw.id || key,
+          date: unwrapped.meta?.date || raw.date || new Date().toISOString().slice(0, 10),
+          time: unwrapped.meta?.time || raw.time || '',
+          venue: unwrapped.meta?.venue || raw.venue || 'Street 11 Court',
+          season: unwrapped.meta?.season || raw.season || 3
+        }
+      });
+      adapted.status = isGameOver ? 'final' : (raw.status || 'live');
+      return adapted;
+    } catch (e) {
+      console.warn('Bad Firebase export:', key, e.message);
+      return null;
+    }
+  }
+
+  if (raw.home && raw.away) {
+    return Object.assign({ id: raw.id || key }, raw, {
+      status: raw.status || (isGameOver ? 'final' : 'scheduled')
+    });
+  }
+  return null;
 }
 
 async function loadGames(){
-  const byId = new Map();
+  if (_gamesPromise) return _gamesPromise;
+  _gamesPromise = (async () => {
+    const byId = new Map();
+    const byMatchup = new Map();
+    const putGame = (g) => {
+      if (!g || !g.id) return;
+      const mk = _matchupKey(g);
+      if (mk && byMatchup.has(mk)) {
+        const oldId = byMatchup.get(mk);
+        if (oldId !== g.id) byId.delete(oldId);
+      }
+      byId.set(g.id, g);
+      if (mk) byMatchup.set(mk, g.id);
+    };
 
-  let rookies = [];
-  try {
-    const r = await fetchJson(ROOKIES_URL);
-    if (r && Array.isArray(r.rookies)) rookies = r.rookies;
-  } catch {}
+    const bucket = Math.floor(Date.now() / 60000);
+    const [rookieRes, masterRes, manifestRes, fbRes] = await Promise.all([
+      fetchJson(ROOKIES_URL, 'default').catch(() => null),
+      fetchJson(`${DATA_URL}?v=${bucket}`, 'default').catch(() => null),
+      fetchJson(`${INCOMING_URL}?v=${bucket}`, 'default').catch(() => null),
+      fetchJson(`${FB_GAMES_URL}?t=${Date.now()}`, 'no-store', 4000).catch(() => null)
+    ]);
 
-  try {
-    const master = await fetchJson(DATA_URL);
-    if (Array.isArray(master)) master.forEach(g => { if (g?.id) byId.set(g.id, g); });
-  } catch {}
+    const rookies = (rookieRes && Array.isArray(rookieRes.rookies)) ? rookieRes.rookies : [];
 
-  try {
-    const manifest = await fetchJson(INCOMING_URL);
-    if (Array.isArray(manifest)){
-      const files = await Promise.all(manifest.map(f => fetchJson('data/incoming/' + f).catch(() => null)));
-      for (const raw of files){
+    if (Array.isArray(masterRes)) {
+      masterRes.forEach(g => putGame(g));
+    }
+
+    if (Array.isArray(manifestRes) && manifestRes.length) {
+      const files = await Promise.all(
+        manifestRes.map(f => fetchJson('data/incoming/' + f, 'default').catch(() => null))
+      );
+      for (const raw of files) {
         if (!raw) continue;
-        let game;
-        try { game = window.LiveStatsAdapter.adapt(raw, { rookies }); }
-        catch (e) { console.warn('Bad export:', e.message); continue; }
-        if (game?.id) byId.set(game.id, game);
+        try {
+          const game = window.LiveStatsAdapter.adapt(raw, { rookies });
+          putGame(game);
+        } catch (e) {
+          console.warn('Bad export:', e.message);
+        }
       }
     }
-  } catch {}
 
-  return [...byId.values()];
+    if (fbRes && typeof fbRes === 'object') {
+      const entries = Array.isArray(fbRes)
+        ? fbRes.map((v, idx) => [v?.id || String(idx), v])
+        : Object.entries(fbRes);
+      for (const [k, raw] of entries) {
+        const g = _adaptFirebaseEntry(k, raw, rookies);
+        if (g) putGame(g);
+      }
+    }
+
+    return [...byId.values()];
+  })();
+
+  try {
+    return await _gamesPromise;
+  } catch (err) {
+    _gamesPromise = null;
+    throw err;
+  }
 }
 
 function computeStandings(games){
