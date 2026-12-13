@@ -227,6 +227,13 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     text-align: left;
   }
 
+
+.prof-submeta{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:#475569}
+.prof-submeta b{color:#0f172a}
+@media (prefers-color-scheme:dark){.prof-submeta{color:#cbd5e1}.prof-submeta b{color:#f8fafc}}
+.prof-kpi b{font-variant-numeric:tabular-nums}
+.prof-zero-banner{grid-column:1/-1;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:#1e293b}
+@media (prefers-color-scheme:dark){.prof-zero-banner{background:rgba(30,58,138,0.25);border-color:rgba(96,165,250,0.35);color:#e2e8f0}}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#06116b">
@@ -608,11 +615,11 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 
   function pctColor(pct, hasAtt){
     if (!hasAtt) return '#94a3b8';
-    if (pct >= 55) return '#22c55e';
-    if (pct >= 45) return '#84cc16';
-    if (pct >= 35) return '#eab308';
-    if (pct >= 25) return '#f97316';
-    return '#dc2626';
+    if (pct >= 55) return '#ea580c';
+    if (pct >= 45) return '#facc15';
+    if (pct >= 35) return '#1d4ed8';
+    if (pct >= 25) return '#3b82f6';
+    return '#93c5fd';
   }
 
   function buildDonutSVG(v2, v3, vft){
@@ -691,6 +698,9 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     const pct2 = stat.fga2 ? (stat.fgm2 / stat.fga2) * 100 : 0;
     const pct3 = stat.fga3 ? (stat.fgm3 / stat.fga3) * 100 : 0;
     const pctFt = stat.fta ? (stat.ftm / stat.fta) * 100 : 0;
+    const fgaTotal = (stat.fga2 || 0) + (stat.fga3 || 0);
+    const fgmTotal = (stat.fgm2 || 0) + (stat.fgm3 || 0);
+    const fgPct = fgaTotal ? ((fgmTotal / fgaTotal) * 100).toFixed(1) + '%' : '0.0%';
 
     const teamTot = teamTotalsMap[p.team] || { pts: 0, gp: 0 };
     const teamPpg = teamTot.gp ? (teamTot.pts / teamTot.gp) : 0;
@@ -749,16 +759,18 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
               ${p.position ? `<span class="prof-pos">${esc(p.position)}</span>` : ''}
               ${p.rookie ? `<span class="prof-tag">Rookie</span>` : ''}
             </div>
-            ${(p.jerseyName || p.availability) ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:#94a3b8;">${p.jerseyName ? `<span>Jersey: <b style="color:#e2e8f0;">${esc(p.jerseyName)}</b></span>` : ''}${p.availability ? `<span>${p.jerseyName ? '&bull; ' : ''}Avail: <b style="color:#e2e8f0;">${esc(p.availability)}</b></span>` : ''}${p.classification ? `<span class="admin-only-inline">&bull; Class: <b style="color:#facc15;">${esc(p.classification)}</b></span>` : ''}</div>` : (p.classification ? `<div class="admin-only-inline" style="margin-top:6px;font-size:12px;color:#94a3b8;">Class: <b style="color:#facc15;">${esc(p.classification)}</b></div>` : '')}
+            ${(p.jerseyName || p.availability) ? `<div class="prof-submeta">${p.jerseyName ? `<span>Jersey: <b>${esc(p.jerseyName)}</b></span>` : ''}${p.availability ? `<span>${p.jerseyName ? '&bull; ' : ''}Avail: <b>${esc(p.availability)}</b></span>` : ''}${p.classification ? `<span class="admin-only-inline">&bull; Class: <b style="color:#eab308;">${esc(p.classification)}</b></span>` : ''}</div>` : (p.classification ? `<div class="admin-only-inline prof-submeta">Class: <b style="color:#eab308;">${esc(p.classification)}</b></div>` : '')}
             ${p.bio ? `<p style="margin:8px 0 0;font-size:13px;line-height:1.5;color:#64748b;max-width:480px;">${esc(p.bio)}</p>` : ''}
             <div><button type="button" class="admin-trade-btn" onclick="if(window.COBLPlayerAuth)COBLPlayerAuth.openTradeFor('${esc(p.id)}')">&#8644; Trade / Swap Player</button></div>
           </div>
         </div>
         <div class="prof-kpis">
+          <div class="prof-kpi"><span>GP</span><b>${gp}</b></div>
           <div class="prof-kpi"><span>PPG</span><b>${ppg}</b></div>
           <div class="prof-kpi"><span>RPG</span><b>${rpg}</b></div>
           <div class="prof-kpi"><span>APG</span><b>${apg}</b></div>
-          <div class="prof-kpi"><span>EFF</span><b>${stat.eff}</b></div>
+          <div class="prof-kpi"><span>FG%</span><b>${fgPct}</b></div>
+          <div class="prof-kpi" title="Efficiency = PTS + REB + AST + STL + BLK - Missed FG - Missed FT - TOV" style="cursor:help;"><span>EFF &#9432;</span><b>${stat.eff}</b></div>
         </div>
       </div>
 
@@ -770,8 +782,9 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 
       <div class="prof-body">
         <div class="analytics-grid" id="profAnalytics">
+          ${gp === 0 ? `<div class="prof-zero-banner"><div><strong>No Season 3 games logged yet.</strong><div style="font-size:12px;opacity:0.85;">Shot charts and splits will appear automatically after this player's first game.</div></div><button type="button" class="btn-sm" style="background:#1b3fd8;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;" onclick="document.querySelector('[data-ptab=career]')?.click()">View Career / Seasons</button></div>` : `
           <div class="acard">
-            <div class="acard-kicker">Shot Mix</div>
+            <div class="acard-kicker">Shot Distribution</div>
             <div class="acard-title">Distribution by shot type</div>
             <div class="donut-wrap">
               <div class="seg-toggle">
@@ -795,20 +808,20 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
               <div class="scale-wrap">
                 <div class="scale-label">Accuracy Scale</div>
                 <div class="scale-bar">
-                  Less
-                  <i style="background:#dc2626"></i>
-                  <i style="background:#f97316"></i>
-                  <i style="background:#eab308"></i>
-                  <i style="background:#84cc16"></i>
-                  <i style="background:#22c55e"></i>
-                  More
+                  Cool
+                  <i style="background:#93c5fd"></i>
+                  <i style="background:#3b82f6"></i>
+                  <i style="background:#1d4ed8"></i>
+                  <i style="background:#facc15"></i>
+                  <i style="background:#ea580c"></i>
+                  Hot
                 </div>
               </div>
             </div>
           </div>
 
           <div class="acard">
-            <div class="acard-kicker">Shot Mix</div>
+            <div class="acard-kicker">Shooting Splits</div>
             <div class="acard-title">Accuracy by shot type</div>
             <div class="acc-list">
               <div>
@@ -827,7 +840,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
                 <div class="acc-meta"><b>${pctFt.toFixed(1)}%</b><span>Shots count: ${stat.ftm}/${stat.fta}</span></div>
               </div>
             </div>
-          </div>
+          </div>`}
         </div>
 
         <div class="acard" id="profImpact">
