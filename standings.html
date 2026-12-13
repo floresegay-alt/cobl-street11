@@ -95,7 +95,7 @@
   .tm-submeta{font-size:12px;color:var(--muted);margin-top:2px}
   .tm-submeta b{color:var(--text)}
   .tm-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-  .tm-action-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;min-height:32px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:12px;font-weight:700;cursor:pointer;font-family:Poppins,sans-serif}
+  .tm-action-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;min-height:32px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:12px;font-weight:700;cursor:pointer;font-family:Poppins,sans-serif;white-space:nowrap}
   .tm-action-btn:hover{border-color:var(--blue);background:var(--bg)}
   .tm-action-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
   .tm-action-btn.copied{background:#16a34a;border-color:#16a34a;color:#fff}
@@ -139,7 +139,8 @@
   .tcmp-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
   .tcmp-head select{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:12px;font-weight:600}
   .tcmp-grid{width:100%;border-collapse:collapse;font-size:12px}
-  .tcmp-grid th,.tcmp-grid td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}
+  .mcard .tcmp-grid thead th{background:var(--bg);color:var(--muted);border:none;border-bottom:1px solid var(--line)}
+  .tcmp-grid th,.tcmp-grid td{padding:8px 10px;border:none;border-bottom:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}
   .tcmp-grid th:first-child,.tcmp-grid td:first-child{text-align:left;color:var(--muted);font-weight:700;text-transform:uppercase;font-size:10px}
   .tcmp-win{color:#1d4ed8;font-weight:800}
   @media (prefers-color-scheme:dark){.tcmp-win{color:#facc15}}
@@ -174,10 +175,10 @@
   .roster-head-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
   .roster-sort-sel{padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:11px;font-weight:700;cursor:pointer}
   .roster-tbl-wrap{width:100%;overflow-x:auto}
-  .roster-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
-  .roster-tbl th{padding:6px 4px;font-size:9.5px;font-weight:800;color:var(--muted);text-transform:uppercase;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-  .roster-tbl th:first-child{text-align:left}
-  .roster-tbl td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mcard table.roster-tbl,.mcard table.tcmp-grid{width:100%;min-width:0!important;border-collapse:collapse;font-size:11.5px}
+  .mcard .roster-tbl thead th{background:var(--bg)!important;color:var(--muted)!important;padding:6px 4px;font-size:9.5px;font-weight:800;text-transform:uppercase;text-align:right;border:none;border-bottom:1px solid var(--line);white-space:nowrap}
+  .mcard .roster-tbl thead th:first-child{text-align:left;padding-left:4px}
+  .mcard .roster-tbl tbody td{padding:7px 4px;border:none;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:11.5px}
   .roster-tbl td:first-child{text-align:left;max-width:140px;overflow:hidden;text-overflow:ellipsis}
   .roster-tbl tbody tr{cursor:pointer;transition:background .12s}
   .roster-tbl tbody tr:hover td{background:var(--bg)}
@@ -228,14 +229,18 @@
     .team-name{font-size:13px}
     .tiebreaker-box{padding:16px}
     #modal{padding:8px}
-    .tm-head{padding:14px}
+    .tm-head{padding:14px 14px 12px}
+    .tm-top-row{flex-direction:column;gap:10px;padding-right:0}
+    .tm-id{width:100%;align-items:flex-start;padding-right:38px}
+    .tm-meta h2{font-size:18px}
     .tm-logo,.tm-logo-fb{width:50px;height:50px;font-size:17px}
+    .tm-actions .tm-action-btn{font-size:11.5px;padding:6px 10px}
     .tm-kpis-strip{display:none}
     .mob-tm-bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;background:#0f172a;color:#fff;padding:9px 4px;text-align:center;position:sticky;top:0;z-index:15}
     .mob-tm-bar div span{display:block;font-size:8px;font-weight:700;color:#94a3b8;text-transform:uppercase}
     .mob-tm-bar div b{font-size:13px;font-weight:800;color:#facc15;font-variant-numeric:tabular-nums}
     .tm-tabs{padding:8px 14px}
-    .tm-body{padding:14px}
+    .tm-body{padding:14px 14px 86px}
     .tm-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
     .tm-grid .tcard,.tm-grid .tm-mid-stack{flex:0 0 88%;scroll-snap-align:start}
     .tm-swipe-hint{display:flex;align-items:center;justify-content:center;gap:6px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-top:-6px}
