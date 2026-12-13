@@ -1142,6 +1142,188 @@
     }
 
     /* ============================================================
+       PLAYER OF THE GAME (3/4-SCREEN POST-GAME BROADCAST CARD)
+       ============================================================ */
+    .sb-potg-card {
+      width: 100%;
+      max-width: 1440px;
+      background: linear-gradient(135deg, rgba(11, 21, 54, 0.96) 0%, rgba(5, 9, 25, 0.98) 100%);
+      border: 2px solid rgba(255, 214, 10, 0.78);
+      border-radius: 22px;
+      padding: 28px 34px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.76), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      z-index: 56;
+      color: #ffffff;
+    }
+    body.is-overlay .sb-potg-card {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%) scale(var(--scale));
+      width: min(1440px, 75vw);
+      min-height: 360px;
+    }
+    body.is-overlay.pos-bottom .sb-potg-card {
+      bottom: 138px;
+      transform-origin: center bottom;
+    }
+    body.is-overlay.pos-top .sb-potg-card {
+      top: 128px;
+      transform-origin: center top;
+    }
+    .potg-photo-wrap {
+      position: relative;
+      width: 260px;
+      height: 300px;
+      border-radius: 20px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 3px solid var(--gold);
+      background: linear-gradient(135deg, #1b3fd8 0%, #09122b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+    .potg-photo-fallback {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 86px;
+      color: var(--gold);
+      letter-spacing: 2px;
+    }
+    .potg-photo-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      z-index: 2;
+    }
+    .potg-team-badge {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--gold);
+      object-fit: cover;
+      z-index: 3;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    }
+    .potg-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .potg-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .potg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--gold);
+      color: #09122b;
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 16px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 5px 16px;
+      border-radius: 999px;
+    }
+    .potg-score-ctx {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #cbd5e1;
+    }
+    .potg-name-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .potg-num {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 46px;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .potg-name {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 56px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.02;
+    }
+    .potg-team-nm {
+      font-size: 20px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #93c5fd;
+    }
+    .potg-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(90px, 1fr));
+      gap: 14px;
+      margin-top: 4px;
+    }
+    .potg-stat-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .potg-stat-val {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 46px;
+      line-height: 1.02;
+      color: #ffffff;
+    }
+    .potg-stat-box.is-pts .potg-stat-val {
+      color: var(--gold);
+    }
+    .potg-stat-lbl {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+    .potg-splits {
+      font-size: 16px;
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+    @media (max-width: 900px) {
+      .sb-potg-card { flex-direction: column; padding: 18px; gap: 16px; text-align: center; }
+      .potg-photo-wrap { width: 160px; height: 180px; }
+      .potg-name-row, .potg-top-row { justify-content: center; }
+      .potg-name { font-size: 34px; }
+      .potg-num { font-size: 28px; }
+      .potg-stats-grid { grid-template-columns: repeat(5, minmax(52px, 1fr)); gap: 8px; }
+      .potg-stat-val { font-size: 26px; }
+    }
+
+    /* ============================================================
        HALFTIME WIDE TEAM LOGOS STRIP
        ============================================================ */
     .sb-halftime-wide {
@@ -1394,6 +1576,7 @@
           <label class="toggle-chip"><input type="checkbox" id="ovBrandChk" checked /> COBLxStreet 11 Basketball / LIVE Badge</label>
           <label class="toggle-chip"><input type="checkbox" id="ovH2hChk" /> Head-to-Head Matchup (Half-Screen)</label>
           <label class="toggle-chip"><input type="checkbox" id="ovHalftimeLogosChk" /> Halftime / Timeout Sponsors (Wide)</label>
+          <label class="toggle-chip"><input type="checkbox" id="ovPotgChk" /> Player of the Game (Post-Game)</label>
         </div>
       </div>
       <div class="ctrl-field" style="grid-column: 1 / -1;">
@@ -1418,6 +1601,12 @@
           <option value="5">5 Logos</option>
           <option value="6">6 Logos</option>
           <option value="8">8 Logos</option>
+        </select>
+      </div>
+      <div class="ctrl-field">
+        <label for="ovPotgPlayerSelect">Player of the Game (Selection)</label>
+        <select id="ovPotgPlayerSelect">
+          <option value="auto" selected>Auto (Top Performer)</option>
         </select>
       </div>
       <div class="ctrl-field" style="grid-column: 1 / -1;">
@@ -1493,6 +1682,7 @@
   <div class="overlay-stage" id="overlayStage">
     <div class="sb-h2h-panel side-left hide" id="sbH2hPanel"></div>
     <div class="sb-halftime-wide hide" id="sbHalftimeWide"></div>
+    <div class="sb-potg-card hide" id="sbPotgCard"></div>
     <div class="sb-corner-stack hide" id="sbCornerStack"><div class="sb-corner-row" id="sbCornerRow"><div class="sb-corner-left" id="sbCornerLeft"></div></div></div>
     <div class="sb-wrap" id="sbWrap">
       <div class="sb-stage-pill" id="sbStagePill">REGULAR SEASON</div>
@@ -1598,6 +1788,8 @@
         htLogos: params.get('htSp') === '1' || params.get('htLogos') === '1',
         htCount: Math.max(0, parseInt(params.get('htSpCount') || params.get('htCount') || '0', 10) || 0),
         htSponsors: params.get('htSpList') ? params.get('htSpList').split(',').map(Number).filter(n => !Number.isNaN(n)) : null,
+        potg: params.get('potg') === '1',
+        potgPlayer: params.get('potgP') || 'auto',
         playersData: [],
         teamsData: [],
         games: [],
@@ -2152,6 +2344,137 @@
         }
       }
 
+      function getPotgCandidates(g) {
+        const box = g && Array.isArray(g.boxScore) ? g.boxScore.slice() : [];
+        if (!box.length) return [];
+        const hs = Number(g.homeScore) || 0;
+        const as = Number(g.awayScore) || 0;
+        const winKey = hs > as ? canonicalTeamKey(g.home) : (as > hs ? canonicalTeamKey(g.away) : '');
+        const calcEff = p => {
+          if (p.eff != null && !Number.isNaN(Number(p.eff))) return Number(p.eff);
+          const pts = Number(p.pts) || 0;
+          const reb = Number(p.reb) || 0;
+          const ast = Number(p.ast) || 0;
+          const stl = Number(p.stl) || 0;
+          const blk = Number(p.blk) || 0;
+          const to = Number(p.to ?? p.tov) || 0;
+          const fga = Number(p.fga) || ((Number(p.fga2) || 0) + (Number(p.fga3) || 0));
+          const fgm = Number(p.fgm) || ((Number(p.fgm2) || 0) + (Number(p.fgm3) || 0));
+          const fta = Number(p.fta) || 0;
+          const ftm = Number(p.ftm) || 0;
+          return pts + reb + ast + stl + blk - Math.max(0, fga - fgm) - Math.max(0, fta - ftm) - to;
+        };
+        return box.map(p => {
+          const eff = calcEff(p);
+          const isWinner = winKey && canonicalTeamKey(p.team) === winKey ? 1 : 0;
+          const key = `${p.team || ''}|${p.number ?? ''}|${p.name || ''}`;
+          return { ...p, _eff: eff, _isWinner: isWinner, _key: key };
+        }).sort((a, b) => (b._isWinner - a._isWinner) || (b._eff - a._eff) || ((Number(b.pts) || 0) - (Number(a.pts) || 0)));
+      }
+
+      function resolvePlayerPhotoUrl(pl, teamRaw) {
+        const teamNum = extractTeamNum(teamRaw);
+        const match = (state.playersData || []).find(dp => {
+          const dn = String(dp.name || '').trim().toLowerCase();
+          return dn && dn === String(pl.name || '').trim().toLowerCase();
+        });
+        if (match) {
+          if (match.photo) return match.photo;
+          if (match.id) return `img/players/${match.id}.jpg`;
+        }
+        if (teamNum && pl.number !== '' && pl.number != null) {
+          return `img/players/${teamNum}-${pl.number}.jpg`;
+        }
+        return '';
+      }
+
+      function renderPotgCard(g) {
+        const el = document.getElementById('sbPotgCard');
+        if (!el) return;
+        if (!state.potg || !g) {
+          el.classList.add('hide');
+          return;
+        }
+        const candidates = getPotgCandidates(g);
+        if (!candidates.length) {
+          el.innerHTML = '';
+          el.classList.add('hide');
+          return;
+        }
+        let chosen = candidates[0];
+        if (state.potgPlayer && state.potgPlayer !== 'auto') {
+          const found = candidates.find(c => c._key === state.potgPlayer || String(c.name || '').toLowerCase() === state.potgPlayer.toLowerCase());
+          if (found) chosen = found;
+        }
+        const teamRaw = chosen.team || g.home || '';
+        const teamDisp = shortTeamName(teamRaw).replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'SAESL');
+        const photoUrl = resolvePlayerPhotoUrl(chosen, teamRaw);
+        const potgSide = canonicalTeamKey(teamRaw) === canonicalTeamKey(g.home) ? 'home' : 'away';
+        const logoCands = getTeamLogoCandidates(g, potgSide, teamRaw);
+        const teamLogoUrl = logoCands.length ? logoCands[0] : '';
+        const numStr = chosen.number !== '' && chosen.number != null ? String(chosen.number) : '';
+        const pts = Number(chosen.pts) || 0;
+        const reb = Number(chosen.reb) || 0;
+        const ast = Number(chosen.ast) || 0;
+        const stl = Number(chosen.stl) || 0;
+        const blk = Number(chosen.blk) || 0;
+        const fgm = Number(chosen.fgm) || ((Number(chosen.fgm2) || 0) + (Number(chosen.fgm3) || 0));
+        const fga = Number(chosen.fga) || ((Number(chosen.fga2) || 0) + (Number(chosen.fga3) || 0));
+        const fg3m = Number(chosen.fgm3 ?? chosen.fg3m) || 0;
+        const fg3a = Number(chosen.fga3 ?? chosen.fg3a) || 0;
+        const ftm = Number(chosen.ftm) || 0;
+        const fta = Number(chosen.fta) || 0;
+        const fgPct = fga ? Math.round((fgm / fga) * 100) + '%' : '0%';
+        const statusLabel = String(g.status || '').toLowerCase() === 'final' ? 'FINAL' : (g.quarter || 'LIVE');
+        const scoreCtx = `${statusLabel} • ${shortTeamName(g.home)} ${g.homeScore ?? 0} – ${g.awayScore ?? 0} ${shortTeamName(g.away)}`;
+
+        el.innerHTML = `
+          <div class="potg-photo-wrap">
+            <span class="potg-photo-fallback">${numStr ? '#' + escH(numStr) : escH((chosen.name || 'P').slice(0, 2).toUpperCase())}</span>
+            ${photoUrl ? `<img class="potg-photo-img" src="${escH(photoUrl)}" alt="${escH(chosen.name || '')}" onerror="this.style.display='none'" />` : ''}
+            ${teamLogoUrl ? `<img class="potg-team-badge" src="${escH(teamLogoUrl)}" alt="" onerror="this.style.display='none'" />` : ''}
+          </div>
+          <div class="potg-body">
+            <div class="potg-top-row">
+              <span class="potg-pill">★ PLAYER OF THE GAME</span>
+              <span class="potg-score-ctx">${escH(scoreCtx)}</span>
+            </div>
+            <div class="potg-name-row">
+              ${numStr ? `<span class="potg-num">#${escH(numStr)}</span>` : ''}
+              <span class="potg-name">${escH(chosen.name || 'Player')}</span>
+              <span class="potg-team-nm">• ${escH(teamDisp)}</span>
+            </div>
+            <div class="potg-stats-grid">
+              <div class="potg-stat-box is-pts"><div class="potg-stat-val">${pts}</div><div class="potg-stat-lbl">PTS</div></div>
+              <div class="potg-stat-box"><div class="potg-stat-val">${reb}</div><div class="potg-stat-lbl">REB</div></div>
+              <div class="potg-stat-box"><div class="potg-stat-val">${ast}</div><div class="potg-stat-lbl">AST</div></div>
+              <div class="potg-stat-box"><div class="potg-stat-val">${stl}</div><div class="potg-stat-lbl">STL</div></div>
+              <div class="potg-stat-box"><div class="potg-stat-val">${chosen._eff}</div><div class="potg-stat-lbl">EFF</div></div>
+            </div>
+            <div class="potg-splits">FG: ${fgm}/${fga} (${fgPct}) &bull; 3P: ${fg3m}/${fg3a} &bull; FT: ${ftm}/${fta} &bull; BLK: ${blk}</div>
+          </div>`;
+        el.classList.remove('hide');
+        if (isOverlay) {
+          requestAnimationFrame(() => {
+            const refEl = (state.spDock === 'corner')
+              ? document.getElementById('sbCornerStack')
+              : document.getElementById('sbWrap');
+            const refH = refEl ? Math.ceil(refEl.getBoundingClientRect().height) : 110;
+            const offset = Math.max(120, refH + 28);
+            if (state.pos === 'top') {
+              el.style.top = offset + 'px';
+              el.style.bottom = 'auto';
+            } else {
+              el.style.bottom = offset + 'px';
+              el.style.top = 'auto';
+            }
+          });
+        } else {
+          el.style.top = '';
+          el.style.bottom = '';
+        }
+      }
+
       let cachedWebsiteGames = null;
       async function loadWebsiteGamesOnce() {
         if (cachedWebsiteGames !== null) return cachedWebsiteGames;
@@ -2599,6 +2922,27 @@
         }
         renderH2hPanel(g);
         renderHalftimeWideLogos(g);
+        renderPotgCard(g);
+        if (!isOverlay) refreshPotgSelect(g);
+      }
+
+      function refreshPotgSelect(g) {
+        const sel = document.getElementById('ovPotgPlayerSelect');
+        if (!sel) return;
+        const cands = getPotgCandidates(g);
+        const sig = cands.map(c => c._key + ':' + (c.pts || 0)).join('|');
+        if (sel.dataset.sig === sig) {
+          sel.value = state.potgPlayer || 'auto';
+          return;
+        }
+        sel.dataset.sig = sig;
+        let opts = '<option value="auto">Auto (Top Performer)</option>';
+        cands.forEach(c => {
+          const nm = `#${c.number ?? '?'} ${c.name || 'Player'} (${shortTeamName(c.team || '')}) — ${c.pts || 0} PTS, ${c.reb || 0} REB, ${c.ast || 0} AST`;
+          opts += `<option value="${escH(c._key)}">${escH(nm)}</option>`;
+        });
+        sel.innerHTML = opts;
+        sel.value = state.potgPlayer || 'auto';
       }
 
       function populateStudioControls() {
@@ -2650,6 +2994,8 @@
         if (state.htLogos) q.set('htSp', '1');
         if (state.htCount > 0) q.set('htSpCount', String(state.htCount));
         if (Array.isArray(state.htSponsors)) q.set('htSpList', state.htSponsors.join(','));
+        if (state.potg) q.set('potg', '1');
+        if (state.potgPlayer && state.potgPlayer !== 'auto') q.set('potgP', state.potgPlayer);
         const fullUrl = `${base}?${q.toString()}`;
         document.getElementById('ovUrlCode').textContent = fullUrl;
         document.getElementById('ovOpenBtn').href = fullUrl;
@@ -2698,6 +3044,8 @@
         setVal('ovH2hSideSelect', state.h2hSide);
         setChk('ovHalftimeLogosChk', state.htLogos);
         setVal('ovHtLogoCountSelect', String(state.htCount || 0));
+        setChk('ovPotgChk', state.potg);
+        setVal('ovPotgPlayerSelect', state.potgPlayer || 'auto');
         if (typeof window.__renderHtTeamCheckboxes === 'function') window.__renderHtTeamCheckboxes();
       }
 
@@ -2910,6 +3258,26 @@
           h2hSideSel.value = state.h2hSide;
           h2hSideSel.addEventListener('change', e => {
             state.h2hSide = e.target.value === 'right' ? 'right' : 'left';
+            updateGeneratedUrl();
+            renderScoreboard(pickGame(state.games));
+            scheduleSaveOverlayConfig();
+          });
+        }
+        const potgChk = document.getElementById('ovPotgChk');
+        if (potgChk) {
+          potgChk.checked = state.potg;
+          potgChk.addEventListener('change', e => {
+            state.potg = e.target.checked;
+            updateGeneratedUrl();
+            renderScoreboard(pickGame(state.games));
+            scheduleSaveOverlayConfig();
+          });
+        }
+        const potgSel = document.getElementById('ovPotgPlayerSelect');
+        if (potgSel) {
+          potgSel.value = state.potgPlayer || 'auto';
+          potgSel.addEventListener('change', e => {
+            state.potgPlayer = e.target.value || 'auto';
             updateGeneratedUrl();
             renderScoreboard(pickGame(state.games));
             scheduleSaveOverlayConfig();
@@ -3264,7 +3632,9 @@
               htLogos: { booleanValue: !!state.htLogos },
               htCount: { integerValue: String(state.htCount || 0) },
               htSpListAll: { booleanValue: state.htSponsors === null },
-              htSpList: { arrayValue: { values: (Array.isArray(state.htSponsors) ? state.htSponsors : []).map(n => ({ integerValue: String(n) })) } }
+              htSpList: { arrayValue: { values: (Array.isArray(state.htSponsors) ? state.htSponsors : []).map(n => ({ integerValue: String(n) })) } },
+              potg: { booleanValue: !!state.potg },
+              potgPlayer: { stringValue: String(state.potgPlayer || 'auto') }
             }
           };
           const res = await fetch(FS_OVERLAY_CONFIG_URL, {
@@ -3323,6 +3693,8 @@
           if (cfg.htCount != null) state.htCount = Math.max(0, Number(cfg.htCount) || 0);
           if (cfg.htSpListAll === true) state.htSponsors = null;
           else if (Array.isArray(cfg.htSpList)) state.htSponsors = cfg.htSpList.map(Number).filter(n => !Number.isNaN(n));
+          if (typeof cfg.potg === 'boolean') state.potg = cfg.potg;
+          if (cfg.potgPlayer != null) state.potgPlayer = String(cfg.potgPlayer || 'auto');
 
           applyLayoutClasses();
           if (!isOverlay) {
