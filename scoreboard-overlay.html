@@ -856,6 +856,437 @@
     .ov-modal-card p { margin: 0 0 16px; font-size: 13px; color: #dbe7ff; line-height: 1.45; }
     .ov-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
 
+
+    /* ============================================================
+       HALF-SCREEN HEAD-TO-HEAD MATCHUP (Team & Players)
+       ============================================================ */
+    .sb-h2h-panel {
+      width: 50vw;
+      max-width: 820px;
+      min-width: 440px;
+      background: linear-gradient(165deg, rgba(13, 23, 54, 0.97) 0%, rgba(6, 11, 28, 0.98) 100%);
+      border: 1.5px solid rgba(255, 214, 10, 0.48);
+      border-radius: 16px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
+      overflow: hidden;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      flex-direction: column;
+      z-index: 60;
+    }
+    body.is-overlay .sb-h2h-panel {
+      position: fixed;
+      top: 20px;
+      width: calc(50vw - 24px);
+      max-width: none;
+      max-height: calc(100vh - 140px);
+      overflow-y: auto;
+      transform: scale(var(--scale));
+      transform-origin: left top;
+    }
+    body.is-overlay .sb-h2h-panel.side-left {
+      left: 16px;
+      right: auto;
+      transform-origin: left top;
+    }
+    body.is-overlay .sb-h2h-panel.side-right {
+      right: 16px;
+      left: auto;
+      transform-origin: right top;
+    }
+    body:not(.is-overlay) .sb-h2h-panel {
+      width: 50%;
+      min-width: 440px;
+      max-width: 560px;
+      margin: 10px 0;
+    }
+    body:not(.is-overlay) .sb-h2h-panel.side-left { align-self: flex-start; }
+    body:not(.is-overlay) .sb-h2h-panel.side-right { align-self: flex-end; }
+
+    .h2h-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(255, 214, 10, 0.12);
+      border-bottom: 1px solid rgba(255, 214, 10, 0.28);
+    }
+    .h2h-title {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 14px;
+      letter-spacing: 1px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .h2h-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #09122b;
+      background: var(--gold);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .h2h-teams-head {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .h2h-team-col {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .h2h-team-col.away {
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+    .h2h-tlogo {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: rgba(255,255,255,0.1);
+      border: 2px solid rgba(255,255,255,0.22);
+      flex-shrink: 0;
+    }
+    .h2h-tbadge {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 16px;
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.25);
+      flex-shrink: 0;
+    }
+    .h2h-tname {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.1;
+    }
+    .h2h-trec {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .h2h-vs {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 15px;
+      color: var(--gold);
+      background: rgba(255, 214, 10, 0.14);
+      border: 1px solid rgba(255, 214, 10, 0.35);
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    .h2h-sec-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding: 8px 14px 4px;
+      opacity: 0.92;
+    }
+    .h2h-team-stats {
+      display: grid;
+      gap: 6px;
+      padding: 4px 14px 10px;
+    }
+    .h2h-stat-row {
+      display: grid;
+      grid-template-columns: 56px 1fr 56px;
+      align-items: center;
+      gap: 8px;
+    }
+    .h2h-val {
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #dbe7ff;
+    }
+    .h2h-val.home { text-align: left; }
+    .h2h-val.away { text-align: right; }
+    .h2h-val.is-lead { color: var(--gold); }
+    .h2h-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .h2h-stat-lbl {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .h2h-bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+    .h2h-bar-h {
+      height: 100%;
+      background: var(--home-color, #2563eb);
+      border-radius: 999px 0 0 999px;
+      transition: width 0.3s ease;
+    }
+    .h2h-bar-a {
+      height: 100%;
+      background: var(--away-color, #dc2626);
+      border-radius: 0 999px 999px 0;
+      transition: width 0.3s ease;
+    }
+
+    .h2h-players-list {
+      display: grid;
+      gap: 7px;
+      padding: 4px 14px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .h2h-prow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 10px;
+      padding: 6px 9px;
+    }
+    .h2h-pcard {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .h2h-pcard.away {
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+    .h2h-pavatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 12%;
+      background: #101d42;
+      border: 1.5px solid rgba(255, 214, 10, 0.45);
+      flex-shrink: 0;
+    }
+    .h2h-pnum-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 13px;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+    .h2h-pinfo { min-width: 0; flex: 1; }
+    .h2h-pname {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .h2h-pstats {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #93c5fd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .h2h-prole {
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(255, 214, 10, 0.12);
+      border: 1px solid rgba(255, 214, 10, 0.3);
+      padding: 3px 6px;
+      border-radius: 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* ============================================================
+       HALFTIME WIDE TEAM LOGOS STRIP
+       ============================================================ */
+    .sb-halftime-wide {
+      width: 100%;
+      max-width: 1680px;
+      background: linear-gradient(180deg, rgba(13, 23, 54, 0.96) 0%, rgba(6, 11, 28, 0.98) 100%);
+      border: 1.5px solid rgba(255, 214, 10, 0.48);
+      border-radius: 14px;
+      padding: 10px 16px 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 55;
+    }
+    body.is-overlay .sb-halftime-wide {
+      position: fixed;
+      left: 24px;
+      right: 24px;
+      width: auto;
+      margin: 0 auto;
+      transform: scale(var(--scale));
+    }
+    body.is-overlay.pos-bottom .sb-halftime-wide {
+      bottom: 138px;
+      transform-origin: center bottom;
+    }
+    body.is-overlay.pos-top .sb-halftime-wide {
+      top: 128px;
+      transform-origin: center top;
+    }
+    .ht-wide-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ht-wide-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #09122b;
+      background: var(--gold);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .ht-wide-sub {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .ht-logos-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+      gap: 10px;
+      align-items: stretch;
+    }
+    .ht-logo-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 8px 10px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      min-width: 0;
+    }
+    .ht-sp-thumb {
+      width: 100%;
+      height: 76px;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+    .ht-logo-img {
+      width: 100%;
+      height: 100%;
+      max-width: 190px;
+      max-height: 66px;
+      object-fit: contain;
+      display: block;
+    }
+    .ht-logo-fallback {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 18px;
+      color: #fff;
+      background: var(--ht-color, #1e3a8a);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .ht-logo-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: #eef3ff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .ht-ctrl-actions {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-left: 8px;
+    }
+    .ht-mini-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #dbe7ff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ht-mini-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    body:not(.is-overlay) .overlay-stage {
+      flex-direction: column;
+      gap: 12px;
+    }
+
     .hide { display: none !important; }
   </style>
 </head>
@@ -961,11 +1392,42 @@
           <label class="toggle-chip"><input type="checkbox" id="ovTickerChk" checked /> Play-by-Play Ticker</label>
           <label class="toggle-chip"><input type="checkbox" id="ovLeadersChk" checked /> Top Scorer &amp; High Efficiency</label>
           <label class="toggle-chip"><input type="checkbox" id="ovBrandChk" checked /> COBLxStreet 11 Basketball / LIVE Badge</label>
+          <label class="toggle-chip"><input type="checkbox" id="ovH2hChk" /> Head-to-Head Matchup (Half-Screen)</label>
+          <label class="toggle-chip"><input type="checkbox" id="ovHalftimeLogosChk" /> Halftime / Timeout Sponsors (Wide)</label>
         </div>
       </div>
       <div class="ctrl-field" style="grid-column: 1 / -1;">
         <label>Select Sponsors to Show</label>
         <div class="toggle-row" id="ovSponsorListRow"></div>
+      </div>
+      <div class="ctrl-field">
+        <label for="ovH2hSideSelect">Head-to-Head Half-Screen Side</label>
+        <select id="ovH2hSideSelect">
+          <option value="left" selected>Left Half (50%)</option>
+          <option value="right">Right Half (50%)</option>
+        </select>
+      </div>
+      <div class="ctrl-field">
+        <label for="ovHtLogoCountSelect">Halftime / Timeout Sponsor Logos (Count)</label>
+        <select id="ovHtLogoCountSelect">
+          <option value="0" selected>All Selected Sponsors</option>
+          <option value="1">1 Logo</option>
+          <option value="2">2 Logos</option>
+          <option value="3">3 Logos</option>
+          <option value="4">4 Logos</option>
+          <option value="5">5 Logos</option>
+          <option value="6">6 Logos</option>
+          <option value="8">8 Logos</option>
+        </select>
+      </div>
+      <div class="ctrl-field" style="grid-column: 1 / -1;">
+        <label>Halftime / Timeout Wide Banner — Select Sponsors
+          <span class="ht-ctrl-actions">
+            <button type="button" class="ht-mini-btn" id="ovHtAllBtn">Select All</button>
+            <button type="button" class="ht-mini-btn" id="ovHtClearBtn">Clear</button>
+          </span>
+        </label>
+        <div class="toggle-row" id="ovHtTeamLogosRow"></div>
       </div>
     </div>
 
@@ -1029,6 +1491,8 @@
   </div>
 
   <div class="overlay-stage" id="overlayStage">
+    <div class="sb-h2h-panel side-left hide" id="sbH2hPanel"></div>
+    <div class="sb-halftime-wide hide" id="sbHalftimeWide"></div>
     <div class="sb-corner-stack hide" id="sbCornerStack"><div class="sb-corner-row" id="sbCornerRow"><div class="sb-corner-left" id="sbCornerLeft"></div></div></div>
     <div class="sb-wrap" id="sbWrap">
       <div class="sb-stage-pill" id="sbStagePill">REGULAR SEASON</div>
@@ -1129,6 +1593,13 @@
         sponsorsData: DEFAULT_SPONSORS.slice(),
         brand: params.get('brand') !== '0',
         liveSync: params.get('liveSync') !== '0',
+        h2h: params.get('h2h') === '1',
+        h2hSide: params.get('h2hSide') === 'right' ? 'right' : 'left',
+        htLogos: params.get('htSp') === '1' || params.get('htLogos') === '1',
+        htCount: Math.max(0, parseInt(params.get('htSpCount') || params.get('htCount') || '0', 10) || 0),
+        htSponsors: params.get('htSpList') ? params.get('htSpList').split(',').map(Number).filter(n => !Number.isNaN(n)) : null,
+        playersData: [],
+        teamsData: [],
         games: [],
         lastHomeScore: null,
         lastAwayScore: null
@@ -1278,6 +1749,407 @@
           boxScore,
           pbp
         };
+      }
+
+      const OFFICIAL_TEAMS = [
+        { id: 1, name: 'Team 1 - Green', short: 'Green', color: '#16a34a' },
+        { id: 2, name: 'Team 2 - Pareng Bay', short: 'Pareng Bay', color: '#334155' },
+        { id: 3, name: 'Team 3 - White Kingsmen', short: 'White Kingsmen', color: '#cbd5e1' },
+        { id: 4, name: 'Team 4 - Blue Lions', short: 'Blue Lions', color: '#2563eb' },
+        { id: 5, name: 'Team 5 - Orange', short: 'Orange', color: '#ea580c' },
+        { id: 6, name: 'Team 6 - Red Rebels', short: 'Red Rebels', color: '#dc2626' },
+        { id: 7, name: 'Team 7 - Team Aurum', short: 'Team Aurum', color: '#eab308' },
+        { id: 8, name: 'Team 8 - Greyhounds', short: 'Greyhounds', color: '#64748b' },
+        { id: 9, name: 'Team 9 - Kumpadres', short: 'Kumpadres', color: '#0d9488' },
+        { id: 10, name: 'Team 10 - SAESL - Purple', short: 'SAESL - Purple', color: '#9333ea' },
+        { id: 11, name: 'Team 11 - The Champs', short: 'The Champs', color: '#991b1b' }
+      ];
+
+      let extraDataLoaded = false;
+      async function loadExtraLeagueDataOnce() {
+        if (extraDataLoaded) return;
+        extraDataLoaded = true;
+        try {
+          const [pRes, tRes] = await Promise.all([
+            fetch('data/players.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null),
+            fetch('teams.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null)
+          ]);
+          if (pRes && pRes.ok) {
+            const pJson = await pRes.json();
+            if (Array.isArray(pJson)) state.playersData = pJson;
+            else if (pJson && typeof pJson === 'object') {
+              state.playersData = Object.keys(pJson).map(k => Object.assign({ id: k }, pJson[k]));
+            }
+          }
+          if (tRes && tRes.ok) {
+            const tJson = await tRes.json();
+            const arr = Array.isArray(tJson) ? tJson : (Array.isArray(tJson?.teams) ? tJson.teams : []);
+            if (arr.length) state.teamsData = arr;
+          }
+        } catch {}
+        if (!state.teamsData.length) state.teamsData = OFFICIAL_TEAMS.slice();
+        if (!isOverlay && typeof window.__renderHtTeamCheckboxes === 'function') {
+          window.__renderHtTeamCheckboxes();
+        }
+      }
+
+      function getLeagueTeamsList() {
+        const base = (state.teamsData && state.teamsData.length) ? state.teamsData : OFFICIAL_TEAMS;
+        return base.map((t, idx) => {
+          const id = Number(t.id) || (idx + 1);
+          const rawName = t.name || ('Team ' + id);
+          return {
+            id,
+            rawName,
+            dispName: shortTeamName(rawName),
+            color: getTeamColor(rawName),
+            logo: ((window.__coblSiteConfig && window.__coblSiteConfig.teamLogos && window.__coblSiteConfig.teamLogos[rawName]) || `img/teams/team-${id}.jpg`)
+          };
+        });
+      }
+
+      function extractTeamNum(raw) {
+        const m = String(raw || '').match(/Team\s*(\d+)/i);
+        return m ? Number(m[1]) : null;
+      }
+
+      function escH(s) {
+        return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+
+      function computeTeamAndPlayerSeasonStats(games, teamRaw) {
+        const key = canonicalTeamKey(teamRaw);
+        let gp = 0, w = 0, l = 0, pts = 0, opp = 0;
+        let fgm = 0, fga = 0, fg3m = 0, fg3a = 0, reb = 0, ast = 0;
+        const pMap = {};
+
+        const addBoxToPMap = (boxList, isLiveFallback) => {
+          (boxList || []).forEach(b => {
+            if (!b || canonicalTeamKey(b.team) !== key) return;
+            const pName = String(b.name || 'Player').trim();
+            const pKey = pName.toLowerCase();
+            if (!pMap[pKey]) {
+              pMap[pKey] = {
+                name: pName,
+                number: b.number ?? b.num ?? '',
+                gp: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, eff: 0
+              };
+            }
+            const cur = pMap[pKey];
+            if (!cur.number && (b.number ?? b.num) != null) cur.number = b.number ?? b.num;
+            const pPts = Number(b.pts) || 0;
+            const pReb = b.reb != null ? (Number(b.reb) || 0) : ((Number(b.oreb) || 0) + (Number(b.dreb) || 0));
+            const pAst = Number(b.ast) || 0;
+            const pStl = Number(b.stl) || 0;
+            const pBlk = Number(b.blk) || 0;
+            const pTov = Number(b.to ?? b.tov ?? b.turnovers) || 0;
+            const pFgm = b.fgm != null ? (Number(b.fgm) || 0) : ((Number(b.fgm2) || 0) + (Number(b.fgm3) || 0));
+            const pFga = b.fga != null ? (Number(b.fga) || 0) : ((Number(b.fga2) || 0) + (Number(b.fga3) || 0));
+            const pFtm = Number(b.ftm) || 0, pFta = Number(b.fta) || 0;
+            const pEff = (b.eff != null && Number.isFinite(Number(b.eff)))
+              ? Number(b.eff)
+              : ((pPts + pReb + pAst + pStl + pBlk) - (Math.max(0, pFga - pFgm) + Math.max(0, pFta - pFtm) + pTov));
+            cur.gp += 1;
+            cur.pts += pPts;
+            cur.reb += pReb;
+            cur.ast += pAst;
+            cur.stl += pStl;
+            cur.blk += pBlk;
+            cur.eff += pEff;
+            if (isLiveFallback) {
+              fgm += pFgm; fga += pFga;
+              fg3m += Number(b.fgm3) || 0; fg3a += Number(b.fga3) || 0;
+              reb += pReb; ast += pAst;
+            }
+          });
+        };
+
+        (games || []).forEach(gm => {
+          if (!gm || gm.id === 'livestats_current') return;
+          if (String(gm.status || '').toLowerCase() !== 'final') return;
+          if (gm.homeScore == null || gm.awayScore == null) return;
+          const hk = canonicalTeamKey(gm.home);
+          const ak = canonicalTeamKey(gm.away);
+          if (hk !== key && ak !== key) return;
+          const isHome = hk === key;
+          const myS = Number(isHome ? gm.homeScore : gm.awayScore);
+          const oppS = Number(isHome ? gm.awayScore : gm.homeScore);
+          gp++;
+          if (myS > oppS) w++; else if (oppS > myS) l++;
+          pts += myS;
+          opp += oppS;
+          (gm.boxScore || []).forEach(b => {
+            if (!b || canonicalTeamKey(b.team) !== key) return;
+            const pFgm = b.fgm != null ? (Number(b.fgm) || 0) : ((Number(b.fgm2) || 0) + (Number(b.fgm3) || 0));
+            const pFga = b.fga != null ? (Number(b.fga) || 0) : ((Number(b.fga2) || 0) + (Number(b.fga3) || 0));
+            fgm += pFgm;
+            fga += pFga;
+            fg3m += Number(b.fgm3) || 0;
+            fg3a += Number(b.fga3) || 0;
+            reb += b.reb != null ? (Number(b.reb) || 0) : ((Number(b.oreb) || 0) + (Number(b.dreb) || 0));
+            ast += Number(b.ast) || 0;
+          });
+          addBoxToPMap(gm.boxScore, false);
+        });
+
+        let isLiveOnly = false;
+        const liveG = (games || []).find(gm => gm && gm.id === 'livestats_current') || pickGame(games || []);
+        if (gp === 0 && liveG && (canonicalTeamKey(liveG.home) === key || canonicalTeamKey(liveG.away) === key)) {
+          isLiveOnly = true;
+          const isHome = canonicalTeamKey(liveG.home) === key;
+          pts = Number(isHome ? liveG.homeScore : liveG.awayScore) || 0;
+          opp = Number(isHome ? liveG.awayScore : liveG.homeScore) || 0;
+          gp = 1;
+          addBoxToPMap(liveG.boxScore, true);
+        }
+
+        const playersArr = Object.values(pMap).map(p => ({
+          name: p.name,
+          number: p.number,
+          gp: p.gp,
+          ppg: p.gp ? p.pts / p.gp : 0,
+          rpg: p.gp ? p.reb / p.gp : 0,
+          apg: p.gp ? p.ast / p.gp : 0,
+          effpg: p.gp ? p.eff / p.gp : 0
+        }));
+
+        // Enrich with data/players.json photo/number if available
+        const teamNum = extractTeamNum(teamRaw);
+        playersArr.forEach(pl => {
+          const match = (state.playersData || []).find(dp => {
+            const dn = String(dp.name || '').trim().toLowerCase();
+            return dn && dn === pl.name.toLowerCase();
+          });
+          if (match) {
+            if (!pl.number && match.number != null) pl.number = match.number;
+            if (match.photo) pl.photo = match.photo;
+            else if (match.id) pl.photo = `img/players/${match.id}.jpg`;
+          }
+          if (!pl.photo && teamNum && pl.number !== '' && pl.number != null) {
+            pl.photo = `img/players/${teamNum}-${pl.number}.jpg`;
+          }
+        });
+
+        return {
+          gp, w, l, isLiveOnly,
+          ppg: gp ? pts / gp : 0,
+          oppg: gp ? opp / gp : 0,
+          diff: gp ? (pts - opp) / gp : 0,
+          fgPct: fga ? (fgm / fga) * 100 : 0,
+          fg3Pct: fg3a ? (fg3m / fg3a) * 100 : 0,
+          rpg: gp ? reb / gp : 0,
+          apg: gp ? ast / gp : 0,
+          players: playersArr
+        };
+      }
+
+      function computeHeadToHeadSeries(games, homeRaw, awayRaw) {
+        const hk = canonicalTeamKey(homeRaw);
+        const ak = canonicalTeamKey(awayRaw);
+        let hw = 0, aw = 0;
+        (games || []).forEach(gm => {
+          if (!gm || gm.id === 'livestats_current') return;
+          if (String(gm.status || '').toLowerCase() !== 'final') return;
+          if (gm.homeScore == null || gm.awayScore == null) return;
+          const gh = canonicalTeamKey(gm.home);
+          const ga = canonicalTeamKey(gm.away);
+          if (!((gh === hk && ga === ak) || (gh === ak && ga === hk))) return;
+          const hs = Number(gm.homeScore), as = Number(gm.awayScore);
+          if (gh === hk) {
+            if (hs > as) hw++; else if (as > hs) aw++;
+          } else {
+            if (as > hs) hw++; else if (hs > as) aw++;
+          }
+        });
+        if (hw === 0 && aw === 0) return 'FIRST MEETING';
+        if (hw > aw) return `${shortTeamName(homeRaw)} LEADS ${hw}-${aw}`;
+        if (aw > hw) return `${shortTeamName(awayRaw)} LEADS ${aw}-${hw}`;
+        return `SERIES TIED ${hw}-${aw}`;
+      }
+
+      function pickKeyMatchupPlayers(players) {
+        if (!players || !players.length) return [null, null, null];
+        const used = new Set();
+        const pickBest = (sortFn) => {
+          const sorted = players.slice().sort(sortFn);
+          const unused = sorted.find(p => !used.has(p.name.toLowerCase()));
+          const chosen = unused || sorted[0] || null;
+          if (chosen) used.add(chosen.name.toLowerCase());
+          return chosen;
+        };
+        const scorer = pickBest((a, b) => (b.ppg - a.ppg) || (b.effpg - a.effpg));
+        const eff = pickBest((a, b) => (b.effpg - a.effpg) || (b.ppg - a.ppg));
+        const play = pickBest((a, b) => ((b.rpg + b.apg) - (a.rpg + a.apg)) || (b.ppg - a.ppg));
+        return [scorer, eff, play];
+      }
+
+      function renderH2hPanel(g) {
+        const el = document.getElementById('sbH2hPanel');
+        if (!el) return;
+        if (!state.h2h) {
+          el.classList.add('hide');
+          return;
+        }
+        el.classList.remove('hide');
+        el.classList.toggle('side-left', state.h2hSide !== 'right');
+        el.classList.toggle('side-right', state.h2hSide === 'right');
+
+        const homeRaw = g ? g.home : 'Team 1 - Green';
+        const awayRaw = g ? g.away : 'Team 4 - Blue Lions';
+        const hName = shortTeamName(homeRaw);
+        const aName = shortTeamName(awayRaw);
+        const hColor = getTeamColor(homeRaw);
+        const aColor = getTeamColor(awayRaw);
+
+        const hs = computeTeamAndPlayerSeasonStats(state.games, homeRaw);
+        const as = computeTeamAndPlayerSeasonStats(state.games, awayRaw);
+        const seriesTxt = computeHeadToHeadSeries(state.games, homeRaw, awayRaw);
+
+        const hLogos = getTeamLogoCandidates(g, 'home', homeRaw);
+        const aLogos = getTeamLogoCandidates(g, 'away', awayRaw);
+        const logoHtml = (cands, raw, color) => {
+          const src = cands && cands[0] ? escH(cands[0]) : '';
+          const init = escH(initials(raw));
+          if (!src) return `<div class="h2h-tbadge" style="background:${color}">${init}</div>`;
+          return `<img class="h2h-tlogo" src="${src}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><div class="h2h-tbadge" style="display:none;background:${color}">${init}</div>`;
+        };
+
+        const statRows = [
+          { lbl: 'PPG', hv: hs.ppg, av: as.ppg, fmt: v => v.toFixed(1), higherBetter: true },
+          { lbl: 'OPPG', hv: hs.oppg, av: as.oppg, fmt: v => v.toFixed(1), higherBetter: false },
+          { lbl: 'FG%', hv: hs.fgPct, av: as.fgPct, fmt: v => v.toFixed(1) + '%', higherBetter: true },
+          { lbl: '3P%', hv: hs.fg3Pct, av: as.fg3Pct, fmt: v => v.toFixed(1) + '%', higherBetter: true },
+          { lbl: 'RPG', hv: hs.rpg, av: as.rpg, fmt: v => v.toFixed(1), higherBetter: true },
+          { lbl: 'APG', hv: hs.apg, av: as.apg, fmt: v => v.toFixed(1), higherBetter: true }
+        ];
+
+        const barsHtml = statRows.map(r => {
+          const tot = Math.max(0.001, Math.abs(r.hv) + Math.abs(r.av));
+          const hp = Math.round((Math.abs(r.hv) / tot) * 100);
+          const ap = 100 - hp;
+          const hLead = r.higherBetter ? (r.hv > r.av) : (r.hv > 0 && (r.av === 0 || r.hv < r.av));
+          const aLead = r.higherBetter ? (r.av > r.hv) : (r.av > 0 && (r.hv === 0 || r.av < r.hv));
+          return `
+            <div class="h2h-stat-row">
+              <div class="h2h-val home ${hLead ? 'is-lead' : ''}">${r.fmt(r.hv)}</div>
+              <div class="h2h-bar-wrap">
+                <div class="h2h-stat-lbl">${r.lbl}</div>
+                <div class="h2h-bar-track">
+                  <div class="h2h-bar-h" style="width:${hp}%"></div>
+                  <div class="h2h-bar-a" style="width:${ap}%"></div>
+                </div>
+              </div>
+              <div class="h2h-val away ${aLead ? 'is-lead' : ''}">${r.fmt(r.av)}</div>
+            </div>`;
+        }).join('');
+
+        const hPicks = pickKeyMatchupPlayers(hs.players);
+        const aPicks = pickKeyMatchupPlayers(as.players);
+        const roles = ['TOP SCORER', 'EFF LEADER', 'ALL-AROUND'];
+        const pCardHtml = (p, side, color) => {
+          if (!p) {
+            return `<div class="h2h-pcard ${side}"><div class="h2h-pnum-badge" style="background:${color}">—</div><div class="h2h-pinfo"><div class="h2h-pname">No stats yet</div><div class="h2h-pstats">0.0 PPG</div></div></div>`;
+          }
+          const numStr = (p.number !== '' && p.number != null) ? `#${escH(p.number)}` : '';
+          const avFallback = escH(p.number !== '' && p.number != null ? String(p.number) : initials(p.name));
+          const imgTag = p.photo
+            ? `<img class="h2h-pavatar" src="${escH(p.photo)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><div class="h2h-pnum-badge" style="display:none;background:${color}">${avFallback}</div>`
+            : `<div class="h2h-pnum-badge" style="background:${color}">${avFallback}</div>`;
+          return `
+            <div class="h2h-pcard ${side}">
+              ${imgTag}
+              <div class="h2h-pinfo">
+                <div class="h2h-pname">${numStr ? numStr + ' ' : ''}${escH(p.name)}</div>
+                <div class="h2h-pstats">${p.ppg.toFixed(1)} PPG • ${p.rpg.toFixed(1)} REB • ${p.apg.toFixed(1)} AST</div>
+              </div>
+            </div>`;
+        };
+
+        const playersHtml = roles.map((role, idx) => `
+          <div class="h2h-prow">
+            ${pCardHtml(hPicks[idx], 'home', hColor)}
+            <div class="h2h-prole">${role}</div>
+            ${pCardHtml(aPicks[idx], 'away', aColor)}
+          </div>`).join('');
+
+        el.innerHTML = `
+          <div class="h2h-top-bar">
+            <span class="h2h-title">AUTO HEAD-TO-HEAD MATCHUP</span>
+            <span class="h2h-badge">${escH(seriesTxt)}</span>
+          </div>
+          <div class="h2h-teams-head">
+            <div class="h2h-team-col home">
+              ${logoHtml(hLogos, homeRaw, hColor)}
+              <div style="min-width:0;">
+                <div class="h2h-tname">${escH(hName)}</div>
+                <div class="h2h-trec">${hs.isLiveOnly ? 'LIVE GAME' : `${hs.w}-${hs.l} (${hs.gp} GP)`}</div>
+              </div>
+            </div>
+            <div class="h2h-vs">VS</div>
+            <div class="h2h-team-col away">
+              ${logoHtml(aLogos, awayRaw, aColor)}
+              <div style="min-width:0;">
+                <div class="h2h-tname">${escH(aName)}</div>
+                <div class="h2h-trec">${as.isLiveOnly ? 'LIVE GAME' : `${as.w}-${as.l} (${as.gp} GP)`}</div>
+              </div>
+            </div>
+          </div>
+          <div class="h2h-sec-lbl">Team Season Comparison</div>
+          <div class="h2h-team-stats">${barsHtml}</div>
+          <div class="h2h-sec-lbl">Key Players Matchup</div>
+          <div class="h2h-players-list">${playersHtml}</div>`;
+      }
+
+      function renderHalftimeWideLogos(g) {
+        const el = document.getElementById('sbHalftimeWide');
+        if (!el) return;
+        if (!state.htLogos) {
+          el.classList.add('hide');
+          return;
+        }
+        const allSp = state.sponsorsData || [];
+        const selectedIdx = Array.isArray(state.htSponsors) ? state.htSponsors : allSp.map((_, i) => i);
+        let filtered = allSp.filter((_, i) => selectedIdx.includes(i));
+        if (state.htCount > 0) filtered = filtered.slice(0, state.htCount);
+        if (!filtered.length) {
+          el.innerHTML = '';
+          el.classList.add('hide');
+          return;
+        }
+        const cards = filtered.map((s, idx) => {
+          const nm = escH(s.name || ('Sponsor ' + (idx + 1)));
+          return `
+            <div class="ht-logo-card">
+              <div class="ht-sp-thumb"><img class="ht-logo-img" src="${escH(s.src)}" alt="${nm}" /></div>
+              <div class="ht-logo-name">${nm}</div>
+            </div>`;
+        }).join('');
+        el.innerHTML = `
+          <div class="ht-wide-head">
+            <span class="ht-wide-pill">HALFTIME / TIMEOUT • PRESENTED BY OUR SPONSORS</span>
+            <span class="ht-wide-sub">SHOWING ${filtered.length} SPONSOR${filtered.length === 1 ? '' : 'S'}</span>
+          </div>
+          <div class="ht-logos-row" style="grid-template-columns:repeat(${Math.min(filtered.length, 6)}, minmax(120px, 1fr))">${cards}</div>`;
+        el.classList.remove('hide');
+        if (isOverlay) {
+          requestAnimationFrame(() => {
+            const refEl = (state.spDock === 'corner')
+              ? document.getElementById('sbCornerStack')
+              : document.getElementById('sbWrap');
+            const refH = refEl ? Math.ceil(refEl.getBoundingClientRect().height) : 110;
+            const offset = Math.max(120, refH + 28);
+            if (state.pos === 'top') {
+              el.style.top = offset + 'px';
+              el.style.bottom = 'auto';
+            } else {
+              el.style.bottom = offset + 'px';
+              el.style.top = 'auto';
+            }
+          });
+        } else {
+          el.style.top = '';
+          el.style.bottom = '';
+        }
       }
 
       let cachedWebsiteGames = null;
@@ -1725,6 +2597,8 @@
             leadersEl.classList.remove('hide');
           }
         }
+        renderH2hPanel(g);
+        renderHalftimeWideLogos(g);
       }
 
       function populateStudioControls() {
@@ -1771,6 +2645,11 @@
         else if (selSp.length < totalSp) q.set('spList', selSp.join(','));
         if (!state.brand) q.set('brand', '0');
         if (state.spDock === 'center') q.set('spDock', 'center');
+        if (state.h2h) q.set('h2h', '1');
+        if (state.h2hSide === 'right') q.set('h2hSide', 'right');
+        if (state.htLogos) q.set('htSp', '1');
+        if (state.htCount > 0) q.set('htSpCount', String(state.htCount));
+        if (Array.isArray(state.htSponsors)) q.set('htSpList', state.htSponsors.join(','));
         const fullUrl = `${base}?${q.toString()}`;
         document.getElementById('ovUrlCode').textContent = fullUrl;
         document.getElementById('ovOpenBtn').href = fullUrl;
@@ -1815,6 +2694,11 @@
         setChk('ovLeadersChk', state.leaders);
         setChk('ovBrandChk', state.brand);
         if (typeof window.__renderSponsorCheckboxes === 'function') window.__renderSponsorCheckboxes();
+        setChk('ovH2hChk', state.h2h);
+        setVal('ovH2hSideSelect', state.h2hSide);
+        setChk('ovHalftimeLogosChk', state.htLogos);
+        setVal('ovHtLogoCountSelect', String(state.htCount || 0));
+        if (typeof window.__renderHtTeamCheckboxes === 'function') window.__renderHtTeamCheckboxes();
       }
 
       if (!isOverlay) {
@@ -2010,6 +2894,87 @@
         });
 
         renderSponsorCheckboxes();
+
+        const h2hChk = document.getElementById('ovH2hChk');
+        if (h2hChk) {
+          h2hChk.checked = state.h2h;
+          h2hChk.addEventListener('change', e => {
+            state.h2h = e.target.checked;
+            updateGeneratedUrl();
+            renderScoreboard(pickGame(state.games));
+            scheduleSaveOverlayConfig();
+          });
+        }
+        const h2hSideSel = document.getElementById('ovH2hSideSelect');
+        if (h2hSideSel) {
+          h2hSideSel.value = state.h2hSide;
+          h2hSideSel.addEventListener('change', e => {
+            state.h2hSide = e.target.value === 'right' ? 'right' : 'left';
+            updateGeneratedUrl();
+            renderScoreboard(pickGame(state.games));
+            scheduleSaveOverlayConfig();
+          });
+        }
+        const htChk = document.getElementById('ovHalftimeLogosChk');
+        if (htChk) {
+          htChk.checked = state.htLogos;
+          htChk.addEventListener('change', e => {
+            state.htLogos = e.target.checked;
+            updateGeneratedUrl();
+            renderScoreboard(pickGame(state.games));
+            scheduleSaveOverlayConfig();
+          });
+        }
+        const htCountSel = document.getElementById('ovHtLogoCountSelect');
+        if (htCountSel) {
+          htCountSel.value = String(state.htCount || 0);
+          htCountSel.addEventListener('change', e => {
+            state.htCount = Math.max(0, parseInt(e.target.value, 10) || 0);
+            updateGeneratedUrl();
+            renderScoreboard(pickGame(state.games));
+            scheduleSaveOverlayConfig();
+          });
+        }
+        function renderHtTeamCheckboxes() {
+          const row = document.getElementById('ovHtTeamLogosRow');
+          if (!row) return;
+          const allSp = state.sponsorsData || [];
+          const activeIdx = Array.isArray(state.htSponsors) ? state.htSponsors : allSp.map((_, i) => i);
+          row.innerHTML = allSp.map((s, i) => {
+            const chk = activeIdx.includes(i) ? 'checked' : '';
+            const label = escH(s.name || ('Sponsor ' + (i + 1)));
+            return `<label class="toggle-chip"><input type="checkbox" class="ov-ht-chk" data-sp-idx="${i}" ${chk} /> ${label}</label>`;
+          }).join('') || '<span style="font-size:12px;color:#b7c3e0;">No sponsors uploaded yet.</span>';
+          const chks = Array.from(row.querySelectorAll('.ov-ht-chk'));
+          chks.forEach(c => {
+            c.addEventListener('change', () => {
+              const sel = chks.filter(x => x.checked).map(x => Number(x.dataset.spIdx));
+              state.htSponsors = sel.length === allSp.length ? null : sel;
+              updateGeneratedUrl();
+              renderScoreboard(pickGame(state.games));
+              scheduleSaveOverlayConfig();
+            });
+          });
+        }
+        window.__renderHtTeamCheckboxes = renderHtTeamCheckboxes;
+        renderHtTeamCheckboxes();
+
+        const htAllBtn = document.getElementById('ovHtAllBtn');
+        if (htAllBtn) htAllBtn.addEventListener('click', () => {
+          state.htSponsors = null;
+          renderHtTeamCheckboxes();
+          updateGeneratedUrl();
+          renderScoreboard(pickGame(state.games));
+          scheduleSaveOverlayConfig();
+        });
+        const htClearBtn = document.getElementById('ovHtClearBtn');
+        if (htClearBtn) htClearBtn.addEventListener('click', () => {
+          state.htSponsors = [];
+          renderHtTeamCheckboxes();
+          updateGeneratedUrl();
+          renderScoreboard(pickGame(state.games));
+          scheduleSaveOverlayConfig();
+        });
         document.getElementById('ovCopyBtn').addEventListener('click', async () => {
           const url = document.getElementById('ovUrlCode').textContent;
           try {
@@ -2055,7 +3020,7 @@
                 state.sponsorsData = items;
                 try { localStorage.setItem(SPONSORS_CACHE_KEY, JSON.stringify(items)); } catch {}
                 if (!isOverlay) {
-                  if (typeof renderSponsorCheckboxes === 'function') renderSponsorCheckboxes();
+                  if (typeof renderSponsorCheckboxes === 'function') renderSponsorCheckboxes(); if (typeof window.__renderHtTeamCheckboxes === 'function') window.__renderHtTeamCheckboxes();
                   if (typeof renderAdminSponsorGrid === 'function') renderAdminSponsorGrid();
                   updateGeneratedUrl();
                 }
@@ -2123,7 +3088,7 @@
         state.sponsorsData = items;
         state.sponsorList = null;
         try { localStorage.setItem(SPONSORS_CACHE_KEY, JSON.stringify(items)); } catch {}
-        if (typeof renderSponsorCheckboxes === 'function') renderSponsorCheckboxes();
+        if (typeof renderSponsorCheckboxes === 'function') renderSponsorCheckboxes(); if (typeof window.__renderHtTeamCheckboxes === 'function') window.__renderHtTeamCheckboxes();
         if (typeof renderAdminSponsorGrid === 'function') renderAdminSponsorGrid();
         updateGeneratedUrl();
         renderScoreboard(pickGame(state.games));
@@ -2293,7 +3258,13 @@
               sponsors: { booleanValue: !!state.sponsors },
               sponsorListAll: { booleanValue: spAll },
               sponsorList: { arrayValue: { values: spArr.map(n => ({ integerValue: String(n) })) } },
-              brand: { booleanValue: !!state.brand }
+              brand: { booleanValue: !!state.brand },
+              h2h: { booleanValue: !!state.h2h },
+              h2hSide: { stringValue: String(state.h2hSide || 'left') },
+              htLogos: { booleanValue: !!state.htLogos },
+              htCount: { integerValue: String(state.htCount || 0) },
+              htSpListAll: { booleanValue: state.htSponsors === null },
+              htSpList: { arrayValue: { values: (Array.isArray(state.htSponsors) ? state.htSponsors : []).map(n => ({ integerValue: String(n) })) } }
             }
           };
           const res = await fetch(FS_OVERLAY_CONFIG_URL, {
@@ -2346,6 +3317,12 @@
           if (cfg.sponsorListAll === true) state.sponsorList = null;
           else if (Array.isArray(cfg.sponsorList)) state.sponsorList = cfg.sponsorList.map(Number).filter(n => !Number.isNaN(n));
           if (typeof cfg.brand === 'boolean') state.brand = cfg.brand;
+          if (typeof cfg.h2h === 'boolean') state.h2h = cfg.h2h;
+          if (cfg.h2hSide != null) state.h2hSide = cfg.h2hSide === 'right' ? 'right' : 'left';
+          if (typeof cfg.htLogos === 'boolean') state.htLogos = cfg.htLogos;
+          if (cfg.htCount != null) state.htCount = Math.max(0, Number(cfg.htCount) || 0);
+          if (cfg.htSpListAll === true) state.htSponsors = null;
+          else if (Array.isArray(cfg.htSpList)) state.htSponsors = cfg.htSpList.map(Number).filter(n => !Number.isNaN(n));
 
           applyLayoutClasses();
           if (!isOverlay) {
@@ -2372,7 +3349,8 @@
         renderScoreboard(pickGame(state.games));
       };
 
-      loadSponsorsFromFirestore();
+      loadExtraLeagueDataOnce();
+            loadSponsorsFromFirestore();
       setInterval(loadSponsorsFromFirestore, 30000);
       tick();
       setInterval(tick, 2000);
