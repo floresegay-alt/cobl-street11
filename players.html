@@ -975,6 +975,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
                 ${(p.jerseyName || p.availability) ? `<div class="prof-submeta">${p.jerseyName ? `<span>Jersey: <b>${esc(p.jerseyName)}</b></span>` : ''}${p.availability ? `<span>${p.jerseyName ? '&bull; ' : ''}Avail: <b>${esc(p.availability)}</b></span>` : ''}${p.classification ? `<span class="admin-only-inline">&bull; Class: <b style="color:#eab308;">${esc(p.classification)}</b></span>` : ''}</div>` : (p.classification ? `<div class="admin-only-inline prof-submeta">Class: <b style="color:#eab308;">${esc(p.classification)}</b></div>` : '')}
                 ${p.bio ? `<p style="margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--muted);max-width:520px;">${esc(p.bio)}</p>` : ''}
                 <div class="prof-actions">
+                  <button type="button" class="prof-action-btn" id="btnBackPrev">&#8592; Back</button>
                   <button type="button" class="admin-trade-btn" style="margin-top:0" onclick="if(window.COBLPlayerAuth)COBLPlayerAuth.openTradeFor('${esc(p.id)}')">&#8644; Trade / Swap Player</button>
                   <button type="button" class="prof-action-btn" id="btnComparePlayer">&#8646; Compare Player</button>
                   <button type="button" class="prof-action-btn" id="btnSharePlayer">&#8599; Share Card</button>
@@ -1164,6 +1165,23 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
         mTog.addEventListener('click', () => {
           const collapsed = mBody.classList.toggle('mob-collapsed');
           if (mArr) mArr.innerHTML = collapsed ? 'Tap to expand &#9662;' : 'Tap to collapse &#9652;';
+        });
+      }
+
+      // Wire Back to previous page button
+      const btnBack = $('btnBackPrev');
+      if (btnBack) {
+        btnBack.addEventListener('click', () => {
+          const backParam = urlParams.get('back');
+          if (backParam) {
+            window.location.href = backParam;
+          } else if (document.referrer && document.referrer !== window.location.href) {
+            window.history.back();
+          } else if (window.history.length > 1 && urlParams.get('player')) {
+            window.history.back();
+          } else {
+            document.getElementById('modal').classList.remove('show');
+          }
         });
       }
 

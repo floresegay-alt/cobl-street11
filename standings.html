@@ -177,12 +177,12 @@
   .roster-tbl-wrap{width:100%;overflow-x:auto}
   .mcard table.roster-tbl,.mcard table.tcmp-grid{width:100%;min-width:0!important;border-collapse:collapse;font-size:11.5px}
   .mcard .roster-tbl thead th{background:var(--bg)!important;color:var(--muted)!important;padding:6px 4px;font-size:9.5px;font-weight:800;text-transform:uppercase;text-align:right;border:none;border-bottom:1px solid var(--line);white-space:nowrap}
-  .mcard .roster-tbl thead th:first-child{text-align:left;padding-left:4px}
+  .mcard .roster-tbl thead th:first-child{text-align:left!important;padding-left:4px!important}
   .mcard .roster-tbl tbody td{padding:7px 4px;border:none;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:11.5px}
-  .mcard .roster-tbl tbody td:first-child{text-align:left;padding-left:4px;max-width:155px;overflow:hidden;text-overflow:ellipsis}
+  .mcard .roster-tbl tbody td:first-child{text-align:left!important;padding-left:4px!important;max-width:165px;overflow:hidden;text-overflow:ellipsis}
   .roster-tbl tbody tr{cursor:pointer;transition:background .12s}
   .roster-tbl tbody tr:hover td{background:var(--bg)}
-  .r-num{display:inline-block;min-width:26px;font-family:Anton,sans-serif;font-size:13px;color:var(--blue);margin-right:4px}
+  .r-num{display:inline-block;min-width:26px;text-align:left;font-family:Anton,sans-serif;font-size:13px;color:var(--blue);margin-right:4px}
   @media (prefers-color-scheme:dark){.r-num{color:var(--yellow)}}
 
   /* Bottom Splits + Form Row */
@@ -689,7 +689,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
 
       const ldrHTML = (title, list, valKey) => `<div class="ldr-group">
         <div class="ldr-head">${title}</div>
-        ${list.map((p, i) => `<a class="ldr-row" href="${p.id ? 'players.html?player=' + encodeURIComponent(p.id) : 'players.html'}">
+        ${list.map((p, i) => `<a class="ldr-row" href="${p.id ? 'players.html?player=' + encodeURIComponent(p.id) + '&back=' + encodeURIComponent('standings.html?team=' + encodeURIComponent(teamName)) : 'players.html'}">
           <span class="ldr-rk">${i+1}</span>
           <span class="ldr-nm">#${esc(p.number)} ${esc(p.name)}</span>
           <span class="ldr-val">${gp ? p[valKey].toFixed(1) : '0.0'}</span>
@@ -826,7 +826,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
                 <table class="roster-tbl">
                   <thead><tr><th>Player</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>EFF</th></tr></thead>
                   <tbody>
-                    ${rosterSorted.map(p => `<tr onclick="window.location.href='${p.id ? 'players.html?player=' + encodeURIComponent(p.id) : 'players.html'}'">
+                    ${rosterSorted.map(p => `<tr onclick="window.location.href='${p.id ? 'players.html?player=' + encodeURIComponent(p.id) + '&back=' + encodeURIComponent('standings.html?team=' + encodeURIComponent(teamName)) : 'players.html'}'">
                       <td><span class="r-num">#${esc(p.number)}</span>${esc(p.name)}${p.rookie ? ' <small style="color:#eab308;font-weight:800">R</small>' : ''}</td>
                       <td>${p.gp}</td>
                       <td><b>${p.ppg.toFixed(1)}</b></td>
