@@ -223,6 +223,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
 <script>
 (async function(){
   const root = document.getElementById('app');
+  const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').trim();
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   let games = [], players = {};
@@ -331,13 +332,13 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
           <div class="tcard-date">${esc(shortDate(g.date, g.time))}</div>
           <div class="tcard-row">
             ${logoOrBadge(g.home, 'tcard-badge')}
-            <span class="tcard-nm ${homeWon ? '' : 'loser'}">${esc(g.home)}</span>
+            <span class="tcard-nm ${homeWon ? '' : 'loser'}">${esc(dispTeam(g.home))}</span>
             <span class="tcard-sc ${homeWon ? '' : 'loser'}">${g.homeScore}</span>
             <span class="tcard-win">${homeWon ? '◀' : ''}</span>
           </div>
           <div class="tcard-row">
             ${logoOrBadge(g.away, 'tcard-badge')}
-            <span class="tcard-nm ${!homeWon ? '' : 'loser'}">${esc(g.away)}</span>
+            <span class="tcard-nm ${!homeWon ? '' : 'loser'}">${esc(dispTeam(g.away))}</span>
             <span class="tcard-sc ${!homeWon ? '' : 'loser'}">${g.awayScore}</span>
             <span class="tcard-win">${!homeWon ? '◀' : ''}</span>
           </div>
@@ -367,10 +368,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     ];
 
     const quarters = g.quarters || null;
-    const qHTML = quarters ? `<tr><td>${esc(g.home)}</td>${quarters.home.map(q=>`<td>${q}</td>`).join('')}<td><b>${g.homeScore}</b></td></tr>
-      <tr><td>${esc(g.away)}</td>${quarters.away.map(q=>`<td>${q}</td>`).join('')}<td><b>${g.awayScore}</b></td></tr>`
-      : `<tr><td>${esc(g.home)}</td><td>—</td><td>—</td><td>—</td><td>—</td><td><b>${g.homeScore}</b></td></tr>
-         <tr><td>${esc(g.away)}</td><td>—</td><td>—</td><td>—</td><td>—</td><td><b>${g.awayScore}</b></td></tr>`;
+    const qHTML = quarters ? `<tr><td>${esc(dispTeam(g.home))}</td>${quarters.home.map(q=>`<td>${q}</td>`).join('')}<td><b>${g.homeScore}</b></td></tr>
+      <tr><td>${esc(dispTeam(g.away))}</td>${quarters.away.map(q=>`<td>${q}</td>`).join('')}<td><b>${g.awayScore}</b></td></tr>`
+      : `<tr><td>${esc(dispTeam(g.home))}</td><td>—</td><td>—</td><td>—</td><td>—</td><td><b>${g.homeScore}</b></td></tr>
+         <tr><td>${esc(dispTeam(g.away))}</td><td>—</td><td>—</td><td>—</td><td>—</td><td><b>${g.awayScore}</b></td></tr>`;
 
     const statVal = (p, k) => Number(p[k]) || 0;
     const homeLeader = box.filter(p => p.team === g.home).sort((a,b) => statVal(b,activeLeaderStat) - statVal(a,activeLeaderStat))[0];
@@ -402,7 +403,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
 
           <div class="dcard">
             <div class="dcard-kicker">Heatmap</div>
-            <div class="dcard-title">${esc(g.home)}</div>
+            <div class="dcard-title">${esc(dispTeam(g.home))}</div>
             <div class="court-wrap">
               ${buildCourtSVG(hTs)}
               <div class="scale-wrap"><div class="scale-bar">Less <i style="background:#dc2626"></i><i style="background:#f97316"></i><i style="background:#eab308"></i><i style="background:#84cc16"></i><i style="background:#22c55e"></i> More</div></div>
@@ -419,7 +420,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
 
           <div class="dcard">
             <div class="dcard-kicker">Team Comparison</div>
-            <div class="dcard-title">${esc(g.home)} vs ${esc(g.away)}</div>
+            <div class="dcard-title">${esc(dispTeam(g.home))} vs ${esc(dispTeam(g.away))}</div>
             <div class="cmp-list">
               ${cmpRows.map(([lbl, lv, rv, isPct]) => {
                 const max = isPct ? 100 : Math.max(lv, rv, 1);
@@ -452,12 +453,12 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
             </div>
             <div class="h2h-grid">
               <div class="h2h-box">
-                <small>${esc(g.home)}</small>
+                <small>${esc(dispTeam(g.home))}</small>
                 <b>${homeLeader ? esc(homeLeader.name) : '—'}</b>
                 <div class="big">${homeLeader ? statVal(homeLeader, activeLeaderStat) : 0}</div>
               </div>
               <div class="h2h-box">
-                <small>${esc(g.away)}</small>
+                <small>${esc(dispTeam(g.away))}</small>
                 <b>${awayLeader ? esc(awayLeader.name) : '—'}</b>
                 <div class="big">${awayLeader ? statVal(awayLeader, activeLeaderStat) : 0}</div>
               </div>
@@ -465,7 +466,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
             <div class="top3-list">
               ${top3.map((p, i) => `<div class="top3-row">
                 <span class="top3-rk">${i+1}</span>
-                <div class="top3-info"><b>#${esc(p.number)} ${esc(p.name)}</b><small>${esc(p.team)}</small></div>
+                <div class="top3-info"><b>#${esc(p.number)} ${esc(p.name)}</b><small>${esc(dispTeam(p.team))}</small></div>
                 <span class="top3-val">${statVal(p, activeLeaderStat)}</span>
               </div>`).join('')}
             </div>
@@ -473,7 +474,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
 
           <div class="dcard">
             <div class="dcard-kicker">Heatmap</div>
-            <div class="dcard-title">${esc(g.away)}</div>
+            <div class="dcard-title">${esc(dispTeam(g.away))}</div>
             <div class="court-wrap">
               ${buildCourtSVG(aTs)}
               <div class="scale-wrap"><div class="scale-bar">Less <i style="background:#dc2626"></i><i style="background:#f97316"></i><i style="background:#eab308"></i><i style="background:#84cc16"></i><i style="background:#22c55e"></i> More</div></div>
@@ -487,7 +488,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
         if (!rows.length) return '';
         return `<div class="dcard" style="margin-bottom:16px">
           <div class="dcard-kicker">Box Score</div>
-          <div class="dcard-title">${esc(teamName)}</div>
+          <div class="dcard-title">${esc(dispTeam(teamName))}</div>
           <div class="table-wrap"><table class="box">
             <thead><tr><th>Player</th><th>MIN</th><th>PTS</th><th>2PT</th><th>3PT</th><th>FT</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>EFF</th></tr></thead>
             <tbody>${rows.map(p => `<tr>
@@ -506,7 +507,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     } else {
       bodyHTML = `<div class="dcard">
         <div class="dcard-kicker">Game Recap &amp; Media</div>
-        <div class="dcard-title">${esc(g.home)} vs ${esc(g.away)}</div>
+        <div class="dcard-title">${esc(dispTeam(g.home))} vs ${esc(dispTeam(g.away))}</div>
         ${vidHTML}
         ${pogHTML}
         ${g.recap ? `<p class="recap" style="margin-top:14px">${esc(g.recap)}</p>` : '<p class="recap">No recap or video added for this game yet.</p>'}
@@ -517,14 +518,14 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
       <div class="banner-top">
         <div class="b-team">
           ${logoOrBadge(g.home, 'b-fallback')}
-          <div><div class="b-team-name">${esc(g.home)}</div><div class="b-team-sub">Home</div></div>
+          <div><div class="b-team-name">${esc(dispTeam(g.home))}</div><div class="b-team-sub">Home</div></div>
         </div>
         <div class="b-score-mid">
           <div class="b-scores"><span>${g.homeScore}</span><span style="opacity:.45">-</span><span>${g.awayScore}</span></div>
           <span class="b-status">Match Ended</span>
         </div>
         <div class="b-team away">
-          <div><div class="b-team-name">${esc(g.away)}</div><div class="b-team-sub">Away</div></div>
+          <div><div class="b-team-name">${esc(dispTeam(g.away))}</div><div class="b-team-sub">Away</div></div>
           ${logoOrBadge(g.away, 'b-fallback')}
         </div>
       </div>
@@ -585,7 +586,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     `<a class="nav-dd-item" href="standings.html?team=${encodeURIComponent(name)}">` +
       `<img src="img/teams/team-${id}.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">` +
       `<span class="nav-dd-badge" style="display:none;background:${bg};color:${fg};${bg==='#ffffff'?'border:1px solid #cbd5e1':''}">T${id}</span>` +
-      `<span>${name}</span>` +
+      `<span>${String(name||'').replace(/^Team\s+\d+\s*[-–—]\s*/i,'').trim()}</span>` +
     `</a>`
   ).join('');
 })();

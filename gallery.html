@@ -1273,7 +1273,7 @@ Return ONLY valid JSON with keys: short_caption (one sentence, max 25 words), na
     `<a class="nav-dd-item" href="standings.html?team=${encodeURIComponent(name)}">` +
       `<img src="img/teams/team-${id}.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">` +
       `<span class="nav-dd-badge" style="display:none;background:${bg};color:${fg};${bg==='#ffffff'?'border:1px solid #cbd5e1':''}">T${id}</span>` +
-      `<span>${name}</span>` +
+      `<span>${String(name||'').replace(/^Team\s+\d+\s*[-–—]\s*/i,'').trim()}</span>` +
     `</a>`
   ).join('');
 })();

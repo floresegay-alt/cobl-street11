@@ -132,6 +132,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
 <script>
 (async function(){
   const $ = id => document.getElementById(id);
+  const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').trim();
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   function renderTable(rows){
@@ -155,7 +156,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
             <td><span class="pos">${i + 1}</span></td>
             <td>
               <span class="nm">#${esc(p.number)} ${esc(p.name)}</span>
-              <span class="tm">${esc(p.team)}</span>
+              <span class="tm">${esc(dispTeam(p.team))}</span>
             </td>
             <td>${p.gp}</td>
             <td>${p.pts}</td>
@@ -198,7 +199,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     `<a class="nav-dd-item" href="standings.html?team=${encodeURIComponent(name)}">` +
       `<img src="img/teams/team-${id}.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">` +
       `<span class="nav-dd-badge" style="display:none;background:${bg};color:${fg};${bg==='#ffffff'?'border:1px solid #cbd5e1':''}">T${id}</span>` +
-      `<span>${name}</span>` +
+      `<span>${String(name||'').replace(/^Team\s+\d+\s*[-–—]\s*/i,'').trim()}</span>` +
     `</a>`
   ).join('');
 })();

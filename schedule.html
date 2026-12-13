@@ -238,7 +238,8 @@ footer{background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);border-radius
 <script src="js/app.js"></script>
 <script>
 const OFFICIAL={1:'Team 1 - Green',2:'Team 2 - Pareng Bay',3:'Team 3 - White Kingsmen',4:'Team 4 - Blue Lions',5:'Team 5 - Orange',6:'Team 6 - Red Rebels',7:'Team 7 - Team Aurum',8:'Team 8 - Greyhounds',9:'Team 9 - Kumpadres',10:'Team 10 - SAESL - Purple',11:'Team 11 - The Champs'};
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').trim();
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function teamName(id,fallback){if(id&&OFFICIAL[id])return OFFICIAL[id];return fallback||(id?('Team '+id):'TBD');}
 function teamLink(id,label){if(!id)return esc(label||'TBD');return '<a class="team-link" href="players.html?team='+id+'">'+logoBadge(id)+'<span>'+esc(label||teamName(id))+'</span></a>';}
 function parseTeamIds(g){
@@ -719,7 +720,7 @@ Promise.all([
     `<a class="nav-dd-item" href="standings.html?team=${encodeURIComponent(name)}">` +
       `<img src="img/teams/team-${id}.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">` +
       `<span class="nav-dd-badge" style="display:none;background:${bg};color:${fg};${bg==='#ffffff'?'border:1px solid #cbd5e1':''}">T${id}</span>` +
-      `<span>${name}</span>` +
+      `<span>${String(name||'').replace(/^Team\s+\d+\s*[-–—]\s*/i,'').trim()}</span>` +
     `</a>`
   ).join('');
 })();

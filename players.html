@@ -627,7 +627,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     $('seasonPlayerStatsBody').innerHTML = rows.map(r => `
       <tr style="cursor:pointer;" onclick="showStats('${esc(r.id)}')">
         <td style="text-align:left;padding-left:14px;font-weight:700;">#${esc(r.number)} ${esc(r.name)} ${r.rookie ? '<span class="prof-tag">Rookie</span>' : ''}</td>
-        <td style="text-align:left;color:var(--muted);">${esc(r.team)}</td>
+        <td style="text-align:left;color:var(--muted);">${esc(dispTeam(r.team))}</td>
         <td>${r.gp}</td>
         <td><b>${r.ppg.toFixed(1)}</b></td>
         <td>${r.rpg.toFixed(1)}</td>
@@ -681,7 +681,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
         <div class="body">
           <div class="num">#${esc(p.number)}</div>
           <div class="nm">${esc(p.name)}</div>
-          <div class="tm" style="${isUndrafted ? 'color:#d97706;font-weight:700;' : ''}">${esc(p.team)}</div>
+          <div class="tm" style="${isUndrafted ? 'color:#d97706;font-weight:700;' : ''}">${esc(dispTeam(p.team))}</div>
           ${posHTML}
           ${availHTML}
           <button type="button" class="admin-trade-btn" onclick="event.stopPropagation();if(window.COBLPlayerAuth)COBLPlayerAuth.openTradeFor('${esc(p.id)}')">&#8644; Trade</button>
@@ -981,7 +981,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
                 <div class="prof-title-line">
                   <h2>${esc(p.name)}${p.nickname ? ` <span style="font-size:14px;font-weight:600;color:#eab308;">&ldquo;${esc(p.nickname)}&rdquo;</span>` : ''}</h2>
                   <div class="prof-badges">
-                    <span class="prof-team-pill">${teamPillLogo}#${esc(p.number)} · ${esc(p.team)}</span>
+                    <span class="prof-team-pill">${teamPillLogo}#${esc(p.number)} · ${esc(dispTeam(p.team))}</span>
                     ${p.position ? `<span class="prof-pos-pill">${esc(p.position)}</span>` : ''}
                     ${p.rookie ? `<span class="prof-tag">Rookie</span>` : ''}
                   </div>
@@ -1093,7 +1093,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
             <div class="impact-trend-grid">
               <div class="impact-card">
                 <div class="impact-top">
-                  <div><b>COBL × Street 11 Season 3</b><small>${esc(p.team)}</small></div>
+                  <div><b>COBL × Street 11 Season 3</b><small>${esc(dispTeam(p.team))}</small></div>
                   <small>${gp} game${gp === 1 ? '' : 's'} played</small>
                 </div>
                 <div class="impact-bottom">
@@ -1156,7 +1156,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
           </div>
 
           <div id="profCareer" style="display:${activeTab==='career'?'block':'none'}">
-            <div class="table-wrap"><table class="mtable"><thead><tr><th>Season</th><th>Team</th><th>#</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>EFF</th></tr></thead><tbody>${[{ season: 'Season 3 (Current)', team: p.team, number: p.number, gp: gp, ppg: ppg, rpg: rpg, apg: apg, eff: stat.eff }].concat((historyMap[norm(p.name)] || []).slice()).map(s => `<tr><td><b>${esc(s.season)}</b></td><td>${esc(s.team)}</td><td>#${esc(s.number)}</td><td>${esc(s.gp)}</td><td>${esc(s.ppg)}</td><td>${esc(s.rpg)}</td><td>${esc(s.apg)}</td><td>${esc(s.eff)}</td></tr>`).join('')}</tbody></table></div>
+            <div class="table-wrap"><table class="mtable"><thead><tr><th>Season</th><th>Team</th><th>#</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>EFF</th></tr></thead><tbody>${[{ season: 'Season 3 (Current)', team: p.team, number: p.number, gp: gp, ppg: ppg, rpg: rpg, apg: apg, eff: stat.eff }].concat((historyMap[norm(p.name)] || []).slice()).map(s => `<tr><td><b>${esc(s.season)}</b></td><td>${esc(dispTeam(s.team))}</td><td>#${esc(s.number)}</td><td>${esc(s.gp)}</td><td>${esc(s.ppg)}</td><td>${esc(s.rpg)}</td><td>${esc(s.apg)}</td><td>${esc(s.eff)}</td></tr>`).join('')}</tbody></table></div>
           </div>
         </div>
       `;
@@ -1248,7 +1248,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <select id="compareSelect" aria-label="Select player to compare">
-                ${others.map(o => `<option value="${esc(o.id)}" ${o.id === target.id ? 'selected' : ''}>${esc(o.name)} (#${esc(o.number)} · ${esc(o.team)})</option>`).join('')}
+                ${others.map(o => `<option value="${esc(o.id)}" ${o.id === target.id ? 'selected' : ''}>${esc(o.name)} (#${esc(o.number)} · ${esc(dispTeam(o.team))})</option>`).join('')}
               </select>
               <button type="button" class="prof-action-btn" id="btnCloseCompare">Close</button>
             </div>
@@ -1513,7 +1513,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     `<a class="nav-dd-item" href="standings.html?team=${encodeURIComponent(name)}">` +
       `<img src="img/teams/team-${id}.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">` +
       `<span class="nav-dd-badge" style="display:none;background:${bg};color:${fg};${bg==='#ffffff'?'border:1px solid #cbd5e1':''}">T${id}</span>` +
-      `<span>${name}</span>` +
+      `<span>${String(name||'').replace(/^Team\s+\d+\s*[-–—]\s*/i,'').trim()}</span>` +
     `</a>`
   ).join('');
 })();

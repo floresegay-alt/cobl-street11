@@ -880,7 +880,7 @@ loadAll(function(){
     `<a class="nav-dd-item" href="standings.html?team=${encodeURIComponent(name)}">` +
       `<img src="img/teams/team-${id}.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">` +
       `<span class="nav-dd-badge" style="display:none;background:${bg};color:${fg};${bg==='#ffffff'?'border:1px solid #cbd5e1':''}">T${id}</span>` +
-      `<span>${name}</span>` +
+      `<span>${String(name||'').replace(/^Team\s+\d+\s*[-–—]\s*/i,'').trim()}</span>` +
     `</a>`
   ).join('');
 })();
@@ -1433,7 +1433,7 @@ loadAll(function(){
             <span class="fp-mini-fb" style="${img?'':'display:inline-flex;'}background:${bg};color:${fg};${bg==='#ffffff'?'border:1px solid #cbd5e1':''}">#${esc(p.number)}</span>
             <div>
               <div class="fp-card-name">${esc(p.name)}</div>
-              <div class="fp-card-team">${esc(p.team)} &middot; ${p.tr.w}-${p.tr.l}</div>
+              <div class="fp-card-team">${esc(String(p.team||"").replace(/^Team\s+\d+\s*[-–—]\s*/i,"").trim())} &middot; ${p.tr.w}-${p.tr.l}</div>
             </div>
           </div>
           <div class="fp-card-line">${p.ppg.toFixed(1)} PPG &middot; ${p.rpg.toFixed(1)} RPG &middot; ${p.apg.toFixed(1)} APG &middot; ${p.effPg.toFixed(1)} EFF</div>

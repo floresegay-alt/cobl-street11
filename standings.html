@@ -320,6 +320,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
 <script>
 (async function(){
   const root = document.getElementById('app');
+  const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').trim();
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const norm = s => String(s||'').toLowerCase().trim().replace(/\s+/g,' ');
 
@@ -431,7 +432,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
           <tbody>
             ${list.map((r, i) => `<tr>
               <td>${i + 1}</td>
-              <td><b style="cursor:pointer" onclick="document.getElementById('modalContent').classList.remove('tb-narrow');showRoster('${esc(r.team)}')">${esc(r.team)}</b></td>
+              <td><b style="cursor:pointer" onclick="document.getElementById('modalContent').classList.remove('tb-narrow');showRoster('${esc(r.team)}')">${esc(dispTeam(r.team))}</b></td>
               <td><b>${r.pts}</b></td>
               <td>${r.gp}</td>
               <td><span class="sc-w">${r.w}</span>-<span class="sc-l">${r.l}</span></td>
@@ -454,7 +455,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
               const dt = g.date ? new Date(g.date + 'T00:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric' }) : '—';
               return `<tr>
                 <td>${esc(dt)}${g.time ? ' / ' + esc(g.time) : ''}</td>
-                <td><a href="results.html#${esc(g.id)}">${esc(g.home)} vs ${esc(g.away)}</a></td>
+                <td><a href="results.html#${esc(g.id)}">${esc(dispTeam(g.home))} vs ${esc(dispTeam(g.away))}</a></td>
                 <td><b>${g.homeScore} - ${g.awayScore}</b></td>
               </tr>`;
             }).join('')}
@@ -716,7 +717,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
               ${logoHTML}
               <div class="tm-meta">
                 <div class="tm-title-line">
-                  <h2>${esc(teamName)}</h2>
+                  <h2>${esc(dispTeam(teamName))}</h2>
                   <div class="tm-rec">
                     ${seedNum ? `<span class="rec-pill seed">#${seedNum} Seed</span>` : ''}
                     <span class="rec-pill rec">${B.wins}W – ${B.losses}L</span>
@@ -893,7 +894,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
                   <td>${m.s2}</td><td>${m.s3}</td><td>${m.sft}</td>
                   <td>${m.reb}</td><td>${m.ast}</td><td>${m.to}</td>
                 </tr>`).join('')}</tbody>
-              </table></div>` : `<div class="empty" style="padding:20px">No completed matches yet for ${esc(teamName)}.</div>`}
+              </table></div>` : `<div class="empty" style="padding:20px">No completed matches yet for ${esc(dispTeam(teamName))}.</div>`}
             </div>
           </div>
         </div>
@@ -962,12 +963,12 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
           <div class="tcmp-head">
             <div><div class="tcard-kicker">Head-to-Head</div><div class="tcard-title" style="margin-bottom:0">Compare Teams</div></div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <select id="tmCompareSelect">${others.map(o => `<option value="${esc(o)}" ${o===target?'selected':''}>${esc(o)}</option>`).join('')}</select>
+              <select id="tmCompareSelect">${others.map(o => `<option value="${esc(o)}" ${o===target?'selected':''}>${esc(dispTeam(o))}</option>`).join('')}</select>
               <button type="button" class="tm-action-btn" id="btnCloseTmCmp">Close</button>
             </div>
           </div>
           <div class="mtable-wrap"><table class="tcmp-grid">
-            <thead><tr><th>Stat</th><th>${esc(teamName)} (${mA.wins}-${mA.losses})</th><th>${esc(target)} (${mB.wins}-${mB.losses})</th></tr></thead>
+            <thead><tr><th>Stat</th><th>${esc(dispTeam(teamName))} (${mA.wins}-${mA.losses})</th><th>${esc(dispTeam(target))} (${mB.wins}-${mB.losses})</th></tr></thead>
             <tbody>${cmpRows.map(([lbl, a, b, fmt, lowerWin]) => {
               const aWin = lowerWin ? (a < b && a > 0) : (a > b);
               const bWin = lowerWin ? (b < a && b > 0) : (b > a);
@@ -1150,7 +1151,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     `<a class="nav-dd-item" href="standings.html?team=${encodeURIComponent(name)}">` +
       `<img src="img/teams/team-${id}.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">` +
       `<span class="nav-dd-badge" style="display:none;background:${bg};color:${fg};${bg==='#ffffff'?'border:1px solid #cbd5e1':''}">T${id}</span>` +
-      `<span>${name}</span>` +
+      `<span>${String(name||'').replace(/^Team\s+\d+\s*[-–—]\s*/i,'').trim()}</span>` +
     `</a>`
   ).join('');
 })();
