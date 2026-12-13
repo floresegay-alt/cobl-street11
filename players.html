@@ -68,78 +68,118 @@
   #modal{position:fixed;inset:0;background:rgba(11,19,48,0.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
   #modal.show{display:flex}
   .mcard{background:var(--bg);border-radius:16px;max-width:1060px;width:100%;overflow-x:hidden;overflow-y:auto;border:2px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,0.45);position:relative;max-height:92vh}
-  .mclose{position:sticky;top:12px;float:right;margin:12px 12px 0 0;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+  .mclose{position:absolute;top:14px;right:14px;margin:0;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
   .mclose:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 
   /* Profile Header Banner */
-  .prof-head{background:var(--surface);border-bottom:1px solid var(--line);padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  .prof-head{background:var(--surface);border-bottom:1px solid var(--line);padding:20px 24px 18px;display:flex;flex-direction:column;gap:16px}
+  .prof-top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding-right:36px}
   .prof-id{display:flex;align-items:center;gap:16px;min-width:0}
   .prof-avatar{position:relative;width:72px;height:72px;flex-shrink:0}
   .prof-avatar img.mphoto{width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:center 15%;border:3px solid var(--blue);background:var(--bg);display:block}
-  .prof-avatar .mphoto-fallback{width:72px;height:72px;border-radius:50%;border:3px solid var(--blue);background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:Anton;font-size:26px;color:var(--blue)}
+  .prof-avatar .mphoto-fallback{width:72px;height:72px;border-radius:50%;border:3px solid var(--blue);background:#1d4ed8;display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:26px;color:#fff}
   .prof-avatar .mlogo{position:absolute;bottom:-2px;right:-4px;width:26px;height:26px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid var(--line);padding:2px}
-  .prof-meta h2{font-family:Poppins,sans-serif;font-weight:700;text-transform:none;letter-spacing:0;font-size:22px;line-height:1.2;margin:0 0 6px;color:var(--text)}
-  .prof-badges{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px}
-  .prof-team-pill{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);padding:3px 10px;border-radius:6px;font-weight:600;color:var(--text)}
-  .prof-team-pill img{width:16px;height:16px;border-radius:50%;object-fit:contain;background:#fff}
-  .prof-tag{background:var(--yellow);color:#0b1330;font-weight:700;padding:2px 8px;border-radius:6px;font-size:11px;text-transform:uppercase}
-  .prof-pos{color:var(--muted);font-weight:600}
+  .prof-title-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}
+  .prof-meta h2{font-family:Poppins,sans-serif;font-weight:700;text-transform:none;letter-spacing:0;font-size:22px;line-height:1.2;margin:0;color:var(--text)}
+  .prof-badges{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px}
+  .prof-team-pill{display:inline-flex;align-items:center;gap:6px;background:#eff6ff;border:1px solid #bfdbfe;padding:3px 10px;border-radius:99px;font-weight:600;color:#1d4ed8;font-size:11px}
+  .prof-team-pill img{width:15px;height:15px;border-radius:50%;object-fit:contain;background:#fff}
+  .prof-pos-pill{display:inline-flex;align-items:center;background:#fef9c3;border:1px solid #fde047;color:#a16207;padding:3px 10px;border-radius:99px;font-weight:700;font-size:11px}
+  .prof-tag{background:var(--yellow);color:#0b1330;font-weight:700;padding:2px 8px;border-radius:99px;font-size:11px;text-transform:uppercase}
+  .prof-updated-pill{font-size:11px;font-weight:600;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px 11px;white-space:nowrap}
+  @media (prefers-color-scheme:dark){
+    .prof-team-pill{background:rgba(37,99,235,0.2);border-color:rgba(96,165,250,0.4);color:#93c5fd}
+    .prof-pos-pill{background:rgba(234,179,8,0.18);border-color:rgba(250,204,21,0.4);color:#fde047}
+  }
 
-  .prof-kpis{display:flex;gap:28px;align-items:center;padding-right:24px}
-  .prof-kpi{text-align:center}
-  .prof-kpi span{display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-  .prof-kpi b{font-size:22px;font-weight:700;color:var(--text);line-height:1.2}
+  /* 6-KPI Strip */
+  .prof-kpis-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;width:100%}
+  .kpi-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center}
+  .kpi-box.hi{background:#eff6ff;border-color:#93c5fd}
+  .kpi-box span.kpi-lbl{display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .kpi-box b.kpi-val{display:block;font-size:21px;font-weight:800;color:var(--text);line-height:1.25;margin:2px 0;font-variant-numeric:tabular-nums}
+  .kpi-box small.kpi-bench{display:block;font-size:10px;font-weight:700;color:var(--muted)}
+  .kpi-bench.pos{color:#15803d}
+  .kpi-bench.neg{color:#b91c1c}
+  .kpi-bench.blu{color:#1d4ed8}
+  @media (prefers-color-scheme:dark){
+    .kpi-box.hi{background:rgba(30,58,138,0.28);border-color:rgba(96,165,250,0.45)}
+    .kpi-bench.pos{color:#4ade80}
+    .kpi-bench.neg{color:#f87171}
+    .kpi-bench.blu{color:#93c5fd}
+  }
 
-  /* Sub-tabs */
-  .prof-tabs{background:var(--surface);border-bottom:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:8px 16px}
+  /* Mobile dark compact KPI bar */
+  .mob-kpi-bar{display:none}
+
+  /* Sub-tabs & Filter row */
+  .prof-tabs{background:var(--surface);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 24px;flex-wrap:wrap}
+  .prof-tabs-left{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   .prof-tab{background:transparent;border:none;color:var(--muted);font-family:Poppins,sans-serif;font-size:13px;font-weight:600;padding:6px 14px;border-radius:8px;cursor:pointer}
   .prof-tab.active{background:rgba(27,63,216,0.1);color:var(--blue)}
   @media (prefers-color-scheme:dark){.prof-tab.active{background:rgba(255,214,10,0.15);color:var(--yellow)}}
+  .prof-filter-select{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-family:Poppins,sans-serif;font-size:12px;font-weight:600;cursor:pointer}
 
   /* Analytics Body */
-  .prof-body{padding:20px 24px 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+  .prof-body{padding:18px 24px 26px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
   .prof-body>*{min-width:0}
   .analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   .analytics-grid>*{min-width:0}
   .acard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
   .acard-kicker{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-  .acard-title{font-size:14px;font-weight:600;margin:2px 0 14px;color:var(--text)}
+  .acard-title{font-size:14px;font-weight:700;margin:2px 0 12px;color:var(--text)}
 
   /* Shot Mix Donut */
   .seg-toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 auto 12px}
-  .seg-toggle button{background:var(--surface);border:none;color:var(--muted);font-family:Poppins,sans-serif;font-size:11px;font-weight:600;padding:5px 12px;cursor:pointer;text-transform:uppercase}
-  .seg-toggle button.active{background:var(--bg);color:var(--text);font-weight:700}
+  .seg-toggle button{background:var(--surface);border:none;color:var(--muted);font-family:Poppins,sans-serif;font-size:11px;font-weight:700;padding:5px 14px;cursor:pointer;text-transform:uppercase}
+  .seg-toggle button.active{background:#1d4ed8;color:#fff}
+  @media (prefers-color-scheme:dark){.seg-toggle button.active{background:var(--yellow);color:#0b1226}}
   .donut-wrap{display:flex;flex-direction:column;align-items:center}
-  .donut-legend{display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--muted);flex-wrap:wrap;justify-content:center}
+  .donut-legend{display:flex;gap:12px;margin-top:10px;font-size:11px;color:var(--text);font-weight:600;flex-wrap:wrap;justify-content:center}
   .donut-legend span{display:inline-flex;align-items:center;gap:5px}
   .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 
   /* Heatmap */
   .court-wrap{display:flex;flex-direction:column;align-items:center}
-  .court-svg{width:100%;max-width:210px;height:auto;border-radius:8px;border:1px solid var(--line);background:#f2cfa0}
-  .scale-wrap{margin-top:10px;text-align:center}
-  .scale-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
-  .scale-bar{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--muted)}
-  .scale-bar i{display:inline-block;width:16px;height:7px;border-radius:99px}
+  .court-svg{width:100%;max-width:210px;height:auto;border-radius:10px;border:1px solid var(--line);background:#f8fafc}
+  .scale-wrap{margin-top:10px;text-align:center;width:100%}
+  .scale-label{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+  .scale-grad-row{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:600;color:var(--muted)}
+  .scale-grad-bar{width:96px;height:8px;border-radius:99px;background:linear-gradient(90deg,#93c5fd 0%,#3b82f6 33%,#fde047 68%,#ea580c 100%)}
 
   /* Accuracy Bars */
-  .acc-list{display:grid;gap:16px;margin-top:8px}
-  .acc-item-head{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin-bottom:6px}
+  .acc-list{display:grid;gap:14px;margin-top:4px}
+  .acc-row-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:5px;color:var(--text)}
+  .acc-row-top span.acc-pct{font-variant-numeric:tabular-nums}
   .acc-track{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
   .acc-fill{height:100%;border-radius:99px;transition:width .35s ease}
-  .acc-meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:5px;font-size:11px;color:var(--muted)}
-  .acc-meta b{font-size:14px;color:var(--text)}
+  .acc-meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;font-size:11px;color:var(--muted)}
+  .acc-bench{font-weight:700}
+  .acc-bench.pos{color:#15803d}
+  .acc-bench.neg{color:#b91c1c}
+  @media (prefers-color-scheme:dark){.acc-bench.pos{color:#4ade80}.acc-bench.neg{color:#f87171}}
 
-  /* Scoring Impact */
-  .impact-card{border:1.5px solid var(--yellow);border-radius:10px;padding:14px 16px;max-width:340px;background:var(--bg)}
+  /* Scoring Impact + Trend 2-col Card */
+  .impact-trend-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:18px;align-items:stretch}
+  .impact-card{border:1.5px solid var(--yellow);border-radius:10px;padding:14px 16px;background:var(--bg);display:flex;flex-direction:column;justify-content:space-between}
   .impact-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:13px;margin-bottom:10px}
   .impact-top b{display:block;font-size:14px}
   .impact-top small{color:var(--muted);font-size:11px}
-  .impact-bottom{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px}
-  .impact-pct{font-size:22px;font-weight:700;line-height:1}
+  .impact-bottom{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px}
+  .impact-pct{font-size:22px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
   .impact-sub{font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:700}
-  .impact-ppg{text-align:right;font-size:11px;color:var(--muted);line-height:1.4}
+  .impact-ppg{text-align:right;font-size:11px;color:var(--muted);line-height:1.4;font-variant-numeric:tabular-nums}
   .impact-ppg b{color:var(--text)}
+  .trend-box{display:flex;flex-direction:column;justify-content:space-between}
+  .trend-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .trend-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#dcfce7;color:#15803d}
+  .trend-badge.down{background:#fee2e2;color:#b91c1c}
+  .trend-badge.flat{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+  @media (prefers-color-scheme:dark){.trend-badge{background:rgba(34,197,94,0.2);color:#4ade80}.trend-badge.down{background:rgba(239,68,68,0.2);color:#f87171}}
+  .trend-svg-wrap{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+
+  .swipe-hint{display:none}
+  .mob-matches-toggle{display:none}
 
   /* Match Statistics Table */
   .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
@@ -162,7 +202,8 @@
   /* Mobile Adjustments */
   @media (max-width: 900px){
     .analytics-grid{grid-template-columns:minmax(0,1fr)}
-    .prof-kpis{padding-right:0;gap:20px}
+    .impact-trend-grid{grid-template-columns:minmax(0,1fr)}
+    .prof-kpis-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
   @media (max-width: 768px) {
     .wrap{padding:0 16px 48px}
@@ -174,10 +215,21 @@
     .pcard .nm{font-size:14px}
     .pcard .tm{font-size:11px}
     #modal{padding:8px}
-    .prof-head{padding:16px}
+    .prof-head{padding:14px}
+    .prof-avatar,.prof-avatar img.mphoto,.prof-avatar .mphoto-fallback{width:54px;height:54px;font-size:20px}
+    .prof-avatar .mlogo{width:22px;height:22px}
     .prof-body{padding:14px 14px 20px}
     .prof-meta h2{font-size:18px}
-    .prof-kpis{width:100%;justify-content:space-around;border-top:1px solid var(--line);padding-top:12px}
+    .prof-kpis-strip{display:none}
+    .mob-kpi-bar{display:grid;grid-template-columns:repeat(4,1fr);background:#0f172a;color:#fff;padding:10px 8px;text-align:center;position:sticky;top:0;z-index:15}
+    .mob-kpi-bar div span{display:block;font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em}
+    .mob-kpi-bar div b{font-size:16px;font-weight:800;color:#facc15;font-variant-numeric:tabular-nums}
+    .prof-tabs{padding:8px 14px}
+    .analytics-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+    .analytics-grid .acard{flex:0 0 88%;scroll-snap-align:start}
+    .swipe-hint{display:flex;align-items:center;justify-content:center;gap:6px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-top:-6px}
+    .mob-matches-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:Poppins,sans-serif;font-size:12px;font-weight:700;color:var(--text);cursor:pointer;margin-top:4px}
+    .prof-matches-body.mob-collapsed{display:none}
     .impact-card{max-width:100%}
   }
 
@@ -627,66 +679,74 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   }
 
   function pctColor(pct, hasAtt){
-    if (!hasAtt) return '#94a3b8';
-    if (pct >= 55) return '#ea580c';
-    if (pct >= 45) return '#facc15';
-    if (pct >= 35) return '#1d4ed8';
-    if (pct >= 25) return '#3b82f6';
-    return '#93c5fd';
+    if (!hasAtt) return '#e2e8f0';
+    if (pct >= 55) return '#facc15';
+    if (pct >= 45) return '#fde047';
+    if (pct >= 35) return '#93c5fd';
+    if (pct >= 25) return '#60a5fa';
+    return '#3b82f6';
   }
 
-  function buildDonutSVG(v2, v3, vft){
+  function buildDonutSVG(v2, v3, vft, centerLabel){
     const total = v2 + v3 + vft;
+    const lbl = centerLabel || 'TOTAL SHOTS';
     if (!total) {
       return `<svg width="150" height="150" viewBox="0 0 150 150" aria-label="No shots recorded">
-        <circle cx="75" cy="75" r="52" fill="none" stroke="#cbd5e1" stroke-width="24"></circle>
-        <text x="75" y="79" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor" opacity="0.6">No data</text>
+        <circle cx="75" cy="75" r="52" fill="none" stroke="#e2e8f0" stroke-width="20"></circle>
+        <text x="75" y="73" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">0</text>
+        <text x="75" y="89" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor" opacity="0.6">${lbl}</text>
       </svg>`;
     }
     const r = 52, c = 2 * Math.PI * r;
     const segs = [
-      { val: v2, color: '#0ea5e9', label: '2 pt' },
-      { val: v3, color: '#0f4c81', label: '3 pt' },
-      { val: vft, color: '#94a3b8', label: 'FT' }
+      { val: v2, color: '#1d4ed8', label: '2PT' },
+      { val: v3, color: '#0f172a', label: '3PT' },
+      { val: vft, color: '#eab308', label: 'FT' }
     ];
     let offset = 0;
     const paths = segs.map(s => {
       if (!s.val) return '';
       const frac = s.val / total;
       const len = frac * c;
-      const midAngle = ((offset + len / 2) / c) * 2 * Math.PI - Math.PI / 2;
-      const lx = 75 + r * Math.cos(midAngle);
-      const ly = 75 + r * Math.sin(midAngle);
-      const pctText = Math.round(frac * 100) + '%';
-      const el = `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${s.color}" stroke-width="24"
+      const el = `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${s.color}" stroke-width="20"
         stroke-dasharray="${len.toFixed(2)} ${(c - len).toFixed(2)}"
-        stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 75 75)"></circle>` +
-        (frac >= 0.09 ? `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${pctText}</text>` : '');
+        stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 75 75)"></circle>`;
       offset += len;
       return el;
     }).join('');
-    return `<svg width="150" height="150" viewBox="0 0 150 150">${paths}</svg>`;
+    return `<svg width="150" height="150" viewBox="0 0 150 150">
+      ${paths}
+      <text x="75" y="73" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${total}</text>
+      <text x="75" y="89" text-anchor="middle" font-size="8.5" font-weight="700" fill="currentColor" opacity="0.6">${lbl}</text>
+    </svg>`;
   }
 
   function buildCourtSVG(pct2, has2, pct3, has3, fgm2, fga2, fgm3, fga3){
     const c2 = pctColor(pct2, has2);
     const c3 = pctColor(pct3, has3);
-    const t2 = has2 ? `2PT: ${fgm2}/${fga2} (${pct2.toFixed(1)}%)` : '2PT: No attempts';
-    const t3 = has3 ? `3PT: ${fgm3}/${fga3} (${pct3.toFixed(1)}%)` : '3PT: No attempts';
-    return `<svg class="court-svg" viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">
-      <!-- 3PT Perimeter -->
-      <rect x="0" y="0" width="220" height="200" fill="${c3}" fill-opacity="0.88"><title>${t3}</title></rect>
+    const t2 = has2 ? `2PT: ${fgm2}/${fga2} (${pct2.toFixed(1)}%)` : '2PT: 0/0 (0%)';
+    const t3 = has3 ? `3PT: ${fgm3}/${fga3} (${pct3.toFixed(1)}%)` : '3PT: 0/0 (0%)';
+    const lbl2 = has2 ? Math.round(pct2) + '%' : '0%';
+    const lbl3 = has3 ? Math.round(pct3) + '%' : '0%';
+    return `<svg class="court-svg" viewBox="0 0 220 175" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="220" height="175" fill="#f8fafc"/>
+      <!-- 3PT Perimeter Zones -->
+      <rect x="0" y="0" width="22" height="72" fill="${c3}" fill-opacity="0.78"><title>${t3}</title></rect>
+      <rect x="198" y="0" width="22" height="72" fill="${c3}" fill-opacity="0.78"><title>${t3}</title></rect>
+      <path d="M 22 72 A 88 88 0 0 0 198 72 L 198 175 L 22 175 Z" fill="${c3}" fill-opacity="0.35"><title>${t3}</title></path>
       <!-- Mid-Range / 2PT Arc -->
-      <path d="M 22 0 L 22 72 A 88 88 0 0 0 198 72 L 198 0 Z" fill="${c2}" fill-opacity="0.72" stroke="#1e293b" stroke-width="1.5"><title>${t2}</title></path>
+      <path d="M 22 0 L 22 72 A 88 88 0 0 0 198 72 L 198 0 Z" fill="none" stroke="#1e293b" stroke-width="1.5"/>
       <!-- Paint / Key -->
-      <rect x="74" y="0" width="72" height="92" fill="${c2}" fill-opacity="0.95" stroke="#1e293b" stroke-width="1.5"><title>${t2}</title></rect>
-      <circle cx="110" cy="92" r="28" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+      <rect x="74" y="0" width="72" height="88" fill="${c2}" fill-opacity="0.88" stroke="#1e293b" stroke-width="1.5"><title>${t2}</title></rect>
+      <circle cx="110" cy="88" r="26" fill="${c2}" fill-opacity="0.45" stroke="#1e293b" stroke-width="1.3"/>
       <!-- Hoop & Backboard -->
-      <line x1="92" y1="14" x2="128" y2="14" stroke="#1e293b" stroke-width="2.5"/>
-      <circle cx="110" cy="22" r="6" fill="none" stroke="#1e293b" stroke-width="2"/>
+      <line x1="94" y1="12" x2="126" y2="12" stroke="#1e293b" stroke-width="2.2"/>
+      <circle cx="110" cy="20" r="5.5" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+      <!-- Zone Percentages -->
+      <text x="110" y="54" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">${lbl2}</text>
+      <text x="110" y="138" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">${lbl3}</text>
       <!-- Half-court line -->
-      <line x1="0" y1="199" x2="220" y2="199" stroke="#1e293b" stroke-width="2"/>
-      <path d="M 82 200 A 28 28 0 0 1 138 200" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+      <line x1="0" y1="174" x2="220" y2="174" stroke="#cbd5e1" stroke-width="1.5"/>
     </svg>`;
   }
 
@@ -699,42 +759,33 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     const p = entries.find(x => x.id === id);
     if (!p) return;
 
-    const key = `${p.team}::${p.number}::${norm(p.name)}`;
-    const stat = statsByKey[key] || { gp:0, pts:0, reb:0, ast:0, stl:0, blk:0, to:0, fgm2:0, fga2:0, fgm3:0, fga3:0, ftm:0, fta:0, eff:0 };
     const logo = teamLogos[p.team];
-
-    const gp = stat.gp || 0;
-    const ppg = gp ? (stat.pts / gp).toFixed(1) : '0.0';
-    const rpg = gp ? (stat.reb / gp).toFixed(1) : '0.0';
-    const apg = gp ? (stat.ast / gp).toFixed(1) : '0.0';
-
-    const pct2 = stat.fga2 ? (stat.fgm2 / stat.fga2) * 100 : 0;
-    const pct3 = stat.fga3 ? (stat.fgm3 / stat.fga3) * 100 : 0;
-    const pctFt = stat.fta ? (stat.ftm / stat.fta) * 100 : 0;
-    const fgaTotal = (stat.fga2 || 0) + (stat.fga3 || 0);
-    const fgmTotal = (stat.fgm2 || 0) + (stat.fgm3 || 0);
-    const fgPct = fgaTotal ? ((fgmTotal / fgaTotal) * 100).toFixed(1) + '%' : '0.0%';
-
     const teamTot = teamTotalsMap[p.team] || { pts: 0, gp: 0 };
     const teamPpg = teamTot.gp ? (teamTot.pts / teamTot.gp) : 0;
-    const sharePct = teamPpg > 0 ? Math.min(100, ((gp ? stat.pts / gp : 0) / teamPpg) * 100) : 0;
 
-    // Collect player match logs
-    const matchRows = [];
+    // Collect all final match rows for this player
+    const allMatchRows = [];
     games.filter(g => g.status === 'final').sort((a,b) => (b.date||'').localeCompare(a.date||'')).forEach(g => {
       const row = (g.boxScore || []).find(b => b.team === p.team && String(b.number) === String(p.number) && norm(b.name) === norm(p.name));
       if (!row) return;
       const isHome = g.home === p.team;
       const won = isHome ? (g.homeScore > g.awayScore) : (g.awayScore > g.homeScore);
       const dt = g.date ? new Date(g.date + 'T00:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric' }) : '—';
-      matchRows.push({
+      allMatchRows.push({
         id: g.id,
+        rawDate: g.date || '',
         matchup: `${g.home} vs ${g.away}`,
         date: dt,
         homeScore: g.homeScore,
         awayScore: g.awayScore,
         won,
         pts: row.pts ?? 0,
+        fgm2: row.fgm2 || 0,
+        fga2: row.fga2 || 0,
+        fgm3: row.fgm3 || 0,
+        fga3: row.fga3 || 0,
+        ftm: row.ftm || 0,
+        fta: row.fta || 0,
         s2: fmtSplit(row.fgm2 || 0, row.fga2 || 0),
         s3: fmtSplit(row.fgm3 || 0, row.fga3 || 0),
         sft: fmtSplit(row.ftm || 0, row.fta || 0),
@@ -747,327 +798,544 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       });
     });
 
-    const isUndrafted = p.team === 'Undrafted / Trade Block' || p.undrafted === true;
+    // League-wide benchmarks across active players (gp > 0)
+    const activeLeague = Object.values(statsByKey).filter(s => (s.gp || 0) > 0);
+    let lgPpg = 0, lgFgPct = 0, lg2Pct = 0, lg3Pct = 0, lgFtPct = 0;
+    if (activeLeague.length) {
+      let tPts=0, tGp=0, tFgm=0, tFga=0, t2m=0, t2a=0, t3m=0, t3a=0, tFtm=0, tFta=0;
+      activeLeague.forEach(s => {
+        tPts += s.pts || 0; tGp += s.gp || 0;
+        t2m += s.fgm2 || 0; t2a += s.fga2 || 0;
+        t3m += s.fgm3 || 0; t3a += s.fga3 || 0;
+        tFtm += s.ftm || 0; tFta += s.fta || 0;
+        tFgm += (s.fgm2 || 0) + (s.fgm3 || 0);
+        tFga += (s.fga2 || 0) + (s.fga3 || 0);
+      });
+      lgPpg = tGp ? (tPts / tGp) : 0;
+      lgFgPct = tFga ? (tFgm / tFga) * 100 : 0;
+      lg2Pct = t2a ? (t2m / t2a) * 100 : 0;
+      lg3Pct = t3a ? (t3m / t3a) * 100 : 0;
+      lgFtPct = tFta ? (tFtm / tFta) * 100 : 0;
+    }
+
+    function ordinal(n){
+      const s = ['th','st','nd','rd'], v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    }
+    function calcPctile(val, getter){
+      if (!activeLeague.length) return null;
+      const vals = activeLeague.map(getter).sort((a,b) => a - b);
+      const below = vals.filter(v => v <= val).length;
+      return Math.max(1, Math.min(99, Math.round((below / vals.length) * 100)));
+    }
+    function calcRank(val, getter){
+      if (!activeLeague.length) return null;
+      const vals = activeLeague.map(getter).sort((a,b) => b - a);
+      const idx = vals.findIndex(v => val >= v);
+      return idx === -1 ? vals.length : (idx + 1);
+    }
+
+    const latestFinalDate = games.filter(g => g.status === 'final' && g.date).map(g => g.date).sort().pop();
+    const updatedStr = latestFinalDate
+      ? new Date(latestFinalDate + 'T00:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })
+      : new Date().toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+    const updatedShort = latestFinalDate
+      ? new Date(latestFinalDate + 'T00:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric' })
+      : new Date().toLocaleDateString('en-US', { month:'short', day:'numeric' });
+
     const mTeam = String(p.team || '').match(/^Team\s*(\d+)/i);
     const teamNum = mTeam ? mTeam[1] : null;
     const autoPhotoPath = teamNum ? `img/players/${teamNum}-${p.number}.jpg` : '';
     const photoHTML = p.photo
       ? `<img src="${esc(p.photo)}" class="mphoto" alt="${esc(p.name)}">`
       : (autoPhotoPath
-          ? `<img src="${esc(autoPhotoPath)}" class="mphoto" alt="${esc(p.name)}" onerror="this.outerHTML='<div class=\\'mphoto-fallback\\'>#${esc(p.number)}</div>'">`
+          ? `<img src="${esc(autoPhotoPath)}" class="mphoto" alt="${esc(p.name)}" onerror="this.outerHTML='<div class=\'mphoto-fallback\'>#${esc(p.number)}</div>'">`
           : `<div class="mphoto-fallback">#${esc(p.number)}</div>`);
     const logoBadge = logo ? `<img src="${esc(logo)}" class="mlogo" alt="${esc(p.team)} logo" onerror="this.style.display=\'none\'">` : '';
     const teamPillLogo = logo ? `<img src="${esc(logo)}" alt="" onerror="this.style.display=\'none\'">` : '';
 
-    $('modalContent').innerHTML = `
-      <button class="mclose" onclick="document.getElementById('modal').classList.remove('show')">✕</button>
+    function computeFromRows(rows, fallbackStat) {
+      if (!rows.length && fallbackStat) return fallbackStat;
+      const s = { gp: rows.length, pts:0, reb:0, ast:0, stl:0, blk:0, to:0, fgm2:0, fga2:0, fgm3:0, fga3:0, ftm:0, fta:0, eff:0 };
+      rows.forEach(r => {
+        s.pts += r.pts; s.reb += r.reb; s.ast += r.ast; s.stl += r.stl; s.blk += r.blk; s.to += r.to; s.eff += r.eff;
+        s.fgm2 += r.fgm2; s.fga2 += r.fga2; s.fgm3 += r.fgm3; s.fga3 += r.fga3; s.ftm += r.ftm; s.fta += r.fta;
+      });
+      return s;
+    }
 
-      <div class="prof-head">
-        <div class="prof-id">
-          <div class="prof-avatar">${photoHTML}${logoBadge}</div>
-          <div class="prof-meta">
-            <h2>${esc(p.name)}${p.nickname ? ` <span style="font-size:14px;font-weight:600;color:#facc15;">&ldquo;${esc(p.nickname)}&rdquo;</span>` : ''}</h2>
-            <div class="prof-badges">
-              <span class="prof-team-pill">${teamPillLogo}#${esc(p.number)} · ${esc(p.team)}</span>
-              ${p.position ? `<span class="prof-pos">${esc(p.position)}</span>` : ''}
-              ${p.rookie ? `<span class="prof-tag">Rookie</span>` : ''}
+    function buildTrendSVG(rows) {
+      const chrono = rows.slice(0, 4).reverse();
+      if (!chrono.length) {
+        return `<div class="trend-svg-wrap"><svg viewBox="0 0 320 68" style="width:100%;height:68px;display:block">
+          <line x1="20" y1="44" x2="300" y2="44" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 4"/>
+          <text x="160" y="34" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" opacity="0.55">No games played yet — trend will appear after Game 1</text>
+        </svg></div>`;
+      }
+      const ptsArr = chrono.map(r => r.pts);
+      const maxP = Math.max(10, ...ptsArr);
+      const minP = Math.min(0, ...ptsArr);
+      const span = Math.max(1, maxP - minP);
+      const n = chrono.length;
+      const xs = chrono.map((_, i) => n === 1 ? 160 : (28 + (i * (264 / (n - 1)))));
+      const ys = chrono.map(r => 42 - ((r.pts - minP) / span) * 26);
+      const poly = xs.map((x, i) => `${x.toFixed(1)},${ys[i].toFixed(1)}`).join(' ');
+      const dots = xs.map((x, i) => {
+        const isLast = i === n - 1;
+        return `<circle cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="${isLast ? 5.5 : 4}" fill="${isLast ? '#facc15' : '#1d4ed8'}" stroke="${isLast ? '#0f172a' : '#fff'}" stroke-width="1.5"/>` +
+               `<text x="${x.toFixed(1)}" y="62" text-anchor="middle" font-size="9.5" font-weight="${isLast ? '800' : '600'}" fill="currentColor" opacity="${isLast ? '0.95' : '0.65'}">G${i+1}: ${chrono[i].pts}</text>`;
+      }).join('');
+      return `<div class="trend-svg-wrap"><svg viewBox="0 0 320 68" style="width:100%;height:68px;display:block">
+        ${n > 1 ? `<polyline points="${poly}" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+        ${dots}
+      </svg></div>`;
+    }
+
+    let activeFilter = 'all';
+    let activeTab = 'stats';
+
+    function renderModalContent() {
+      let filteredRows = allMatchRows;
+      if (activeFilter === 'last3') filteredRows = allMatchRows.slice(0, 3);
+      else if (activeFilter === 'wins') filteredRows = allMatchRows.filter(r => r.won);
+      else if (activeFilter === 'losses') filteredRows = allMatchRows.filter(r => !r.won);
+
+      const baseStat = statsByKey[`${p.team}::${p.number}::${norm(p.name)}`] || { gp:0, pts:0, reb:0, ast:0, stl:0, blk:0, to:0, fgm2:0, fga2:0, fgm3:0, fga3:0, ftm:0, fta:0, eff:0 };
+      const stat = computeFromRows(filteredRows, activeFilter === 'all' ? baseStat : null);
+
+      const gp = stat.gp || 0;
+      const ppgNum = gp ? (stat.pts / gp) : 0;
+      const rpgNum = gp ? (stat.reb / gp) : 0;
+      const apgNum = gp ? (stat.ast / gp) : 0;
+      const effAvg = gp ? (stat.eff / gp) : 0;
+      const ppg = ppgNum.toFixed(1);
+      const rpg = rpgNum.toFixed(1);
+      const apg = apgNum.toFixed(1);
+      const effDisp = gp ? effAvg.toFixed(1) : '0';
+
+      const pct2 = stat.fga2 ? (stat.fgm2 / stat.fga2) * 100 : 0;
+      const pct3 = stat.fga3 ? (stat.fgm3 / stat.fga3) * 100 : 0;
+      const pctFt = stat.fta ? (stat.ftm / stat.fta) * 100 : 0;
+      const fgaTotal = (stat.fga2 || 0) + (stat.fga3 || 0);
+      const fgmTotal = (stat.fgm2 || 0) + (stat.fgm3 || 0);
+      const fgNum = fgaTotal ? ((fgmTotal / fgaTotal) * 100) : 0;
+      const fgPct = fgNum.toFixed(1) + '%';
+
+      const totalAtt = (stat.fga2 || 0) + (stat.fga3 || 0) + (stat.fta || 0);
+      const share2Att = totalAtt ? Math.round((stat.fga2 / totalAtt) * 100) : 0;
+      const share3Att = totalAtt ? Math.round((stat.fga3 / totalAtt) * 100) : 0;
+      const shareFtAtt = totalAtt ? Math.max(0, 100 - share2Att - share3Att) : 0;
+
+      const sharePct = teamPpg > 0 ? Math.min(100, (ppgNum / teamPpg) * 100) : 0;
+
+      // Benchmarks
+      const ppgDiff = (gp && activeLeague.length) ? (ppgNum - lgPpg) : null;
+      const ppgBench = ppgDiff === null ? { text: '0 vs Avg', cls: '' }
+        : { text: `${ppgDiff >= 0 ? '▲ +' : '▼ '}${ppgDiff.toFixed(1)} vs Avg`, cls: ppgDiff >= 0 ? 'pos' : 'neg' };
+      const rpgPctile = gp ? calcPctile(rpgNum, s => s.reb / s.gp) : null;
+      const rpgBench = rpgPctile === null ? { text: '— %tile', cls: '' } : { text: `${ordinal(rpgPctile)} %tile`, cls: rpgPctile >= 75 ? 'pos' : 'blu' };
+      const apgPctile = gp ? calcPctile(apgNum, s => s.ast / s.gp) : null;
+      const apgBench = apgPctile === null ? { text: '— %tile', cls: '' } : { text: `${ordinal(apgPctile)} %tile`, cls: apgPctile >= 75 ? 'pos' : 'blu' };
+      const fgDiff = (fgaTotal && activeLeague.length) ? (fgNum - lgFgPct) : null;
+      const fgBench = fgDiff === null ? { text: '0% vs Lg', cls: '' }
+        : { text: `${fgDiff >= 0 ? '▲ +' : '▼ '}${fgDiff.toFixed(1)}% Lg`, cls: fgDiff >= 0 ? 'pos' : 'neg' };
+      const effRank = gp ? calcRank(effAvg, s => s.eff / s.gp) : null;
+      const effBench = effRank === null ? { text: '— League', cls: '' }
+        : (effRank <= 10 ? { text: 'Top 10 League', cls: 'pos' } : { text: `#${effRank} League`, cls: 'blu' });
+
+      const diff2 = (stat.fga2 && activeLeague.length) ? (pct2 - lg2Pct) : null;
+      const diff3 = (stat.fga3 && activeLeague.length) ? (pct3 - lg3Pct) : null;
+      const diffFt = (stat.fta && activeLeague.length) ? (pctFt - lgFtPct) : null;
+
+      // Trend status
+      let trendBadgeHTML = `<span class="trend-badge flat">— Steady</span>`;
+      if (filteredRows.length >= 2) {
+        const lastPts = filteredRows[0].pts;
+        const prevPts = filteredRows[1].pts;
+        if (lastPts > prevPts) trendBadgeHTML = `<span class="trend-badge">&#9650; Trending Up</span>`;
+        else if (lastPts < prevPts) trendBadgeHTML = `<span class="trend-badge down">&#9660; Trending Down</span>`;
+      }
+
+      $('modalContent').innerHTML = `
+        <button class="mclose" onclick="document.getElementById('modal').classList.remove('show')">✕</button>
+
+        <div class="prof-head">
+          <div class="prof-top-row">
+            <div class="prof-id">
+              <div class="prof-avatar">${photoHTML}${logoBadge}</div>
+              <div class="prof-meta">
+                <div class="prof-title-line">
+                  <h2>${esc(p.name)}${p.nickname ? ` <span style="font-size:14px;font-weight:600;color:#eab308;">&ldquo;${esc(p.nickname)}&rdquo;</span>` : ''}</h2>
+                  <div class="prof-badges">
+                    <span class="prof-team-pill">${teamPillLogo}#${esc(p.number)} · ${esc(p.team)}</span>
+                    ${p.position ? `<span class="prof-pos-pill">${esc(p.position)}</span>` : ''}
+                    ${p.rookie ? `<span class="prof-tag">Rookie</span>` : ''}
+                  </div>
+                </div>
+                ${(p.jerseyName || p.availability) ? `<div class="prof-submeta">${p.jerseyName ? `<span>Jersey: <b>${esc(p.jerseyName)}</b></span>` : ''}${p.availability ? `<span>${p.jerseyName ? '&bull; ' : ''}Avail: <b>${esc(p.availability)}</b></span>` : ''}${p.classification ? `<span class="admin-only-inline">&bull; Class: <b style="color:#eab308;">${esc(p.classification)}</b></span>` : ''}</div>` : (p.classification ? `<div class="admin-only-inline prof-submeta">Class: <b style="color:#eab308;">${esc(p.classification)}</b></div>` : '')}
+                ${p.bio ? `<p style="margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--muted);max-width:520px;">${esc(p.bio)}</p>` : ''}
+                <div class="prof-actions">
+                  <button type="button" class="admin-trade-btn" style="margin-top:0" onclick="if(window.COBLPlayerAuth)COBLPlayerAuth.openTradeFor('${esc(p.id)}')">&#8644; Trade / Swap Player</button>
+                  <button type="button" class="prof-action-btn" id="btnComparePlayer">&#8646; Compare Player</button>
+                  <button type="button" class="prof-action-btn" id="btnSharePlayer">&#8599; Share Card</button>
+                </div>
+              </div>
             </div>
-            ${(p.jerseyName || p.availability) ? `<div class="prof-submeta">${p.jerseyName ? `<span>Jersey: <b>${esc(p.jerseyName)}</b></span>` : ''}${p.availability ? `<span>${p.jerseyName ? '&bull; ' : ''}Avail: <b>${esc(p.availability)}</b></span>` : ''}${p.classification ? `<span class="admin-only-inline">&bull; Class: <b style="color:#eab308;">${esc(p.classification)}</b></span>` : ''}</div>` : (p.classification ? `<div class="admin-only-inline prof-submeta">Class: <b style="color:#eab308;">${esc(p.classification)}</b></div>` : '')}
-            ${p.bio ? `<p style="margin:8px 0 0;font-size:13px;line-height:1.5;color:#64748b;max-width:480px;">${esc(p.bio)}</p>` : ''}
-            <div class="prof-actions">
-              <button type="button" class="prof-action-btn" id="btnComparePlayer">&#8646; Compare Player</button>
-              <button type="button" class="prof-action-btn" id="btnSharePlayer">&#128279; Share Card</button>
-              <button type="button" class="admin-trade-btn" onclick="if(window.COBLPlayerAuth)COBLPlayerAuth.openTradeFor('${esc(p.id)}')">&#8644; Trade / Swap Player</button>
-            </div>
+            <div class="prof-updated-pill">Updated: ${updatedStr}</div>
+          </div>
+
+          <div class="prof-kpis-strip">
+            <div class="kpi-box"><span class="kpi-lbl">GP</span><b class="kpi-val">${gp}</b><small class="kpi-bench">Season 3</small></div>
+            <div class="kpi-box hi"><span class="kpi-lbl">PPG</span><b class="kpi-val">${ppg}</b><small class="kpi-bench ${ppgBench.cls}">${ppgBench.text}</small></div>
+            <div class="kpi-box"><span class="kpi-lbl">RPG</span><b class="kpi-val">${rpg}</b><small class="kpi-bench ${rpgBench.cls}">${rpgBench.text}</small></div>
+            <div class="kpi-box"><span class="kpi-lbl">APG</span><b class="kpi-val">${apg}</b><small class="kpi-bench ${apgBench.cls}">${apgBench.text}</small></div>
+            <div class="kpi-box"><span class="kpi-lbl">FG%</span><b class="kpi-val">${fgPct}</b><small class="kpi-bench ${fgBench.cls}">${fgBench.text}</small></div>
+            <div class="kpi-box hi" title="Efficiency = PTS + REB + AST + STL + BLK - Missed FG - Missed FT - TOV" style="cursor:help;"><span class="kpi-lbl">EFF &#9432;</span><b class="kpi-val">${effDisp}</b><small class="kpi-bench ${effBench.cls}">${effBench.text}</small></div>
           </div>
         </div>
-        <div class="prof-kpis">
-          <div class="prof-kpi"><span>GP</span><b>${gp}</b></div>
-          <div class="prof-kpi"><span>PPG</span><b>${ppg}</b></div>
-          <div class="prof-kpi"><span>RPG</span><b>${rpg}</b></div>
-          <div class="prof-kpi"><span>APG</span><b>${apg}</b></div>
-          <div class="prof-kpi"><span>FG%</span><b>${fgPct}</b></div>
-          <div class="prof-kpi" title="Efficiency = PTS + REB + AST + STL + BLK - Missed FG - Missed FT - TOV" style="cursor:help;"><span>EFF &#9432;</span><b>${stat.eff}</b></div>
+
+        <div class="mob-kpi-bar">
+          <div><span>GP</span><b>${gp}</b></div>
+          <div><span>PPG</span><b>${ppg}</b></div>
+          <div><span>RPG</span><b>${rpg}</b></div>
+          <div><span>EFF</span><b>${effDisp}</b></div>
         </div>
-      </div>
 
-      <div class="prof-tabs">
-        <button type="button" class="prof-tab active" data-ptab="stats">Stats</button>
-        <button type="button" class="prof-tab" data-ptab="matches">Matches (${matchRows.length})</button>
-        <button type="button" class="prof-tab" data-ptab="career">Career / Seasons</button>
-      </div>
+        <div class="prof-tabs">
+          <div class="prof-tabs-left">
+            <button type="button" class="prof-tab ${activeTab==='stats'?'active':''}" data-ptab="stats">Stats</button>
+            <button type="button" class="prof-tab ${activeTab==='matches'?'active':''}" data-ptab="matches">Matches (${allMatchRows.length})</button>
+            <button type="button" class="prof-tab ${activeTab==='career'?'active':''}" data-ptab="career">Career / Seasons</button>
+          </div>
+          <select id="profFilterSelect" class="prof-filter-select" aria-label="Filter season games">
+            <option value="all" ${activeFilter==='all'?'selected':''}>Filter: Season 3 (All ${allMatchRows.length} GP)</option>
+            <option value="last3" ${activeFilter==='last3'?'selected':''}>Filter: Last 3 Games</option>
+            <option value="wins" ${activeFilter==='wins'?'selected':''}>Filter: Wins Only</option>
+            <option value="losses" ${activeFilter==='losses'?'selected':''}>Filter: Losses Only</option>
+          </select>
+        </div>
 
-      <div class="prof-body">
-        <div id="profComparePanel" class="cmp-panel" style="display:none"></div>
-        <div class="analytics-grid" id="profAnalytics">
-          <div class="acard">
-            <div class="acard-kicker">Shot Distribution</div>
-            <div class="acard-title">Distribution by shot type</div>
-            <div class="donut-wrap">
-              <div class="seg-toggle">
-                <button type="button" class="active" data-mix="att">Attempts</button>
-                <button type="button" data-mix="made">Made</button>
-              </div>
-              <div id="donutBox">${buildDonutSVG(stat.fga2, stat.fga3, stat.fta)}</div>
-              <div class="donut-legend">
-                <span><i class="dot" style="background:#0ea5e9"></i> 2 pt</span>
-                <span><i class="dot" style="background:#0f4c81"></i> 3 pt</span>
-                <span><i class="dot" style="background:#94a3b8"></i> FT</span>
+        <div class="prof-body">
+          <div id="profComparePanel" class="cmp-panel" style="display:none"></div>
+
+          <div class="analytics-grid" id="profAnalytics" style="display:${activeTab==='stats'?'':'none'}">
+            <div class="acard">
+              <div class="acard-kicker">Shot Distribution</div>
+              <div class="acard-title">Attempts by shot type</div>
+              <div class="donut-wrap">
+                <div class="seg-toggle">
+                  <button type="button" class="active" data-mix="att">Attempts</button>
+                  <button type="button" data-mix="made">Made</button>
+                </div>
+                <div id="donutBox">${buildDonutSVG(stat.fga2, stat.fga3, stat.fta, 'TOTAL SHOTS')}</div>
+                <div class="donut-legend" id="donutLegend">
+                  <span><i class="dot" style="background:#1d4ed8"></i> 2PT ${share2Att}%</span>
+                  <span><i class="dot" style="background:#0f172a"></i> 3PT ${share3Att}%</span>
+                  <span><i class="dot" style="background:#eab308"></i> FT ${shareFtAtt}%</span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="acard">
-            <div class="acard-kicker">Heatmap</div>
-            <div class="acard-title">Accuracy by shot region</div>
-            <div class="court-wrap">
-              ${buildCourtSVG(pct2, stat.fga2 > 0, pct3, stat.fga3 > 0, stat.fgm2, stat.fga2, stat.fgm3, stat.fga3)}
-              <div class="scale-wrap">
-                <div class="scale-label">Accuracy Scale</div>
-                <div class="scale-bar">
-                  Cool
-                  <i style="background:#93c5fd"></i>
-                  <i style="background:#3b82f6"></i>
-                  <i style="background:#1d4ed8"></i>
-                  <i style="background:#facc15"></i>
-                  <i style="background:#ea580c"></i>
-                  Hot
+            <div class="acard">
+              <div class="acard-kicker">Court Heatmap</div>
+              <div class="acard-title">Accuracy by shot region</div>
+              <div class="court-wrap">
+                ${buildCourtSVG(pct2, stat.fga2 > 0, pct3, stat.fga3 > 0, stat.fgm2, stat.fga2, stat.fgm3, stat.fga3)}
+                <div class="scale-wrap">
+                  <div class="scale-label">Color-Blind Safe Accuracy Scale</div>
+                  <div class="scale-grad-row">Cool <span class="scale-grad-bar"></span> Hot</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="acard">
+              <div class="acard-kicker">Shooting Splits</div>
+              <div class="acard-title">Accuracy by shot type</div>
+              <div class="acc-list">
+                <div>
+                  <div class="acc-row-top"><span>2PT Field Goals</span><span class="acc-pct">${pct2.toFixed(1)}%</span></div>
+                  <div class="acc-track"><div class="acc-fill" style="width:${pct2.toFixed(1)}%;background:#1d4ed8"></div></div>
+                  <div class="acc-meta"><span>${stat.fgm2} / ${stat.fga2} made</span><span class="acc-bench ${diff2===null?'':(diff2>=0?'pos':'neg')}">${diff2===null?'0 vs Lg':`${diff2>=0?'+':''}${diff2.toFixed(1)}% vs Lg`}</span></div>
+                </div>
+                <div>
+                  <div class="acc-row-top"><span>3PT Field Goals</span><span class="acc-pct">${pct3.toFixed(1)}%</span></div>
+                  <div class="acc-track"><div class="acc-fill" style="width:${pct3.toFixed(1)}%;background:#0f172a"></div></div>
+                  <div class="acc-meta"><span>${stat.fgm3} / ${stat.fga3} made</span><span class="acc-bench ${diff3===null?'':(diff3>=0?'pos':'neg')}">${diff3===null?'0 vs Lg':`${diff3>=0?'+':''}${diff3.toFixed(1)}% vs Lg`}</span></div>
+                </div>
+                <div>
+                  <div class="acc-row-top"><span>Free Throws</span><span class="acc-pct">${pctFt.toFixed(1)}%</span></div>
+                  <div class="acc-track"><div class="acc-fill" style="width:${pctFt.toFixed(1)}%;background:#eab308"></div></div>
+                  <div class="acc-meta"><span>${stat.ftm} / ${stat.fta} made</span><span class="acc-bench ${diffFt===null?'':(diffFt>=0?'pos':'neg')}">${diffFt===null?'0 vs Lg':`${diffFt>=0?'+':''}${diffFt.toFixed(1)}% vs Lg`}</span></div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="acard">
-            <div class="acard-kicker">Shooting Splits</div>
-            <div class="acard-title">Accuracy by shot type</div>
-            <div class="acc-list">
-              <div>
-                <div class="acc-item-head"><i class="dot" style="background:#0ea5e9"></i> 2 pt</div>
-                <div class="acc-track"><div class="acc-fill" style="width:${pct2.toFixed(1)}%;background:#0ea5e9"></div></div>
-                <div class="acc-meta"><b>${pct2.toFixed(1)}%</b><span>Shots count: ${stat.fgm2}/${stat.fga2}</span></div>
+          <div class="swipe-hint" id="mobSwipeHint" style="display:${activeTab==='stats'?'':'none'}">&bull; &#9702; &#9702; SWIPE: SPLITS &bull; HEATMAP &bull; IMPACT</div>
+
+          <div class="acard" id="profImpact" style="display:${activeTab==='stats'?'':'none'}">
+            <div class="impact-trend-grid">
+              <div class="impact-card">
+                <div class="impact-top">
+                  <div><b>COBL × Street 11 Season 3</b><small>${esc(p.team)}</small></div>
+                  <small>${gp} game${gp === 1 ? '' : 's'} played</small>
+                </div>
+                <div class="impact-bottom">
+                  <div>
+                    <div class="impact-pct">${sharePct.toFixed(1)}%</div>
+                    <div class="impact-sub">Share of team PPG</div>
+                  </div>
+                  <div class="impact-ppg">
+                    <div><b>${ppg}</b> PPG</div>
+                    <div><b>${teamPpg.toFixed(1)}</b> Team</div>
+                  </div>
+                </div>
+                <div class="acc-track"><div class="acc-fill" style="width:${sharePct.toFixed(1)}%;background:#eab308"></div></div>
               </div>
-              <div>
-                <div class="acc-item-head"><i class="dot" style="background:#0f4c81"></i> 3 pt</div>
-                <div class="acc-track"><div class="acc-fill" style="width:${pct3.toFixed(1)}%;background:#0f4c81"></div></div>
-                <div class="acc-meta"><b>${pct3.toFixed(1)}%</b><span>Shots count: ${stat.fgm3}/${stat.fga3}</span></div>
-              </div>
-              <div>
-                <div class="acc-item-head"><i class="dot" style="background:#94a3b8"></i> FT</div>
-                <div class="acc-track"><div class="acc-fill" style="width:${pctFt.toFixed(1)}%;background:#94a3b8"></div></div>
-                <div class="acc-meta"><b>${pctFt.toFixed(1)}%</b><span>Shots count: ${stat.ftm}/${stat.fta}</span></div>
+
+              <div class="trend-box">
+                <div>
+                  <div class="acard-kicker">Last 3 Games Form</div>
+                  <div class="trend-head">
+                    <div class="acard-title" style="margin:2px 0 0">Scoring Trend</div>
+                    ${trendBadgeHTML}
+                  </div>
+                </div>
+                ${buildTrendSVG(filteredRows)}
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="acard" id="profImpact">
-          <div class="acard-kicker">Scoring Impact</div>
-          <div class="acard-title">Points contribution from player, per season</div>
-          <div class="impact-card">
-            <div class="impact-top">
-              <div><b>COBL × Street 11 Season 3</b><small>${esc(p.team)}</small></div>
-              <small>${gp} game${gp === 1 ? '' : 's'} played</small>
+          <div class="acard" id="profMatches" style="display:${(activeTab==='stats'||activeTab==='matches')?'':'none'}">
+            <div class="acard-kicker">Player</div>
+            <div class="acard-title" style="margin-bottom:8px">Match statistics</div>
+            <button type="button" class="mob-matches-toggle" id="mobMatchesToggle">
+              <span>Match Statistics (${filteredRows.length} GP)</span>
+              <span id="mobMatchesArrow">Tap to expand &#9662;</span>
+            </button>
+            <div class="prof-matches-body ${activeTab==='stats'?'mob-collapsed':''}" id="profMatchesBody">
+              ${filteredRows.length ? `<div class="table-wrap"><table class="mtable">
+                <thead>
+                  <tr><th>Match</th><th>Date</th><th>Score</th><th>PTS</th><th>2PT</th><th>3PT</th><th>FT</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>EFF</th></tr>
+                </thead>
+                <tbody>
+                  ${filteredRows.map(m => `<tr>
+                    <td><a href="results.html#${esc(m.id)}">${esc(m.matchup)}</a></td>
+                    <td>${esc(m.date)}</td>
+                    <td><span class="${m.won ? 'sc-w' : 'sc-l'}">${m.homeScore} - ${m.awayScore}</span></td>
+                    <td><b>${m.pts}</b></td>
+                    <td>${m.s2}</td>
+                    <td>${m.s3}</td>
+                    <td>${m.sft}</td>
+                    <td>${m.reb}</td>
+                    <td>${m.ast}</td>
+                    <td>${m.stl}</td>
+                    <td>${m.blk}</td>
+                    <td>${m.to}</td>
+                    <td><b>${m.eff}</b></td>
+                  </tr>`).join('')}
+                </tbody>
+              </table></div>` : `<div class="empty" style="padding:20px">No matches played yet. Stats and shot charts will populate automatically once games are uploaded.</div>`}
             </div>
-            <div class="impact-bottom">
-              <div>
-                <div class="impact-pct">${sharePct.toFixed(1)}%</div>
-                <div class="impact-sub">Share of team PPG</div>
-              </div>
-              <div class="impact-ppg">
-                <div><b>${ppg}</b> PPG</div>
-                <div><b>${teamPpg.toFixed(1)}</b> Team</div>
-              </div>
-            </div>
-            <div class="acc-track"><div class="acc-fill" style="width:${sharePct.toFixed(1)}%;background:#eab308"></div></div>
+          </div>
+
+          <div id="profCareer" style="display:${activeTab==='career'?'block':'none'}">
+            <div class="table-wrap"><table class="mtable"><thead><tr><th>Season</th><th>Team</th><th>#</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>EFF</th></tr></thead><tbody>${[{ season: 'Season 3 (Current)', team: p.team, number: p.number, gp: gp, ppg: ppg, rpg: rpg, apg: apg, eff: stat.eff }].concat((historyMap[norm(p.name)] || []).slice()).map(s => `<tr><td><b>${esc(s.season)}</b></td><td>${esc(s.team)}</td><td>#${esc(s.number)}</td><td>${esc(s.gp)}</td><td>${esc(s.ppg)}</td><td>${esc(s.rpg)}</td><td>${esc(s.apg)}</td><td>${esc(s.eff)}</td></tr>`).join('')}</tbody></table></div>
           </div>
         </div>
+      `;
 
-        <div class="acard" id="profMatches">
-          <div class="acard-kicker">Player</div>
-          <div class="acard-title">Match statistics</div>
-          ${matchRows.length ? `<div class="table-wrap"><table class="mtable">
-            <thead>
-              <tr><th>Match</th><th>Date</th><th>Score</th><th>PTS</th><th>2PT</th><th>3PT</th><th>FT</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>EFF</th></tr>
-            </thead>
-            <tbody>
-              ${matchRows.map(m => `<tr>
-                <td><a href="results.html#${esc(m.id)}">${esc(m.matchup)}</a></td>
-                <td>${esc(m.date)}</td>
-                <td><span class="${m.won ? 'sc-w' : 'sc-l'}">${m.homeScore} - ${m.awayScore}</span></td>
-                <td><b>${m.pts}</b></td>
-                <td>${m.s2}</td>
-                <td>${m.s3}</td>
-                <td>${m.sft}</td>
-                <td>${m.reb}</td>
-                <td>${m.ast}</td>
-                <td>${m.stl}</td>
-                <td>${m.blk}</td>
-                <td>${m.to}</td>
-                <td><b>${m.eff}</b></td>
-              </tr>`).join('')}
-            </tbody>
-          </table></div>` : `<div class="empty" style="padding:24px">No matches played yet. Stats and shot charts will populate automatically once games are uploaded.</div>`}
-        </div>
-      </div>
-    `;
-
-    // Wire Compare Player toggle & side-by-side table
-    const btnCmp = $('btnComparePlayer');
-    const cmpPanel = $('profComparePanel');
-    function getPlayerMetrics(pl) {
-      const k = `${pl.team}::${pl.number}::${norm(pl.name)}`;
-      const st = statsByKey[k] || { gp:0, pts:0, reb:0, ast:0, stl:0, blk:0, to:0, fgm2:0, fga2:0, fgm3:0, fga3:0, ftm:0, fta:0, eff:0 };
-      const g = st.gp || 0;
-      const fga = (st.fga2 || 0) + (st.fga3 || 0);
-      const fgm = (st.fgm2 || 0) + (st.fgm3 || 0);
-      return {
-        gp: g,
-        ppg: g ? +(st.pts / g).toFixed(1) : 0,
-        rpg: g ? +(st.reb / g).toFixed(1) : 0,
-        apg: g ? +(st.ast / g).toFixed(1) : 0,
-        fgPct: fga ? +((fgm / fga) * 100).toFixed(1) : 0,
-        p2Pct: st.fga2 ? +((st.fgm2 / st.fga2) * 100).toFixed(1) : 0,
-        p3Pct: st.fga3 ? +((st.fgm3 / st.fga3) * 100).toFixed(1) : 0,
-        ftPct: st.fta ? +((st.ftm / st.fta) * 100).toFixed(1) : 0,
-        eff: st.eff || 0
-      };
-    }
-    function renderCompare(otherId) {
-      const others = entries.filter(x => x.id !== p.id).slice().sort((a,b) => (a.name||'').localeCompare(b.name||''));
-      const target = others.find(x => x.id === otherId) || others[0];
-      if (!target) {
-        cmpPanel.innerHTML = '<div style="font-size:12px;color:var(--muted)">No other players available to compare.</div>';
-        return;
+      // Wire Filter Dropdown
+      const fSel = $('profFilterSelect');
+      if (fSel) {
+        fSel.addEventListener('change', () => {
+          activeFilter = fSel.value;
+          renderModalContent();
+        });
       }
-      const mA = getPlayerMetrics(p);
-      const mB = getPlayerMetrics(target);
-      const rows = [
-        ['Games Played', mA.gp, mB.gp, v => String(v)],
-        ['PPG', mA.ppg, mB.ppg, v => v.toFixed(1)],
-        ['RPG', mA.rpg, mB.rpg, v => v.toFixed(1)],
-        ['APG', mA.apg, mB.apg, v => v.toFixed(1)],
-        ['FG%', mA.fgPct, mB.fgPct, v => v.toFixed(1) + '%'],
-        ['2PT%', mA.p2Pct, mB.p2Pct, v => v.toFixed(1) + '%'],
-        ['3PT%', mA.p3Pct, mB.p3Pct, v => v.toFixed(1) + '%'],
-        ['FT%', mA.ftPct, mB.ftPct, v => v.toFixed(1) + '%'],
-        ['EFF', mA.eff, mB.eff, v => String(v)]
-      ];
-      cmpPanel.innerHTML = `
-        <div class="cmp-head">
-          <div>
-            <div class="acard-kicker">Head-to-Head</div>
-            <div class="acard-title" style="margin-bottom:0">Compare Player Stats</div>
+
+      // Wire Mobile Match Statistics Accordion
+      const mTog = $('mobMatchesToggle');
+      const mBody = $('profMatchesBody');
+      const mArr = $('mobMatchesArrow');
+      if (mTog && mBody) {
+        mTog.addEventListener('click', () => {
+          const collapsed = mBody.classList.toggle('mob-collapsed');
+          if (mArr) mArr.innerHTML = collapsed ? 'Tap to expand &#9662;' : 'Tap to collapse &#9652;';
+        });
+      }
+
+      // Wire Compare Player
+      const btnCmp = $('btnComparePlayer');
+      const cmpPanel = $('profComparePanel');
+      function getPlayerMetrics(pl) {
+        const k = `${pl.team}::${pl.number}::${norm(pl.name)}`;
+        const st = statsByKey[k] || { gp:0, pts:0, reb:0, ast:0, stl:0, blk:0, to:0, fgm2:0, fga2:0, fgm3:0, fga3:0, ftm:0, fta:0, eff:0 };
+        const g = st.gp || 0;
+        const fga = (st.fga2 || 0) + (st.fga3 || 0);
+        const fgm = (st.fgm2 || 0) + (st.fgm3 || 0);
+        return {
+          gp: g,
+          ppg: g ? +(st.pts / g).toFixed(1) : 0,
+          rpg: g ? +(st.reb / g).toFixed(1) : 0,
+          apg: g ? +(st.ast / g).toFixed(1) : 0,
+          fgPct: fga ? +((fgm / fga) * 100).toFixed(1) : 0,
+          p2Pct: st.fga2 ? +((st.fgm2 / st.fga2) * 100).toFixed(1) : 0,
+          p3Pct: st.fga3 ? +((st.fgm3 / st.fga3) * 100).toFixed(1) : 0,
+          ftPct: st.fta ? +((st.ftm / st.fta) * 100).toFixed(1) : 0,
+          eff: g ? +(st.eff / g).toFixed(1) : 0
+        };
+      }
+      function renderCompare(otherId) {
+        const others = entries.filter(x => x.id !== p.id).slice().sort((a,b) => (a.name||'').localeCompare(b.name||''));
+        const target = others.find(x => x.id === otherId) || others[0];
+        if (!target) {
+          cmpPanel.innerHTML = '<div style="font-size:12px;color:var(--muted)">No other players available to compare.</div>';
+          return;
+        }
+        const mA = getPlayerMetrics(p);
+        const mB = getPlayerMetrics(target);
+        const rows = [
+          ['Games Played', mA.gp, mB.gp, v => String(v)],
+          ['PPG', mA.ppg, mB.ppg, v => v.toFixed(1)],
+          ['RPG', mA.rpg, mB.rpg, v => v.toFixed(1)],
+          ['APG', mA.apg, mB.apg, v => v.toFixed(1)],
+          ['FG%', mA.fgPct, mB.fgPct, v => v.toFixed(1) + '%'],
+          ['2PT%', mA.p2Pct, mB.p2Pct, v => v.toFixed(1) + '%'],
+          ['3PT%', mA.p3Pct, mB.p3Pct, v => v.toFixed(1) + '%'],
+          ['FT%', mA.ftPct, mB.ftPct, v => v.toFixed(1) + '%'],
+          ['EFF / G', mA.eff, mB.eff, v => v.toFixed(1)]
+        ];
+        cmpPanel.innerHTML = `
+          <div class="cmp-head">
+            <div>
+              <div class="acard-kicker">Head-to-Head</div>
+              <div class="acard-title" style="margin-bottom:0">Compare Player Stats</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <select id="compareSelect" aria-label="Select player to compare">
+                ${others.map(o => `<option value="${esc(o.id)}" ${o.id === target.id ? 'selected' : ''}>${esc(o.name)} (#${esc(o.number)} · ${esc(o.team)})</option>`).join('')}
+              </select>
+              <button type="button" class="prof-action-btn" id="btnCloseCompare">Close</button>
+            </div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <select id="compareSelect" aria-label="Select player to compare">
-              ${others.map(o => `<option value="${esc(o.id)}" ${o.id === target.id ? 'selected' : ''}>${esc(o.name)} (#${esc(o.number)} · ${esc(o.team)})</option>`).join('')}
-            </select>
-            <button type="button" class="prof-action-btn" id="btnCloseCompare">Close</button>
-          </div>
-        </div>
-        <div class="table-wrap" style="border-radius:10px">
-          <table class="cmp-grid">
-            <thead>
-              <tr>
-                <th>Stat</th>
-                <th>${esc(p.name)} <span style="font-weight:500;color:var(--muted)">#${esc(p.number)}</span></th>
-                <th>${esc(target.name)} <span style="font-weight:500;color:var(--muted)">#${esc(target.number)}</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.map(([label, a, b, fmt]) => `<tr>
-                <td>${label}</td>
-                <td class="${a > b ? 'cmp-win' : ''}">${fmt(a)}</td>
-                <td class="${b > a ? 'cmp-win' : ''}">${fmt(b)}</td>
-              </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>`;
-      const sel = $('compareSelect');
-      if (sel) sel.addEventListener('change', () => renderCompare(sel.value));
-      const cls = $('btnCloseCompare');
-      if (cls) cls.addEventListener('click', () => {
-        cmpPanel.style.display = 'none';
-        btnCmp.classList.remove('active');
-      });
-    }
-    if (btnCmp) {
-      btnCmp.addEventListener('click', () => {
-        const isOpen = cmpPanel.style.display !== 'none';
-        if (isOpen) {
+          <div class="table-wrap" style="border-radius:10px">
+            <table class="cmp-grid">
+              <thead>
+                <tr>
+                  <th>Stat</th>
+                  <th>${esc(p.name)} <span style="font-weight:500;color:var(--muted)">#${esc(p.number)}</span></th>
+                  <th>${esc(target.name)} <span style="font-weight:500;color:var(--muted)">#${esc(target.number)}</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(([label, a, b, fmt]) => `<tr>
+                  <td>${label}</td>
+                  <td class="${a > b ? 'cmp-win' : ''}">${fmt(a)}</td>
+                  <td class="${b > a ? 'cmp-win' : ''}">${fmt(b)}</td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+        const sel = $('compareSelect');
+        if (sel) sel.addEventListener('change', () => renderCompare(sel.value));
+        const cls = $('btnCloseCompare');
+        if (cls) cls.addEventListener('click', () => {
           cmpPanel.style.display = 'none';
           btnCmp.classList.remove('active');
-        } else {
-          cmpPanel.style.display = 'block';
-          btnCmp.classList.add('active');
-          renderCompare();
-        }
-      });
-    }
-
-    // Wire Share Card button
-    const btnShare = $('btnSharePlayer');
-    if (btnShare) {
-      btnShare.addEventListener('click', async () => {
-        const base = (window.location.origin && window.location.origin !== 'null')
-          ? (window.location.origin + window.location.pathname)
-          : window.location.href.split('?')[0].split('#')[0];
-        const shareUrl = `${base}?player=${encodeURIComponent(p.id)}`;
-        const shareText = `${p.name} (#${p.number} · ${p.team}) — ${ppg} PPG | ${rpg} RPG | ${apg} APG | ${fgPct} FG% | ${stat.eff} EFF`;
-        if (navigator.share) {
-          try {
-            await navigator.share({ title: `${p.name} — COBL × Street 11`, text: shareText, url: shareUrl });
-            return;
-          } catch (e) {
-            if (e && e.name === 'AbortError') return;
+        });
+      }
+      if (btnCmp) {
+        btnCmp.addEventListener('click', () => {
+          const isOpen = cmpPanel.style.display !== 'none';
+          if (isOpen) {
+            cmpPanel.style.display = 'none';
+            btnCmp.classList.remove('active');
+          } else {
+            cmpPanel.style.display = 'block';
+            btnCmp.classList.add('active');
+            renderCompare();
           }
-        }
-        try {
-          await navigator.clipboard.writeText(shareUrl);
-          btnShare.classList.add('copied');
-          btnShare.innerHTML = '&#10003; Link Copied!';
-          setTimeout(() => {
-            btnShare.classList.remove('copied');
-            btnShare.innerHTML = '&#128279; Share Card';
-          }, 2200);
-        } catch {
-          window.prompt('Copy player card link:', shareUrl);
-        }
+        });
+      }
+
+      // Wire Share Card
+      const btnShare = $('btnSharePlayer');
+      if (btnShare) {
+        btnShare.addEventListener('click', async () => {
+          const base = (window.location.origin && window.location.origin !== 'null')
+            ? (window.location.origin + window.location.pathname)
+            : window.location.href.split('?')[0].split('#')[0];
+          const shareUrl = `${base}?player=${encodeURIComponent(p.id)}`;
+          const shareText = `${p.name} (#${p.number} · ${p.team}) — ${ppg} PPG | ${rpg} RPG | ${apg} APG | ${fgPct} FG% | ${effDisp} EFF`;
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: `${p.name} — COBL × Street 11`, text: shareText, url: shareUrl });
+              return;
+            } catch (e) {
+              if (e && e.name === 'AbortError') return;
+            }
+          }
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            btnShare.classList.add('copied');
+            btnShare.innerHTML = '&#10003; Link Copied!';
+            setTimeout(() => {
+              btnShare.classList.remove('copied');
+              btnShare.innerHTML = '&#8599; Share Card';
+            }, 2200);
+          } catch {
+            window.prompt('Copy player card link:', shareUrl);
+          }
+        });
+      }
+
+      // Wire Shot Mix Attempts/Made toggle
+      $('modalContent').querySelectorAll('[data-mix]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          $('modalContent').querySelectorAll('[data-mix]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const isMade = btn.dataset.mix === 'made';
+          const v2 = isMade ? stat.fgm2 : stat.fga2;
+          const v3 = isMade ? stat.fgm3 : stat.fga3;
+          const vft = isMade ? stat.ftm : stat.fta;
+          const tot = v2 + v3 + vft;
+          const p2s = tot ? Math.round((v2 / tot) * 100) : 0;
+          const p3s = tot ? Math.round((v3 / tot) * 100) : 0;
+          const pfts = tot ? Math.max(0, 100 - p2s - p3s) : 0;
+          $('donutBox').innerHTML = buildDonutSVG(v2, v3, vft, isMade ? 'MADE SHOTS' : 'TOTAL SHOTS');
+          const leg = $('donutLegend');
+          if (leg) {
+            leg.innerHTML = `<span><i class="dot" style="background:#1d4ed8"></i> 2PT ${p2s}%</span><span><i class="dot" style="background:#0f172a"></i> 3PT ${p3s}%</span><span><i class="dot" style="background:#eab308"></i> FT ${pfts}%</span>`;
+          }
+        });
+      });
+
+      // Wire Stats / Matches / Career tabs
+      $('modalContent').querySelectorAll('[data-ptab]').forEach(tab => {
+        tab.addEventListener('click', () => {
+          activeTab = tab.dataset.ptab;
+          $('modalContent').querySelectorAll('[data-ptab]').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          $('profAnalytics').style.display = (activeTab === 'stats') ? '' : 'none';
+          const sh = $('mobSwipeHint');
+          if (sh) sh.style.display = (activeTab === 'stats') ? '' : 'none';
+          $('profImpact').style.display = (activeTab === 'stats') ? '' : 'none';
+          $('profMatches').style.display = (activeTab === 'stats' || activeTab === 'matches') ? '' : 'none';
+          if (mBody) {
+            if (activeTab === 'matches') mBody.classList.remove('mob-collapsed');
+            else mBody.classList.add('mob-collapsed');
+          }
+          const cEl = $('profCareer');
+          if (cEl) cEl.style.display = (activeTab === 'career') ? 'block' : 'none';
+        });
       });
     }
 
-    // Wire Shot Mix Attempts/Made toggle
-    $('modalContent').querySelectorAll('[data-mix]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        $('modalContent').querySelectorAll('[data-mix]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        $('donutBox').innerHTML = btn.dataset.mix === 'made'
-          ? buildDonutSVG(stat.fgm2, stat.fgm3, stat.ftm)
-          : buildDonutSVG(stat.fga2, stat.fga3, stat.fta);
-      });
-    });
-
-    const pastSeasons = (historyMap[norm(p.name)] || []).slice();
-    const allSeasons = [{ season: 'Season 3 (Current)', team: p.team, number: p.number, gp: gp, ppg: ppg, rpg: rpg, apg: apg, eff: stat.eff }].concat(pastSeasons);
-    const careerHTML = `<div id="profCareer" style="display:none;margin-top:16px;"><div class="table-wrap"><table class="mtable"><thead><tr><th>Season</th><th>Team</th><th>#</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>EFF</th></tr></thead><tbody>${allSeasons.map(s => `<tr><td><b>${esc(s.season)}</b></td><td>${esc(s.team)}</td><td>#${esc(s.number)}</td><td>${esc(s.gp)}</td><td>${esc(s.ppg)}</td><td>${esc(s.rpg)}</td><td>${esc(s.apg)}</td><td>${esc(s.eff)}</td></tr>`).join('')}</tbody></table></div></div>`;
-    $('modalContent').insertAdjacentHTML('beforeend', careerHTML);
-    // Wire Stats / Matches / Career tabs
-    $('modalContent').querySelectorAll('[data-ptab]').forEach(tab => {
-      tab.addEventListener('click', () => {
-        $('modalContent').querySelectorAll('[data-ptab]').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        const mode = tab.dataset.ptab;
-        $('profAnalytics').style.display = (mode === 'stats') ? '' : 'none';
-        $('profImpact').style.display = (mode === 'stats') ? '' : 'none';
-        const cEl = $('profCareer');
-        if (cEl) cEl.style.display = (mode === 'career') ? 'block' : 'none';
-      });
-    });
-
+    renderModalContent();
     $('modal').classList.add('show');
   };
 
-  
   // Smooth drag & trackpad scroll on filter pill bar (no ugly scrollbar)
   let fDown = false, fStartX = 0, fScrollL = 0, fMoved = false;
   btnGroup.addEventListener('mousedown', (e) => {
