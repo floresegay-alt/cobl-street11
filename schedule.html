@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Schedule · COBL x Street 11 Basketball</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1f8f">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6f7fb;--surface:#fff;--text:#0b1330;--muted:#4b5575;--blue:#1b3fd8;--yellow:#ffd60a;--line:#dde2f0;--hero:#0a1f8f;--navy:#0b132b;color-scheme:light}
@@ -491,7 +494,7 @@ function computeRegularStandings(allGames){
   const finals=[];
   (allGames||[]).forEach(g=>{
     const st=String(g.stage||g.phase||'').toLowerCase();
-    if(st.includes('quarter')||st.includes('semi')||st.includes('final')||st.includes('3rd')) return;
+    if(st.includes('quarter')||st.includes('semi')||st.includes('final')||st.includes('3rd')||(g.date&&g.date>='2027-05-08')) return;
     const isFinal = g.status==='final' || (g.scoreA!=null && g.scoreB!=null);
     if(!isFinal) return;
     const idA = g.teamA!=null ? +g.teamA : extractTeamId(g.home);
@@ -721,5 +724,6 @@ Promise.all([
   ).join('');
 })();
 </script>
+<script src="js/app-shell.js" defer></script>
 </body>
 </html>
