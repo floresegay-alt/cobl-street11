@@ -232,8 +232,21 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 .prof-submeta b{color:#0f172a}
 @media (prefers-color-scheme:dark){.prof-submeta{color:#cbd5e1}.prof-submeta b{color:#f8fafc}}
 .prof-kpi b{font-variant-numeric:tabular-nums}
-.prof-zero-banner{grid-column:1/-1;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:#1e293b}
-@media (prefers-color-scheme:dark){.prof-zero-banner{background:rgba(30,58,138,0.25);border-color:rgba(96,165,250,0.35);color:#e2e8f0}}
+.prof-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.prof-action-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;min-height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.prof-action-btn:hover{background:var(--bg);border-color:var(--blue)}
+.prof-action-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.prof-action-btn.copied{background:#16a34a;border-color:#16a34a;color:#fff}
+@media (prefers-color-scheme:dark){.prof-action-btn:hover{border-color:var(--yellow)}.prof-action-btn.active{background:var(--yellow);border-color:var(--yellow);color:#0b1226}}
+.cmp-panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.cmp-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.cmp-head select{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:12px;font-weight:600;min-width:220px;max-width:100%}
+.cmp-grid{width:100%;border-collapse:collapse;font-size:12px}
+.cmp-grid th,.cmp-grid td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}
+.cmp-grid th:first-child,.cmp-grid td:first-child{text-align:left;color:var(--muted);font-weight:700;text-transform:uppercase;font-size:10px;letter-spacing:.04em}
+.cmp-grid thead th{font-size:12px;font-weight:700;color:var(--text);background:var(--bg)}
+.cmp-win{color:#1d4ed8;font-weight:800}
+@media (prefers-color-scheme:dark){.cmp-win{color:#facc15}}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#06116b">
@@ -761,7 +774,11 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
             </div>
             ${(p.jerseyName || p.availability) ? `<div class="prof-submeta">${p.jerseyName ? `<span>Jersey: <b>${esc(p.jerseyName)}</b></span>` : ''}${p.availability ? `<span>${p.jerseyName ? '&bull; ' : ''}Avail: <b>${esc(p.availability)}</b></span>` : ''}${p.classification ? `<span class="admin-only-inline">&bull; Class: <b style="color:#eab308;">${esc(p.classification)}</b></span>` : ''}</div>` : (p.classification ? `<div class="admin-only-inline prof-submeta">Class: <b style="color:#eab308;">${esc(p.classification)}</b></div>` : '')}
             ${p.bio ? `<p style="margin:8px 0 0;font-size:13px;line-height:1.5;color:#64748b;max-width:480px;">${esc(p.bio)}</p>` : ''}
-            <div><button type="button" class="admin-trade-btn" onclick="if(window.COBLPlayerAuth)COBLPlayerAuth.openTradeFor('${esc(p.id)}')">&#8644; Trade / Swap Player</button></div>
+            <div class="prof-actions">
+              <button type="button" class="prof-action-btn" id="btnComparePlayer">&#8646; Compare Player</button>
+              <button type="button" class="prof-action-btn" id="btnSharePlayer">&#128279; Share Card</button>
+              <button type="button" class="admin-trade-btn" onclick="if(window.COBLPlayerAuth)COBLPlayerAuth.openTradeFor('${esc(p.id)}')">&#8644; Trade / Swap Player</button>
+            </div>
           </div>
         </div>
         <div class="prof-kpis">
@@ -781,8 +798,8 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       </div>
 
       <div class="prof-body">
+        <div id="profComparePanel" class="cmp-panel" style="display:none"></div>
         <div class="analytics-grid" id="profAnalytics">
-          ${gp === 0 ? `<div class="prof-zero-banner"><div><strong>No Season 3 games logged yet.</strong><div style="font-size:12px;opacity:0.85;">Shot charts and splits will appear automatically after this player's first game.</div></div><button type="button" class="btn-sm" style="background:#1b3fd8;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;" onclick="document.querySelector('[data-ptab=career]')?.click()">View Career / Seasons</button></div>` : `
           <div class="acard">
             <div class="acard-kicker">Shot Distribution</div>
             <div class="acard-title">Distribution by shot type</div>
@@ -840,7 +857,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
                 <div class="acc-meta"><b>${pctFt.toFixed(1)}%</b><span>Shots count: ${stat.ftm}/${stat.fta}</span></div>
               </div>
             </div>
-          </div>`}
+          </div>
         </div>
 
         <div class="acard" id="profImpact">
@@ -893,6 +910,131 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
         </div>
       </div>
     `;
+
+    // Wire Compare Player toggle & side-by-side table
+    const btnCmp = $('btnComparePlayer');
+    const cmpPanel = $('profComparePanel');
+    function getPlayerMetrics(pl) {
+      const k = `${pl.team}::${pl.number}::${norm(pl.name)}`;
+      const st = statsByKey[k] || { gp:0, pts:0, reb:0, ast:0, stl:0, blk:0, to:0, fgm2:0, fga2:0, fgm3:0, fga3:0, ftm:0, fta:0, eff:0 };
+      const g = st.gp || 0;
+      const fga = (st.fga2 || 0) + (st.fga3 || 0);
+      const fgm = (st.fgm2 || 0) + (st.fgm3 || 0);
+      return {
+        gp: g,
+        ppg: g ? +(st.pts / g).toFixed(1) : 0,
+        rpg: g ? +(st.reb / g).toFixed(1) : 0,
+        apg: g ? +(st.ast / g).toFixed(1) : 0,
+        fgPct: fga ? +((fgm / fga) * 100).toFixed(1) : 0,
+        p2Pct: st.fga2 ? +((st.fgm2 / st.fga2) * 100).toFixed(1) : 0,
+        p3Pct: st.fga3 ? +((st.fgm3 / st.fga3) * 100).toFixed(1) : 0,
+        ftPct: st.fta ? +((st.ftm / st.fta) * 100).toFixed(1) : 0,
+        eff: st.eff || 0
+      };
+    }
+    function renderCompare(otherId) {
+      const others = entries.filter(x => x.id !== p.id).slice().sort((a,b) => (a.name||'').localeCompare(b.name||''));
+      const target = others.find(x => x.id === otherId) || others[0];
+      if (!target) {
+        cmpPanel.innerHTML = '<div style="font-size:12px;color:var(--muted)">No other players available to compare.</div>';
+        return;
+      }
+      const mA = getPlayerMetrics(p);
+      const mB = getPlayerMetrics(target);
+      const rows = [
+        ['Games Played', mA.gp, mB.gp, v => String(v)],
+        ['PPG', mA.ppg, mB.ppg, v => v.toFixed(1)],
+        ['RPG', mA.rpg, mB.rpg, v => v.toFixed(1)],
+        ['APG', mA.apg, mB.apg, v => v.toFixed(1)],
+        ['FG%', mA.fgPct, mB.fgPct, v => v.toFixed(1) + '%'],
+        ['2PT%', mA.p2Pct, mB.p2Pct, v => v.toFixed(1) + '%'],
+        ['3PT%', mA.p3Pct, mB.p3Pct, v => v.toFixed(1) + '%'],
+        ['FT%', mA.ftPct, mB.ftPct, v => v.toFixed(1) + '%'],
+        ['EFF', mA.eff, mB.eff, v => String(v)]
+      ];
+      cmpPanel.innerHTML = `
+        <div class="cmp-head">
+          <div>
+            <div class="acard-kicker">Head-to-Head</div>
+            <div class="acard-title" style="margin-bottom:0">Compare Player Stats</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <select id="compareSelect" aria-label="Select player to compare">
+              ${others.map(o => `<option value="${esc(o.id)}" ${o.id === target.id ? 'selected' : ''}>${esc(o.name)} (#${esc(o.number)} · ${esc(o.team)})</option>`).join('')}
+            </select>
+            <button type="button" class="prof-action-btn" id="btnCloseCompare">Close</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="border-radius:10px">
+          <table class="cmp-grid">
+            <thead>
+              <tr>
+                <th>Stat</th>
+                <th>${esc(p.name)} <span style="font-weight:500;color:var(--muted)">#${esc(p.number)}</span></th>
+                <th>${esc(target.name)} <span style="font-weight:500;color:var(--muted)">#${esc(target.number)}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(([label, a, b, fmt]) => `<tr>
+                <td>${label}</td>
+                <td class="${a > b ? 'cmp-win' : ''}">${fmt(a)}</td>
+                <td class="${b > a ? 'cmp-win' : ''}">${fmt(b)}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+      const sel = $('compareSelect');
+      if (sel) sel.addEventListener('change', () => renderCompare(sel.value));
+      const cls = $('btnCloseCompare');
+      if (cls) cls.addEventListener('click', () => {
+        cmpPanel.style.display = 'none';
+        btnCmp.classList.remove('active');
+      });
+    }
+    if (btnCmp) {
+      btnCmp.addEventListener('click', () => {
+        const isOpen = cmpPanel.style.display !== 'none';
+        if (isOpen) {
+          cmpPanel.style.display = 'none';
+          btnCmp.classList.remove('active');
+        } else {
+          cmpPanel.style.display = 'block';
+          btnCmp.classList.add('active');
+          renderCompare();
+        }
+      });
+    }
+
+    // Wire Share Card button
+    const btnShare = $('btnSharePlayer');
+    if (btnShare) {
+      btnShare.addEventListener('click', async () => {
+        const base = (window.location.origin && window.location.origin !== 'null')
+          ? (window.location.origin + window.location.pathname)
+          : window.location.href.split('?')[0].split('#')[0];
+        const shareUrl = `${base}?player=${encodeURIComponent(p.id)}`;
+        const shareText = `${p.name} (#${p.number} · ${p.team}) — ${ppg} PPG | ${rpg} RPG | ${apg} APG | ${fgPct} FG% | ${stat.eff} EFF`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: `${p.name} — COBL × Street 11`, text: shareText, url: shareUrl });
+            return;
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          btnShare.classList.add('copied');
+          btnShare.innerHTML = '&#10003; Link Copied!';
+          setTimeout(() => {
+            btnShare.classList.remove('copied');
+            btnShare.innerHTML = '&#128279; Share Card';
+          }, 2200);
+        } catch {
+          window.prompt('Copy player card link:', shareUrl);
+        }
+      });
+    }
 
     // Wire Shot Mix Attempts/Made toggle
     $('modalContent').querySelectorAll('[data-mix]').forEach(btn => {
