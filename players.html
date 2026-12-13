@@ -68,17 +68,20 @@
   #modal{position:fixed;inset:0;background:rgba(11,19,48,0.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
   #modal.show{display:flex}
   .mcard{background:var(--bg);border-radius:16px;max-width:1060px;width:100%;overflow-x:hidden;overflow-y:auto;border:2px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,0.45);position:relative;max-height:92vh}
-  .mclose{position:absolute;top:14px;right:14px;margin:0;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+  .mclose,.mback{position:absolute;top:14px;margin:0;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:50%;width:36px;height:36px;font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,0.15);transition:background .15s,color .15s,border-color .15s}
+  .mclose{right:14px}
+  .mback{left:14px}
+  .mback:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
   .mclose:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 
   /* Profile Header Banner */
   .prof-head{background:var(--surface);border-bottom:1px solid var(--line);padding:20px 24px 18px;display:flex;flex-direction:column;gap:16px}
-  .prof-top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding-right:36px}
   .prof-id{display:flex;align-items:center;gap:16px;min-width:0}
-  .prof-avatar{position:relative;width:72px;height:72px;flex-shrink:0}
-  .prof-avatar img.mphoto{width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:center 15%;border:3px solid var(--blue);background:var(--bg);display:block}
-  .prof-avatar .mphoto-fallback{width:72px;height:72px;border-radius:50%;border:3px solid var(--blue);background:#1d4ed8;display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:26px;color:#fff}
-  .prof-avatar .mlogo{position:absolute;bottom:-2px;right:-4px;width:26px;height:26px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid var(--line);padding:2px}
+  .prof-top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:0 44px}
+  .prof-avatar{position:relative;width:92px;height:92px;flex-shrink:0}
+  .prof-avatar img.mphoto{width:92px;height:92px;border-radius:50%;object-fit:cover;object-position:center 10%;border:3px solid var(--blue);background:var(--bg);display:block}
+  .prof-avatar .mphoto-fallback{width:92px;height:92px;border-radius:50%;border:3px solid var(--blue);background:#1d4ed8;display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:30px;color:#fff}
+  .prof-avatar .mlogo{position:absolute;bottom:-2px;right:-4px;width:30px;height:30px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid var(--surface);box-shadow:0 2px 8px rgba(0,0,0,0.25);z-index:3}
   .prof-title-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}
   .prof-meta h2{font-family:Poppins,sans-serif;font-weight:700;text-transform:none;letter-spacing:0;font-size:22px;line-height:1.2;margin:0;color:var(--text)}
   .prof-badges{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px}
@@ -215,9 +218,18 @@
     .pcard .nm{font-size:14px}
     .pcard .tm{font-size:11px}
     #modal{padding:8px}
-    .prof-head{padding:14px}
-    .prof-avatar,.prof-avatar img.mphoto,.prof-avatar .mphoto-fallback{width:54px;height:54px;font-size:20px}
-    .prof-avatar .mlogo{width:22px;height:22px}
+    .prof-head{padding:52px 14px 14px;gap:12px}
+    .prof-top-row{flex-direction:column;align-items:center;text-align:center;padding:0;gap:10px}
+    .prof-id{flex-direction:column;align-items:center;gap:10px;width:100%}
+    .prof-meta{width:100%;display:flex;flex-direction:column;align-items:center}
+    .prof-title-line{justify-content:center;gap:6px}
+    .prof-badges{justify-content:center}
+    .prof-submeta{justify-content:center}
+    .prof-actions{justify-content:center;width:100%;gap:6px;margin-top:8px}
+    .prof-action-btn,.admin-trade-btn{padding:6px 10px;font-size:11px;min-height:32px}
+    .prof-avatar,.prof-avatar img.mphoto,.prof-avatar .mphoto-fallback{width:92px;height:92px;font-size:30px}
+    .prof-avatar img.mphoto{object-position:center 10%}
+    .prof-avatar .mlogo{width:28px;height:28px;bottom:-2px;right:-2px}
     .prof-body{padding:14px 14px 20px}
     .prof-meta h2{font-size:18px}
     .prof-kpis-strip{display:none}
@@ -851,8 +863,9 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       : (autoPhotoPath
           ? `<img src="${esc(autoPhotoPath)}" class="mphoto" alt="${esc(p.name)}" onerror="this.outerHTML='<div class=\'mphoto-fallback\'>#${esc(p.number)}</div>'">`
           : `<div class="mphoto-fallback">#${esc(p.number)}</div>`);
-    const logoBadge = logo ? `<img src="${esc(logo)}" class="mlogo" alt="${esc(p.team)} logo" onerror="this.style.display=\'none\'">` : '';
-    const teamPillLogo = logo ? `<img src="${esc(logo)}" alt="" onerror="this.style.display=\'none\'">` : '';
+    const resolvedLogo = logo || (teamNum ? `img/teams/team-${teamNum}.jpg` : '');
+    const logoBadge = resolvedLogo ? `<img src="${esc(resolvedLogo)}" class="mlogo" alt="${esc(p.team)} logo" onerror="this.style.display=\'none\'">` : '';
+    const teamPillLogo = resolvedLogo ? `<img src="${esc(resolvedLogo)}" alt="" onerror="this.style.display=\'none\'">` : '';
 
     function computeFromRows(rows, fallbackStat) {
       if (!rows.length && fallbackStat) return fallbackStat;
@@ -957,7 +970,8 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       }
 
       $('modalContent').innerHTML = `
-        <button class="mclose" onclick="document.getElementById('modal').classList.remove('show')">✕</button>
+        <button type="button" class="mback" id="btnBackPrev" aria-label="Back" title="Back to previous page">&#8592;</button>
+        <button class="mclose" onclick="document.getElementById('modal').classList.remove('show')" aria-label="Close">✕</button>
 
         <div class="prof-head">
           <div class="prof-top-row">
@@ -975,7 +989,6 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
                 ${(p.jerseyName || p.availability) ? `<div class="prof-submeta">${p.jerseyName ? `<span>Jersey: <b>${esc(p.jerseyName)}</b></span>` : ''}${p.availability ? `<span>${p.jerseyName ? '&bull; ' : ''}Avail: <b>${esc(p.availability)}</b></span>` : ''}${p.classification ? `<span class="admin-only-inline">&bull; Class: <b style="color:#eab308;">${esc(p.classification)}</b></span>` : ''}</div>` : (p.classification ? `<div class="admin-only-inline prof-submeta">Class: <b style="color:#eab308;">${esc(p.classification)}</b></div>` : '')}
                 ${p.bio ? `<p style="margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--muted);max-width:520px;">${esc(p.bio)}</p>` : ''}
                 <div class="prof-actions">
-                  <button type="button" class="prof-action-btn" id="btnBackPrev">&#8592; Back</button>
                   <button type="button" class="admin-trade-btn" style="margin-top:0" onclick="if(window.COBLPlayerAuth)COBLPlayerAuth.openTradeFor('${esc(p.id)}')">&#8644; Trade / Swap Player</button>
                   <button type="button" class="prof-action-btn" id="btnComparePlayer">&#8646; Compare Player</button>
                   <button type="button" class="prof-action-btn" id="btnSharePlayer">&#8599; Share Card</button>
@@ -1168,21 +1181,22 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
         });
       }
 
-      // Wire Back to previous page button
+      // Wire Back to previous page button (only shown when a previous page/file was visited)
       const btnBack = $('btnBackPrev');
       if (btnBack) {
-        btnBack.addEventListener('click', () => {
-          const backParam = urlParams.get('back');
-          if (backParam) {
-            window.location.href = backParam;
-          } else if (document.referrer && document.referrer !== window.location.href) {
-            window.history.back();
-          } else if (window.history.length > 1 && urlParams.get('player')) {
-            window.history.back();
-          } else {
-            document.getElementById('modal').classList.remove('show');
-          }
-        });
+        const backParam = urlParams.get('back');
+        const hasReferrer = Boolean(document.referrer && document.referrer !== window.location.href);
+        if (!backParam && !hasReferrer) {
+          btnBack.style.display = 'none';
+        } else {
+          btnBack.addEventListener('click', () => {
+            if (backParam) {
+              window.location.href = backParam;
+            } else if (hasReferrer) {
+              window.location.href = document.referrer;
+            }
+          });
+        }
       }
 
       // Wire Compare Player
