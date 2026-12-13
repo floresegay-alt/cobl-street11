@@ -46,6 +46,17 @@
   // 2. Inject Mobile-First CSS + Floating Pill Bottom Tab Bar
   const style = document.createElement('style');
   style.textContent = `
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root) { animation: cobl-vt-out 0.16s ease forwards; }
+    ::view-transition-new(root) { animation: cobl-vt-in 0.2s ease forwards; }
+    @keyframes cobl-vt-out { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes cobl-vt-in { from { opacity: 0; } to { opacity: 1; } }
+    #coblBottomTabs { view-transition-name: cobl-bottom-tabs; }
+    ::view-transition-old(cobl-bottom-tabs),
+    ::view-transition-new(cobl-bottom-tabs) { animation: none; mix-blend-mode: normal; }
+    ::view-transition-old(cobl-top-nav),
+    ::view-transition-new(cobl-top-nav) { animation: none; mix-blend-mode: normal; }
+    body.cobl-page-leaving { opacity: 0.72; transition: opacity 0.11s ease; }
     @media (max-width: 900px) {
       body {
         padding-top: env(safe-area-inset-top, 0px) !important;
@@ -301,7 +312,7 @@
     const stEl = modal.querySelector('#coblUpdateStatus');
     if (chkBtn) chkBtn.onclick = async () => {
       stEl.textContent = 'Checking for updates...';
-      const foundNews = await checkSiteOrNewsUpdate();
+      const foundNews = await checkSiteOrNewsUpdate(true);
       if (foundNews) { modal.remove(); return; }
       stEl.textContent = 'You are up to date with the latest League News.';
     };
@@ -332,27 +343,63 @@
     };
   }
 
-  // 5. Auto-check weekly League Report JSON for new updates
-  async function checkWeeklyReportUpdate() {
+  // 5. Smooth Page Transitions & Smart Document Prefetching
+  const prefetchedDocs = new Set();
+  function prefetchDoc(rawHref) {
+    if (!rawHref) return;
     try {
-      const res = await fetch(REPORT_URL, { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
-      const stamp = data.generated_at || data.updated_at || (data.week ? String(data.week) : '');
-      if (!stamp) return;
-      const prev = localStorage.getItem(LS_LAST_REPORT_KEY);
-      if (prev && prev !== stamp && localStorage.getItem(LS_NOTIF_KEY) === '1' && 'Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
-        const reg = await navigator.serviceWorker.ready;
-        reg.showNotification('New COBL Weekly Report Live!', {
-          body: 'Tap to read the latest Season 3 standings, leaders, and takeaways.',
-          icon: './icons/icon-192.png',
-          data: { url: './index.html#league-news' }
-        });
-      }
-      localStorage.setItem(LS_LAST_REPORT_KEY, stamp);
+      if (navigator.connection && (navigator.connection.saveData || navigator.connection.effectiveType === '2g')) return;
+      const u = new URL(rawHref, location.href);
+      if (u.origin !== location.origin) return;
+      if (!/\.html?$/i.test(u.pathname) && !u.pathname.endsWith('/')) return;
+      const clean = u.origin + u.pathname;
+      if (clean === location.origin + location.pathname || prefetchedDocs.has(clean)) return;
+      if (prefetchedDocs.size >= 12) return;
+      prefetchedDocs.add(clean);
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.as = 'document';
+      link.href = clean;
+      document.head.appendChild(link);
     } catch (_) {}
   }
 
+  function initSmoothNavigation() {
+    const topNav = document.querySelector('nav');
+    if (topNav) topNav.style.viewTransitionName = 'cobl-top-nav';
+
+    window.addEventListener('pageshow', () => {
+      document.body.classList.remove('cobl-page-leaving');
+    });
+
+    const onIntent = (e) => {
+      const a = e.target && e.target.closest ? e.target.closest('nav a[href], #coblBottomTabs a[href]') : null;
+      if (a) prefetchDoc(a.getAttribute('href'));
+    };
+    document.addEventListener('pointerenter', onIntent, { capture: true, passive: true });
+    document.addEventListener('touchstart', onIntent, { capture: true, passive: true });
+
+    const supportsCrossDocVT = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('view-transition-name', 'none') && 'onpagereveal' in window;
+    if (!supportsCrossDocVT) {
+      document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        const a = e.target && e.target.closest ? e.target.closest('nav a[href], #coblBottomTabs a[href]') : null;
+        if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+        const href = a.getAttribute('href') || '';
+        if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+        try {
+          const u = new URL(href, location.href);
+          if (u.origin === location.origin && u.pathname !== location.pathname) {
+            document.body.classList.add('cobl-page-leaving');
+          }
+        } catch (_) {}
+      });
+    }
+
+    setTimeout(() => {
+      ['index.html', 'schedule.html', 'teams.html', 'standings.html', 'players.html', 'results.html'].forEach(prefetchDoc);
+    }, 1200);
+  }
 
   function wireInstallButtons() {
     document.querySelectorAll('[data-install-app]').forEach((btn) => {
@@ -364,10 +411,11 @@
     });
   }
 
-
-  // 6. League News & Stats Content-Hash Detector (ignores GitHub Pages rebuilds/ETags)
+  // 6. Throttled, Deduplicated League News & Report Checker (max once per 10 mins)
   const LS_NEWS_SIG = 'cobl_league_news_hash_v2';
   const LS_NEWS_COOLDOWN = 'cobl_league_news_last_notif_v2';
+  const LS_BG_CHECK_TS = 'cobl_bg_check_ts_v1';
+  const BG_CHECK_INTERVAL = 10 * 60 * 1000;
 
   function hashStr(str) {
     let h = 2166136261;
@@ -378,24 +426,56 @@
     return (h >>> 0).toString(36);
   }
 
-  async function fetchContentHash(url) {
+  async function fetchText(url, forceFresh) {
     try {
-      const res = await fetch(url, { cache: 'no-store' });
+      const bucket = Math.floor(Date.now() / 60000);
+      const sep = url.includes('?') ? '&' : '?';
+      const target = forceFresh ? `${url}${sep}t=${Date.now()}` : `${url}${sep}v=${bucket}`;
+      const res = await fetch(target, { cache: forceFresh ? 'no-store' : 'default' });
       if (!res.ok) return '';
-      const body = await res.text();
-      return body ? hashStr(body) : '';
+      return await res.text();
     } catch (_) {
       return '';
     }
   }
 
-  async function checkSiteOrNewsUpdate() {
-    const [repSig, recapSig, statsSig] = await Promise.all([
-      fetchContentHash('./data/league-report.json'),
-      fetchContentHash('./data/game-recaps.json'),
-      fetchContentHash('./season-stats.json')
+  function processWeeklyReportText(repText) {
+    if (!repText) return;
+    try {
+      const data = JSON.parse(repText);
+      const stamp = data.generated_at || data.updated_at || (data.week ? String(data.week) : '');
+      if (!stamp) return;
+      const prev = localStorage.getItem(LS_LAST_REPORT_KEY);
+      if (prev && prev !== stamp && localStorage.getItem(LS_NOTIF_KEY) === '1' && 'Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.ready.then((reg) => {
+          reg.showNotification('New COBL Weekly Report Live!', {
+            body: 'Tap to read the latest Season 3 standings, leaders, and takeaways.',
+            icon: './icons/icon-192.png',
+            data: { url: './index.html#league-news' }
+          }).catch(() => {});
+        }).catch(() => {});
+      }
+      localStorage.setItem(LS_LAST_REPORT_KEY, stamp);
+    } catch (_) {}
+  }
+
+  async function checkSiteOrNewsUpdate(force = false) {
+    const lastRun = Number(localStorage.getItem(LS_BG_CHECK_TS) || 0);
+    if (!force && (Date.now() - lastRun < BG_CHECK_INTERVAL)) return false;
+    localStorage.setItem(LS_BG_CHECK_TS, String(Date.now()));
+
+    const [repBody, recapBody, statsBody] = await Promise.all([
+      fetchText(REPORT_URL, force),
+      fetchText('./data/game-recaps.json', force),
+      fetchText('./season-stats.json', force)
     ]);
-    const combined = [repSig, recapSig, statsSig].join('|');
+    processWeeklyReportText(repBody);
+
+    const combined = [
+      repBody ? hashStr(repBody) : '',
+      recapBody ? hashStr(recapBody) : '',
+      statsBody ? hashStr(statsBody) : ''
+    ].join('|');
     if (!combined.replace(/\|/g, '')) return false;
 
     const prev = localStorage.getItem(LS_NEWS_SIG);
@@ -406,7 +486,7 @@
     if (prev !== combined) {
       localStorage.setItem(LS_NEWS_SIG, combined);
       const lastNotif = Number(localStorage.getItem(LS_NEWS_COOLDOWN) || 0);
-      if (Date.now() - lastNotif < 30 * 60 * 1000) return false;
+      if (!force && Date.now() - lastNotif < 30 * 60 * 1000) return false;
       localStorage.setItem(LS_NEWS_COOLDOWN, String(Date.now()));
       showNewsAlertToast('COBLxStreet 11 League News Update', 'New league news, game recaps, or standings are live.');
       if (localStorage.getItem(LS_NOTIF_KEY) === '1' && 'Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
@@ -426,10 +506,10 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     mountBottomTabs();
+    initSmoothNavigation();
     wireInstallButtons();
     if (isIOS && !isStandalone) showInstallBanner();
-    checkWeeklyReportUpdate();
-    checkSiteOrNewsUpdate();
-    setInterval(() => checkSiteOrNewsUpdate(), 15 * 60 * 1000);
+    setTimeout(() => checkSiteOrNewsUpdate(false), 1800);
+    setInterval(() => checkSiteOrNewsUpdate(false), 15 * 60 * 1000);
   });
 })();
