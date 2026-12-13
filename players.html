@@ -79,8 +79,8 @@
   .prof-id{display:flex;align-items:center;gap:16px;min-width:0}
   .prof-top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:0 44px}
   .prof-avatar{position:relative;width:92px;height:92px;flex-shrink:0}
-  .prof-avatar img.mphoto{width:92px;height:92px;border-radius:50%;object-fit:cover;object-position:center 10%;border:3px solid var(--blue);background:var(--bg);display:block}
-  .prof-avatar .mphoto-fallback{width:92px;height:92px;border-radius:50%;border:3px solid var(--blue);background:#1d4ed8;display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:30px;color:#fff}
+  .prof-avatar img.mphoto{position:relative;z-index:1;width:92px;height:92px;border-radius:50%;object-fit:cover;object-position:center 10%;border:3px solid var(--blue);background:transparent;display:block;transition:opacity .18s ease}
+  .prof-avatar .mphoto-fallback{position:absolute;inset:0;width:92px;height:92px;border-radius:50%;border:3px solid var(--blue);background:linear-gradient(135deg,#1d4ed8,#0f2a70);display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:30px;color:#fff}
   .prof-avatar .mlogo{position:absolute;bottom:-2px;right:-4px;width:30px;height:30px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid var(--surface);box-shadow:0 2px 8px rgba(0,0,0,0.25);z-index:3}
   .prof-title-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}
   .prof-meta h2{font-family:Poppins,sans-serif;font-weight:700;text-transform:none;letter-spacing:0;font-size:22px;line-height:1.2;margin:0;color:var(--text)}
@@ -663,17 +663,16 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       const mTeam = String(p.team || '').match(/^Team\s*(\d+)/i);
       const teamNum = mTeam ? mTeam[1] : null;
       const autoPhotoPath = teamNum ? `img/players/${teamNum}-${p.number}.jpg` : '';
-      const lazyAttr = idx < 12 ? 'decoding="async"' : 'loading="lazy" decoding="async"';
-      const photo = p.photo
-        ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" ${lazyAttr}>`
-        : (autoPhotoPath
-            ? `<img src="${esc(autoPhotoPath)}" alt="${esc(p.name)}" ${lazyAttr} onerror="this.outerHTML='<div class=\\'placeholder\\'>#${esc(p.number)}</div>'">`
-            : `<div class="placeholder">#${esc(p.number)}</div>`);
+      const resolvedPhoto = p.photo || autoPhotoPath;
+      const lazyAttr = idx < 6 ? 'decoding="async" fetchpriority="auto"' : 'loading="lazy" decoding="async" fetchpriority="low"';
+      const photo = resolvedPhoto
+        ? `<img src="${esc(resolvedPhoto)}" alt="${esc(p.name)}" ${lazyAttr} onerror="this.outerHTML='<div class=\\'placeholder\\'>#${esc(p.number)}</div>'">`
+        : `<div class="placeholder">#${esc(p.number)}</div>`;
       const posHTML = p.position ? `<div class="pos">${esc(p.position)}</div>` : '';
       const availHTML = isUndrafted && p.availability ? `<div style="font-size:11px;color:var(--muted);margin-top:3px;">${esc(p.availability)}</div>` : '';
       const tradeBadge = isUndrafted ? `<span class="rookie" style="left:auto;right:10px;background:#f59e0b;color:#111827;">Trade Block</span>` : '';
 
-      return `<div class="pcard" onclick="showStats('${esc(p.id)}')">
+      return `<div class="pcard" onmouseenter="prefetchPhoto('${esc(resolvedPhoto)}')" ontouchstart="prefetchPhoto('${esc(resolvedPhoto)}')" onclick="showStats('${esc(p.id)}')">
         <div class="head">
           ${photo}
           ${p.rookie ? '<span class="rookie">Rookie</span>' : ''}
@@ -768,6 +767,15 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     return `${m}-${a} (${Math.round((m / a) * 100)}%)`;
   }
 
+  const _prefetchedPhotos = new Set();
+  function prefetchPhoto(src) {
+    if (!src || _prefetchedPhotos.has(src)) return;
+    _prefetchedPhotos.add(src);
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = src;
+  }
+
   window.showStats = function(id) {
     const p = entries.find(x => x.id === id);
     if (!p) return;
@@ -859,13 +867,13 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     const mTeam = String(p.team || '').match(/^Team\s*(\d+)/i);
     const teamNum = mTeam ? mTeam[1] : null;
     const autoPhotoPath = teamNum ? `img/players/${teamNum}-${p.number}.jpg` : '';
-    const photoHTML = p.photo
-      ? `<img src="${esc(p.photo)}" class="mphoto" alt="${esc(p.name)}">`
-      : (autoPhotoPath
-          ? `<img src="${esc(autoPhotoPath)}" class="mphoto" alt="${esc(p.name)}" onerror="this.outerHTML='<div class=\'mphoto-fallback\'>#${esc(p.number)}</div>'">`
-          : `<div class="mphoto-fallback">#${esc(p.number)}</div>`);
+    const modalPhotoSrc = p.photo || autoPhotoPath;
+    const fallbackBadge = `<div class="mphoto-fallback">#${esc(p.number)}</div>`;
+    const photoHTML = modalPhotoSrc
+      ? `${fallbackBadge}<img src="${esc(modalPhotoSrc)}" class="mphoto" alt="${esc(p.name)}" fetchpriority="high" decoding="async" style="opacity:0" onload="this.style.opacity='1'" onerror="this.remove()">`
+      : fallbackBadge;
     const resolvedLogo = logo || (teamNum ? `img/teams/team-${teamNum}.jpg` : '');
-    const logoBadge = resolvedLogo ? `<img src="${esc(resolvedLogo)}" class="mlogo" alt="${esc(p.team)} logo" onerror="this.style.display=\'none\'">` : '';
+    const logoBadge = resolvedLogo ? `<img src="${esc(resolvedLogo)}" class="mlogo" alt="${esc(p.team)} logo" fetchpriority="high" decoding="async" onerror="this.style.display=\'none\'">` : '';
     const teamPillLogo = resolvedLogo ? `<img src="${esc(resolvedLogo)}" alt="" onerror="this.style.display=\'none\'">` : '';
 
     function computeFromRows(rows, fallbackStat) {
