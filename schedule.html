@@ -138,6 +138,8 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:13px;border-t
 }
 
 /* Teams Hover Dropdown */
+.nav-dd-list{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:225px;box-shadow:0 16px 40px rgba(0,0,0,0.18);display:flex;flex-direction:column;gap:4px;text-align:left}
+
 .nav-dd{position:relative;display:inline-flex;align-items:center}
 .nav-dd-menu{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);padding-top:10px;z-index:95}
 .nav-dd:hover .nav-dd-menu,.nav-dd:focus-within .nav-dd-menu{display:block}
@@ -162,6 +164,7 @@ nav{background:rgba(255,255,255,0.92);backdrop-filter:blur(8px);-webkit-backdrop
 footer{background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);border-radius:14px 14px 0 0}
 @media (prefers-color-scheme:dark){footer{background:rgba(15,22,51,0.92)}}
 </style>
+<style>@view-transition{navigation:auto;}</style>
 </head>
 <body>
 <div class="wrap">
@@ -172,12 +175,40 @@ footer{background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);border-radius
     </a>
     <div class="nav-links">
       <a href="index.html">Home</a>
-      <a href="schedule.html" class="active">Schedule</a>
-      <div class="nav-dd"><a href="teams.html">Teams</a><div class="nav-dd-menu"><div class="nav-dd-card" id="teamsDropdownCard"></div></div></div>
-      <a href="standings.html">Standings</a>
-      <a href="results.html">Results</a>
-      <a href="players.html">Players</a>
-      <a href="season.html">Season Races</a>
+      <div class="nav-dd">
+        <a href="results.html" class="active">Results</a>
+        <div class="nav-dd-menu">
+          <div class="nav-dd-list">
+            <a class="nav-dd-item" href="results.html">Game Results &amp; Scores</a>
+            <a class="nav-dd-item" href="schedule.html" style="color:var(--blue);font-weight:700">Season Schedule</a>
+            <a class="nav-dd-item" href="boxscore.html">Live Stats</a>
+          </div>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a href="teams.html">Teams</a>
+        <div class="nav-dd-menu">
+          <div class="nav-dd-card" id="teamsDropdownCard"></div>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a href="standings.html">Standings</a>
+        <div class="nav-dd-menu">
+          <div class="nav-dd-list">
+            <a class="nav-dd-item" href="standings.html">League Standings</a>
+            <a class="nav-dd-item" href="season.html">Season Races (MVP &amp; Rookie)</a>
+          </div>
+        </div>
+      </div>
+      <div class="nav-dd">
+        <a href="players.html">Players</a>
+        <div class="nav-dd-menu">
+          <div class="nav-dd-list">
+            <a class="nav-dd-item" href="players.html?view=roster">League Roster</a>
+            <a class="nav-dd-item" href="players.html?view=stats">Player Stats</a>
+          </div>
+        </div>
+      </div>
       <a href="gallery.html">Gallery</a>
     </div>
   </nav>
@@ -670,8 +701,8 @@ function syncLiveScoresAndPlayoffs(schedGames, liveGames){
 const loadLiveGames = typeof window.loadGames === 'function' ? () => window.loadGames().catch(()=>[]) : () => Promise.resolve([]);
 
 Promise.all([
-  fetch('schedule.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null),
-  fetch('data/players.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
+  fetch('schedule.json?v='+Math.floor(Date.now()/60000),{cache:'default'}).then(r=>r.ok?r.json():null),
+  fetch('data/players.json',{cache:'default'}).then(r=>r.ok?r.json():null).catch(()=>null),
   loadLiveGames()
 ]).then(([j, pData, liveGames])=>{
   if(pData){

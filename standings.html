@@ -286,6 +286,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   <meta name="apple-mobile-web-app-title" content="COBLxStreet 11 Basketball">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>@view-transition{navigation:auto;}</style>
 </head>
 <body>
 <div class="wrap">
@@ -326,7 +327,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
 
   let games = [], players = {};
   try {
-    const [g, pRes] = await Promise.all([loadGames(), fetch('data/players.json', { cache: 'no-store' })]);
+    const [g, pRes] = await Promise.all([loadGames(), fetch('data/players.json', { cache: 'default' })]);
     games = g;
     if (pRes.ok) players = await pRes.json();
   } catch (e) {

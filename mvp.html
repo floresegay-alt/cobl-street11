@@ -58,6 +58,7 @@ footer{background:rgba(255,255,255,0.92);backdrop-filter:blur(8px);border-radius
   <meta name="apple-mobile-web-app-title" content="COBLxStreet 11 Basketball">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>@view-transition{navigation:auto;}</style>
 </head>
 <body>
 <header class="hero"><div class="wrap">
@@ -107,7 +108,7 @@ function render(games){
   $('out').innerHTML=h+'</div>';
   $('note').textContent='Ranked by average efficiency (EFF) per game: points + rebounds + assists + steals + blocks, minus missed shots, missed free throws and turnovers. Players need at least '+minG+' game'+(minG===1?'':'s')+' (half of the most games played) to qualify. All numbers are per-game averages.';
 }
-fetch('season-stats.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>render(j&&j.games?j.games:[])).catch(()=>render([]));
+fetch('season-stats.json?v='+Math.floor(Date.now()/60000),{cache:'default'}).then(r=>r.ok?r.json():null).then(j=>render(j&&j.games?j.games:[])).catch(()=>render([]));
 </script>
 <script src="js/app-shell.js" defer></script>
 </body>
