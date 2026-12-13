@@ -321,7 +321,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
 <script>
 (async function(){
   const root = document.getElementById('app');
-  const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').trim();
+  const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'SAESL').trim();
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const norm = s => String(s||'').toLowerCase().trim().replace(/\s+/g,' ');
 
@@ -335,10 +335,15 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     return;
   }
 
+  const isNonTeam = t => {
+    const s = String(t || '').trim();
+    return !s || /\b(undrafted|trade\s*block|draft\s*pool|free\s*agent|pending|unassigned|none|n\/a)\b/i.test(s);
+  };
   const teamLogos = {};
   const allTeams = new Set();
   const playerEntries = Object.entries(players).map(([id, p]) => ({ id, ...p }));
   playerEntries.forEach(p => {
+    if (isNonTeam(p.team)) return;
     allTeams.add(p.team);
     if (p.logo) teamLogos[p.team] = p.logo;
     else {
@@ -352,7 +357,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     table[t] = { team: t, gp:0, wins:0, losses:0, pf:0, pa:0, pd:0, quotient:0, pts:0 };
   });
 
-  const finals = games.filter(g => g.status === 'final');
+  const finals = games.filter(g => g.status === 'final' && !isNonTeam(g.home) && !isNonTeam(g.away));
   finals.forEach(g => {
     if(!table[g.home]) table[g.home] = { team: g.home, gp:0, wins:0, losses:0, pf:0, pa:0, pd:0, quotient:0, pts:0 };
     if(!table[g.away]) table[g.away] = { team: g.away, gp:0, wins:0, losses:0, pf:0, pa:0, pd:0, quotient:0, pts:0 };
@@ -997,9 +1002,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
             ? (window.location.origin + window.location.pathname)
             : window.location.href.split('?')[0].split('#')[0];
           const url = `${base}?team=${encodeURIComponent(teamName)}`;
-          const txt = `${teamName} (${B.wins}W-${B.losses}L) — ${ppgNum.toFixed(1)} PPG | ${oppgNum.toFixed(1)} OPPG | ${fgPct.toFixed(1)}% FG`;
+          const txt = `${dispTeam(teamName)} (${B.wins}W-${B.losses}L) — ${ppgNum.toFixed(1)} PPG | ${oppgNum.toFixed(1)} OPPG | ${fgPct.toFixed(1)}% FG`;
           if (navigator.share) {
-            try { await navigator.share({ title: `${teamName} — COBL × Street 11`, text: txt, url }); return; } catch {}
+            try { await navigator.share({ title: `${dispTeam(teamName)} — COBL × Street 11`, text: txt, url }); return; } catch {}
           }
           try {
             await navigator.clipboard.writeText(url);
@@ -1079,7 +1084,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
                 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px">
                   <div class="team-name" onclick="document.getElementById('modalContent').classList.remove('tb-narrow');showRoster('${esc(r.team)}')">
                     ${teamLogos[r.team] ? `<img src="${esc(teamLogos[r.team])}" alt="" onerror="this.style.display=\'none\'">` : ''}
-                    ${esc(r.team)}
+                    ${esc(dispTeam(r.team))}
                   </div>
                   ${r.gp > 0 && (ptsGroups[r.pts]||[]).length > 1 ? `<button type="button" class="tb-pill" onclick="event.stopPropagation();showTiebreaker(${r.pts})">★ Tie-breaker</button>` : ''}
                 </div>
@@ -1152,7 +1157,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     `<a class="nav-dd-item" href="standings.html?team=${encodeURIComponent(name)}">` +
       `<img src="img/teams/team-${id}.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">` +
       `<span class="nav-dd-badge" style="display:none;background:${bg};color:${fg};${bg==='#ffffff'?'border:1px solid #cbd5e1':''}">T${id}</span>` +
-      `<span>${String(name||'').replace(/^Team\s+\d+\s*[-–—]\s*/i,'').trim()}</span>` +
+      `<span>${String(name||'').replace(/^Team\s+\d+\s*[-–—]\s*/i,'').replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i,'SAESL').trim()}</span>` +
     `</a>`
   ).join('');
 })();
