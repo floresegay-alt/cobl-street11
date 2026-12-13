@@ -19,13 +19,22 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.6';
+  const APP_VERSION = 'v1.0.7';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
+    let swReloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || swReloading) return;
+      swReloading = true;
+      window.location.reload();
+    });
+
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').then((reg) => {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
         swRegRef = reg;
+        reg.update().catch(() => {});
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') reg.update().catch(() => {});
         });
@@ -209,8 +218,32 @@
     document.body.appendChild(nav);
     document.getElementById('coblNotifTabBtn').addEventListener('click', openSettingsModal);
 
-    // Keep bottom nav bar always visible across all pages
-    nav.classList.remove('cobl-nav-hidden');
+    // Auto-hide bottom app nav bar when scrolling down, show when scrolling up
+    let lastScrollY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+    let scrollTicking = false;
+    function updateNavOnScroll() {
+      scrollTicking = false;
+      const curY = Math.max(0, window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0);
+      if (curY <= 60) {
+        nav.classList.remove('cobl-nav-hidden');
+        lastScrollY = curY;
+        return;
+      }
+      const delta = curY - lastScrollY;
+      if (delta > 8) {
+        nav.classList.add('cobl-nav-hidden');
+        lastScrollY = curY;
+      } else if (delta < -6) {
+        nav.classList.remove('cobl-nav-hidden');
+        lastScrollY = curY;
+      }
+    }
+    window.addEventListener('scroll', () => {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(updateNavOnScroll);
+      }
+    }, { passive: true });
   }
 
   // 3. Install App Prompt (Android Chrome + iOS Safari instructions)
