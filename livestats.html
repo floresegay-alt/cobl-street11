@@ -804,12 +804,6 @@ table.bs-table tr.mvp-row td.col-emphasis { background: rgba(255, 209, 84, 0.28)
 #password-gate .gate-note{font-size:11px;color:#858ba0;margin:14px 0 0}
 
 </style>
-
-<style id="cobl-court-background">
-html{background:#0b1226}body{background:transparent!important;position:relative;isolation:isolate}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(8,14,32,.48),rgba(8,14,32,.48)),url("img/bg-court-portrait.jpg") center/cover no-repeat}
-@media (orientation:landscape){body::before{background-image:linear-gradient(rgba(8,14,32,.48),rgba(8,14,32,.48)),url("img/bg-court-landscape.jpg")}}
-</style>
 </head>
 <body>
 
@@ -945,6 +939,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <button class="btn" onclick="exportGameData()" title="Download game-data.json for the public box score page">PUBLISH DATA</button>
     <button class="btn btn-accent" onclick="openNbaSummary()" title="COBL x Street 11 game recap from play-by-play" title="COBL x Street 11 Basketball Game Summary">SUMMARY</button>
     <button class="btn" id="liveBtn" onclick="toggleLive()" title="Send the game live to the public box score page">GO LIVE</button>
+    <button class="btn" id="publishFinalBtn" onclick="publishFinalGameToFirebase()" title="Save final game stats to Firebase so Standings and Player Stats update automatically">PUBLISH FINAL</button>
   </div>
 </div>
 
@@ -1246,6 +1241,66 @@ function toggleLive() {
 }
 if (LIVE_DB_URL && Storage.get('cobl_live_on') === '1' && Storage.get('cobl_live_key')) { liveOn = true; setLiveBtn('ok'); }
 
+function _slugGamePart(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'team';
+}
+
+function setPublishFinalBtn(mode) {
+  const b = document.getElementById('publishFinalBtn'); if (!b) return;
+  if (mode === 'sending') { b.textContent = 'PUBLISHING...'; b.disabled = true; return; }
+  b.disabled = false;
+  b.textContent = mode === 'ok' ? 'PUBLISHED ✓' : mode === 'err' ? 'PUBLISH ✗ RETRY' : 'PUBLISH FINAL';
+  b.style.background = mode === 'ok' ? '#2e7d32' : mode === 'err' ? '#c62828' : '';
+  b.style.color = mode ? '#fff' : '';
+}
+
+async function publishFinalGameToFirebase(opts = {}) {
+  if (!LIVE_DB_URL) return;
+  let key = Storage.get('cobl_live_key');
+  if (!key) {
+    if (opts.silentIfNoKey) return;
+    key = prompt('Enter the live publish key (the secret you put in the Firebase rules):');
+    if (!key) return;
+    key = key.trim();
+    Storage.set('cobl_live_key', key);
+  }
+  const gameDate = (state.meta && state.meta.date) ? state.meta.date : new Date().toLocaleDateString('en-CA');
+  const gameId = `${gameDate}-${_slugGamePart(state.teams.A.name)}-vs-${_slugGamePart(state.teams.B.name)}`;
+  const finalState = Object.assign({}, state, {
+    gameOver: true,
+    meta: Object.assign({ date: gameDate, venue: 'Street 11 Court', season: 3 }, state.meta || {}),
+    playByPlay: (state.playByPlay || []).slice(0, 100)
+  });
+  setPublishFinalBtn('sending');
+  try {
+    const body = JSON.stringify({
+      key: key,
+      updated: Date.now(),
+      id: gameId,
+      date: gameDate,
+      status: 'final',
+      gameOver: true,
+      state: finalState
+    }, (k, v) => (k === 'undoStack' || k === 'mvpPicture') ? undefined : v);
+    const r = await fetch(`${LIVE_DB_URL.replace(/\/$/, '')}/games/${encodeURIComponent(gameId)}.json`, {
+      method: 'PUT',
+      body: body
+    });
+    if (r.status === 401 || r.status === 403) {
+      Storage.remove('cobl_live_key');
+      setPublishFinalBtn('err');
+      showToast('Live key was rejected. Click PUBLISH FINAL and enter the correct key.', 'error');
+      return;
+    }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    setPublishFinalBtn('ok');
+    showToast('Final game stats published to Firebase! Standings & Player Stats updated.', 'success');
+  } catch (e) {
+    setPublishFinalBtn('err');
+    showToast('Failed to publish final game to Firebase: ' + e.message, 'error');
+  }
+}
+
 function load() {
   const data = Storage.get('fiba_scoreboard');
   if (data) {
@@ -1362,6 +1417,7 @@ function nextQuarter() {
       saveImmediate();
       renderAll();
       showMvpModal();
+      publishFinalGameToFirebase({ silentIfNoKey: true });
       return;
     }
   } else {
@@ -1789,6 +1845,9 @@ function showMvpModal() {
   }
 
   html += '<div class="modal-actions">';
+  if (state.gameOver) {
+    html += '<button class="btn" style="background:#2e7d32;color:#fff;" onclick="publishFinalGameToFirebase()">PUBLISH FINAL TO STANDINGS</button>';
+  }
   html += '<button class="btn btn-primary" onclick="closeMvpModal()">CLOSE</button>';
   html += '</div>';
   html += '</div>';
