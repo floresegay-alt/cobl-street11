@@ -55,6 +55,9 @@ function _adaptFirebaseEntry(key, raw, rookies){
         }
       });
       adapted.status = isGameOver ? 'final' : (raw.status || 'live');
+      if (raw.forfeit || unwrapped.forfeit) adapted.forfeit = true;
+      if (raw.defaultedTeam || unwrapped.defaultedTeam) adapted.defaultedTeam = raw.defaultedTeam || unwrapped.defaultedTeam;
+      if (raw.winner || unwrapped.winner) adapted.winner = raw.winner || unwrapped.winner;
       return adapted;
     } catch (e) {
       console.warn('Bad Firebase export:', key, e.message);
@@ -139,15 +142,19 @@ async function loadGames(){
 function computeStandings(games){
   const table = {};
   games.filter(g => g.status === 'final').forEach(g => {
+    const hs = Number(g.homeScore) || 0, as = Number(g.awayScore) || 0;
+    const isForfeit = !!(g.forfeit || g.defaultedTeam);
+    if (!isForfeit && hs === 0 && as === 0) return;
     for (const team of [g.home, g.away]) table[team] ??= { team, wins:0, losses:0, pf:0, pa:0, gp:0 };
-    const homeWon = g.homeScore > g.awayScore;
+    const homeWon = isForfeit && g.winner ? g.winner === g.home : (hs > as);
+    const awayWon = isForfeit && g.winner ? g.winner === g.away : (as > hs);
     table[g.home].gp++; table[g.away].gp++;
     table[g.home].wins   += homeWon ? 1 : 0;
-    table[g.home].losses += homeWon ? 0 : 1;
-    table[g.away].wins   += homeWon ? 0 : 1;
+    table[g.home].losses += awayWon ? 1 : 0;
+    table[g.away].wins   += awayWon ? 1 : 0;
     table[g.away].losses += homeWon ? 1 : 0;
-    table[g.home].pf += g.homeScore; table[g.home].pa += g.awayScore;
-    table[g.away].pf += g.awayScore; table[g.away].pa += g.homeScore;
+    table[g.home].pf += hs; table[g.home].pa += as;
+    table[g.away].pf += as; table[g.away].pa += hs;
   });
   return Object.values(table).map(t => ({
     ...t, diff: t.pf - t.pa, winPct: t.gp ? t.wins / t.gp : 0

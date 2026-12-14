@@ -121,8 +121,8 @@
     pushPlayers(home, home.name);
     pushPlayers(away, away.name);
 
-    const winnerName = H.pts >= Aw.pts ? home.name : away.name;
-    const candidates = boxScore.filter(p => p.team === winnerName);
+    const winnerName = raw.winner || (H.pts > Aw.pts ? home.name : (Aw.pts > H.pts ? away.name : null));
+    const candidates = winnerName ? boxScore.filter(p => p.team === winnerName) : boxScore;
     const pogRow = (candidates.length ? candidates : boxScore)
       .slice().sort((a, b) => b.eff - a.eff || b.pts - a.pts)[0] || null;
 
@@ -138,28 +138,38 @@
     };
 
     const id = opts.meta?.id || `${meta.date}-${slug(home.name)}-vs-${slug(away.name)}`;
+    const isForfeit = !!(opts.forfeit || raw.forfeit || opts.defaultedTeam || raw.defaultedTeam);
+    const explicitWinner = opts.winner || raw.winner || null;
     const recap = opts.recap ?? raw.meta?.recap ?? buildRecap({
       homeName: home.name, awayName: away.name,
       homeScore: H.pts, awayScore: Aw.pts,
       date: meta.date, pog: playerOfTheGame,
-      homeTotals: H, awayTotals: Aw
+      homeTotals: H, awayTotals: Aw,
+      forfeit: isForfeit, winner: explicitWinner
     });
 
     return {
       id, date: meta.date, time: meta.time, venue: meta.venue, season: meta.season,
       home: home.name, away: away.name,
       homeScore: H.pts, awayScore: Aw.pts,
+      forfeit: isForfeit, defaultedTeam: opts.defaultedTeam || raw.defaultedTeam || null,
+      winner: explicitWinner || (H.pts > Aw.pts ? home.name : (Aw.pts > H.pts ? away.name : null)),
       status: 'final', playerOfTheGame, teamStats, boxScore, recap
     };
   }
 
-  function buildRecap({ homeName, awayName, homeScore, awayScore, date, pog, homeTotals, awayTotals }){
+  function buildRecap({ homeName, awayName, homeScore, awayScore, date, pog, homeTotals, awayTotals, forfeit, winner: explicitWinner }){
     const d = new Date(date + 'T00:00:00').toLocaleDateString('en-US',
       { weekday:'long', month:'long', day:'numeric', year:'numeric' });
-    const winner = homeScore >= awayScore ? homeName : awayName;
-    const loser  = homeScore >= awayScore ? awayName : homeName;
+    const isTie = !explicitWinner && homeScore === awayScore;
+    const winner = explicitWinner || (homeScore > awayScore ? homeName : awayName);
+    const loser  = winner === homeName ? awayName : homeName;
     const hi = Math.max(homeScore, awayScore), lo = Math.min(homeScore, awayScore);
-    let s = `${winner} took down ${loser} ${hi}-${lo} with a ${hi - lo}-point margin on ${d}.`;
+    let s = forfeit && explicitWinner
+      ? `${winner} won by default/forfeit against ${loser} (${hi}-${lo}) on ${d}.`
+      : (isTie
+        ? `${homeName} and ${awayName} finished tied ${hi}-${lo} on ${d}.`
+        : `${winner} took down ${loser} ${hi}-${lo} with a ${hi - lo}-point margin on ${d}.`);
     if (pog){
       s += ` ${pog.name} led with ${pog.line.pts} points, ${pog.line.reb} rebounds, and ${pog.line.ast} assists (${pog.line.eff} EFF).`;
     }
