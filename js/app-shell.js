@@ -52,6 +52,44 @@
     document.body.appendChild(toast);
   }
 
+  function initNavTicker() {
+    const navLinks = document.querySelector('nav .nav-links');
+    if (!navLinks || navLinks.dataset.tickerInit === '1') return;
+    const items = Array.from(navLinks.children).filter(el => el.tagName === 'A');
+    if (items.length < 3) return;
+    navLinks.dataset.tickerInit = '1';
+
+    const track = document.createElement('div');
+    track.className = 'cobl-nav-track';
+    const g1 = document.createElement('div');
+    g1.className = 'cobl-nav-group';
+    items.forEach(a => g1.appendChild(a));
+
+    const g2 = g1.cloneNode(true);
+    g2.className = 'cobl-nav-group is-clone';
+    g2.setAttribute('aria-hidden', 'true');
+    g2.querySelectorAll('a').forEach(a => { a.tabIndex = -1; });
+
+    track.appendChild(g1);
+    track.appendChild(g2);
+    navLinks.appendChild(track);
+    navLinks.classList.add('is-ticker');
+
+    let pauseTimer = null;
+    const pauseBrief = () => {
+      navLinks.classList.add('is-paused');
+      clearTimeout(pauseTimer);
+      pauseTimer = setTimeout(() => navLinks.classList.remove('is-paused'), 2200);
+    };
+    navLinks.addEventListener('touchstart', pauseBrief, { passive: true });
+    navLinks.addEventListener('pointerdown', pauseBrief, { passive: true });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNavTicker);
+  } else {
+    initNavTicker();
+  }
+
   // 2. Inject Mobile-First CSS + Floating Pill Bottom Tab Bar
   const style = document.createElement('style');
   style.textContent = `
@@ -96,14 +134,42 @@
       nav .nav-links {
         width: 100% !important;
         flex-wrap: nowrap !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch !important;
-        scrollbar-width: none !important;
-        gap: 6px 14px !important;
+        overflow: hidden !important;
         padding-bottom: 2px !important;
+        position: relative !important;
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%) !important;
+        mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%) !important;
+      }
+      nav .nav-links.is-ticker .cobl-nav-track {
+        display: flex !important;
+        align-items: center !important;
+        width: max-content !important;
+        animation: cobl-nav-ticker 20s linear infinite !important;
+        will-change: transform;
+      }
+      nav .nav-links.is-ticker .cobl-nav-group {
+        display: flex !important;
+        align-items: center !important;
+        gap: 16px !important;
+        padding-right: 16px !important;
+        flex-shrink: 0 !important;
+      }
+      nav .nav-links.is-ticker:hover .cobl-nav-track,
+      nav .nav-links.is-ticker:active .cobl-nav-track,
+      nav .nav-links.is-ticker.is-paused .cobl-nav-track {
+        animation-play-state: paused !important;
+      }
+      @keyframes cobl-nav-ticker {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
       }
       nav .nav-links::-webkit-scrollbar { display: none !important; }
-      nav .nav-links a { touch-action: manipulation !important; flex-shrink: 0 !important; }
+      nav .nav-links a { touch-action: manipulation !important; flex-shrink: 0 !important; white-space: nowrap !important; }
+    }
+    @media (min-width: 769px) {
+      .cobl-nav-track { display: contents !important; }
+      .cobl-nav-group { display: contents !important; }
+      .cobl-nav-group.is-clone { display: none !important; }
     }
     @media (max-height: 500px) and (orientation: landscape) {
       #coblBottomTabs { height: 46px !important; bottom: 6px !important; padding: 3px 6px !important; max-width: 400px !important; }
