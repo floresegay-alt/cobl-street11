@@ -361,14 +361,18 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   finals.forEach(g => {
     if(!table[g.home]) table[g.home] = { team: g.home, gp:0, wins:0, losses:0, pf:0, pa:0, pd:0, quotient:0, pts:0 };
     if(!table[g.away]) table[g.away] = { team: g.away, gp:0, wins:0, losses:0, pf:0, pa:0, pd:0, quotient:0, pts:0 };
-    const homeWon = g.homeScore > g.awayScore;
+    const hs = Number(g.homeScore) || 0, as = Number(g.awayScore) || 0;
+    const isForfeit = !!(g.forfeit || g.defaultedTeam);
+    if (!isForfeit && hs === 0 && as === 0) return;
+    const homeWon = isForfeit && g.winner ? g.winner === g.home : (hs > as);
+    const awayWon = isForfeit && g.winner ? g.winner === g.away : (as > hs);
     table[g.home].gp++; table[g.away].gp++;
-    table[g.home].pf += g.homeScore; table[g.home].pa += g.awayScore;
-    table[g.away].pf += g.awayScore; table[g.away].pa += g.homeScore;
+    table[g.home].pf += hs; table[g.home].pa += as;
+    table[g.away].pf += as; table[g.away].pa += hs;
     if (homeWon) {
       table[g.home].wins++; table[g.home].pts += 2;
       table[g.away].losses++; table[g.away].pts += 1;
-    } else {
+    } else if (awayWon) {
       table[g.away].wins++; table[g.away].pts += 2;
       table[g.home].losses++; table[g.home].pts += 1;
     }
@@ -382,12 +386,16 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     finals.slice().sort((a,b) => (b.date||'').localeCompare(a.date||'')).forEach(g => {
       if (!set.has(g.home) || !set.has(g.away)) return;
       relGames.push(g);
-      const hw = g.homeScore > g.awayScore;
+      const hs2 = Number(g.homeScore) || 0, as2 = Number(g.awayScore) || 0;
+      const isF2 = !!(g.forfeit || g.defaultedTeam);
+      if (!isF2 && hs2 === 0 && as2 === 0) return;
+      const hw = isF2 && g.winner ? g.winner === g.home : (hs2 > as2);
+      const aw = isF2 && g.winner ? g.winner === g.away : (as2 > hs2);
       h2h[g.home].gp++; h2h[g.away].gp++;
-      h2h[g.home].pf += g.homeScore; h2h[g.home].pa += g.awayScore;
-      h2h[g.away].pf += g.awayScore; h2h[g.away].pa += g.homeScore;
-      if (hw) { h2h[g.home].w++; h2h[g.home].pts += 2; h2h[g.away].l++; h2h[g.away].pts += 1; }
-      else    { h2h[g.away].w++; h2h[g.away].pts += 2; h2h[g.home].l++; h2h[g.home].pts += 1; }
+      h2h[g.home].pf += hs2; h2h[g.home].pa += as2;
+      h2h[g.away].pf += as2; h2h[g.away].pa += hs2;
+      if (hw)      { h2h[g.home].w++; h2h[g.home].pts += 2; h2h[g.away].l++; h2h[g.away].pts += 1; }
+      else if (aw) { h2h[g.away].w++; h2h[g.away].pts += 2; h2h[g.home].l++; h2h[g.home].pts += 1; }
     });
     const list = Object.values(h2h).map(r => { r.pd = r.pf - r.pa; return r; }).sort((a, b) =>
       b.pts - a.pts || b.pd - a.pd || b.pf - a.pf || a.team.localeCompare(b.team, undefined, { numeric: true })

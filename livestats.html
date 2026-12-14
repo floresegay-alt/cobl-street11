@@ -933,6 +933,7 @@ table.bs-table tr.mvp-row td.col-emphasis { background: rgba(255, 209, 84, 0.28)
     <button class="btn" onclick="useTimeout('A')">TO A</button>
     <button class="btn" onclick="useTimeout('B')">TO B</button>
     <button class="btn" onclick="nextQuarter()">NEXT QTR</button>
+    <button class="btn btn-danger" onclick="declareDefault()" title="Declare a team as defaulted/forfeited and finalize winner">DEFAULT</button>
     <button class="btn" onclick="showMvpModal()">MVP</button>
     <button class="btn" onclick="undoLast()">UNDO</button>
     <button class="btn" onclick="exportExcel()">EXPORT</button>
@@ -1257,6 +1258,8 @@ function setPublishFinalBtn(mode) {
 
 async function publishFinalGameToFirebase(opts = {}) {
   if (!LIVE_DB_URL) return;
+  const _sA = getTeamScore('A'), _sB = getTeamScore('B');
+  if (opts.silentIfNoKey && !state.forfeit && _sA === 0 && _sB === 0) return;
   if (!opts.silentIfNoKey && !opts.skipConfirm) {
     const ok = confirm(`Publish final stats for ${state.teams.A.name} vs ${state.teams.B.name} to Firebase?\n\nThis will immediately update Standings and Player Stats.`);
     if (!ok) return;
@@ -1285,6 +1288,9 @@ async function publishFinalGameToFirebase(opts = {}) {
       date: gameDate,
       status: 'final',
       gameOver: true,
+      forfeit: !!state.forfeit,
+      defaultedTeam: state.defaultedTeam || null,
+      winner: state.winner || null,
       state: finalState
     }, (k, v) => (k === 'undoStack' || k === 'mvpPicture') ? undefined : v);
     const r = await fetch(`${LIVE_DB_URL.replace(/\/$/, '')}/games/${encodeURIComponent(gameId)}.json`, {
@@ -1344,6 +1350,9 @@ async function unpublishFinalGameFromFirebase() {
     }
     if (!r.ok) throw new Error('HTTP ' + r.status);
     state.gameOver = false;
+    state.forfeit = false;
+    state.defaultedTeam = null;
+    state.winner = null;
     saveImmediate();
     renderAll();
     setPublishFinalBtn('');
@@ -1438,6 +1447,7 @@ function toggleClock() {
 }
 
 function resetGameClock() {
+  if (!confirm('Reset the game clock for this quarter?')) return;
   pushUndo();
   state.clock.running = false;
   state.shotClock.running = false;
@@ -1447,6 +1457,61 @@ function resetGameClock() {
   updateClockButton();
   renderScoreboard();
   showToast('Clock reset');
+}
+
+function finalizeGameWithWinner() {
+  const sA = getTeamScore('A'), sB = getTeamScore('B');
+  if (sA === sB) {
+    showToast('Scores are tied. Play overtime or declare a default.', 'error');
+    return;
+  }
+  const winSide = sA > sB ? 'A' : 'B';
+  const winName = state.teams[winSide].name;
+  if (!confirm(`Game clock is at 0:00. Turn clock to FINAL and declare ${winName} (${sA}-${sB}) as the winner?`)) return;
+  state.gameOver = true;
+  state.forfeit = false;
+  state.defaultedTeam = null;
+  state.winner = winName;
+  state.clock.running = false;
+  state.shotClock.running = false;
+  state.clock.time = 0;
+  addPBPEntry(null, null, 'system', `GAME OVER! Final: ${sA}-${sB} — Winner: ${winName}`, 'FINAL');
+  saveImmediate();
+  renderAll();
+  showMvpModal();
+  publishFinalGameToFirebase({ silentIfNoKey: true });
+}
+
+function declareDefault() {
+  const choice = prompt(
+    `Declare a defaulted team:\n` +
+    `Type A if ${state.teams.A.name} defaulted\n` +
+    `Type B if ${state.teams.B.name} defaulted`
+  );
+  if (!choice) return;
+  const side = choice.trim().toUpperCase();
+  if (side !== 'A' && side !== 'B') {
+    showToast('Please enter A or B.', 'error');
+    return;
+  }
+  const defSide = side;
+  const winSide = side === 'A' ? 'B' : 'A';
+  const defName = state.teams[defSide].name;
+  const winName = state.teams[winSide].name;
+  if (!confirm(`Confirm DEFAULT: Declare ${defName} as defaulted and award the win to ${winName} (FINAL)?`)) return;
+  pushUndo();
+  state.gameOver = true;
+  state.forfeit = true;
+  state.defaultedTeam = defName;
+  state.winner = winName;
+  state.clock.running = false;
+  state.shotClock.running = false;
+  state.clock.time = 0;
+  addPBPEntry(null, null, 'system', `DEFAULT: ${defName} defaulted — ${winName} declared winner (FINAL)`, 'FINAL');
+  saveImmediate();
+  renderAll();
+  publishFinalGameToFirebase({ silentIfNoKey: true });
+  showToast(`${winName} declared winner by default!`, 'success');
 }
 
 function resetShotClock(val) {
@@ -1466,12 +1531,7 @@ function nextQuarter() {
       state.clock.isOvertime = true;
       state.clock.otNumber++;
     } else {
-      state.gameOver = true;
-      addPBPEntry(null, null, 'system', 'GAME OVER! Final: ' + getTeamScore('A') + '-' + getTeamScore('B'), 'FINAL');
-      saveImmediate();
-      renderAll();
-      showMvpModal();
-      publishFinalGameToFirebase({ silentIfNoKey: true });
+      finalizeGameWithWinner();
       return;
     }
   } else {
@@ -1539,6 +1599,9 @@ setInterval(function() {
     triggerHornAnimation();
     addPBPEntry(null, null, 'system', getQuarterLabel() + ' ENDED', 'PERIOD END');
     updateClockButton();
+    if (state.clock.quarter >= 4 && !state.gameOver && getTeamScore('A') !== getTeamScore('B')) {
+      setTimeout(() => { finalizeGameWithWinner(); }, 50);
+    }
   }
 
   renderScoreboard();
@@ -2521,6 +2584,7 @@ function editShotClock() {
   if (input === null) return;
   const seconds = parseInt(input);
   if (isNaN(seconds) || seconds < 0 || seconds > 99) { showToast('Invalid shot clock (0-99)', 'error'); return; }
+  if (!confirm(`Change shot clock to ${seconds}s?`)) return;
   pushUndo();
   state.shotClock.time = seconds;
   state.shotClock.running = false;
@@ -2554,11 +2618,11 @@ function renderScoreboard() {
   document.getElementById('sb-team-b-score').textContent = getTeamScore('B');
 
   const clockEl = document.getElementById('sb-clock');
-  clockEl.textContent = formatClock(state.clock.time);
+  clockEl.textContent = state.gameOver ? 'FINAL' : formatClock(state.clock.time);
   if (state.clock.time < 10 && state.clock.running) clockEl.classList.add('warning');
   else clockEl.classList.remove('warning');
 
-  document.getElementById('sb-quarter').textContent = getQuarterLabel();
+  document.getElementById('sb-quarter').textContent = state.gameOver ? (state.forfeit ? 'FINAL (DEFAULT)' : 'FINAL') : getQuarterLabel();
   document.getElementById('sb-shotclock').textContent = formatShotClock(state.shotClock.time);
 
   const posArrow = document.getElementById('sb-possession-arrow');
