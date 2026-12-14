@@ -55,19 +55,20 @@
   function initNavTicker() {
     const navLinks = document.querySelector('nav .nav-links');
     if (!navLinks || navLinks.dataset.tickerInit === '1') return;
-    const items = Array.from(navLinks.children).filter(el => el.tagName === 'A');
-    if (items.length < 3) return;
+    const items = Array.from(navLinks.children).filter(el => el.tagName === 'A' || (el.classList && el.classList.contains('nav-dd')));
+    if (items.length < 2) return;
     navLinks.dataset.tickerInit = '1';
 
     const track = document.createElement('div');
     track.className = 'cobl-nav-track';
     const g1 = document.createElement('div');
     g1.className = 'cobl-nav-group';
-    items.forEach(a => g1.appendChild(a));
+    items.forEach(item => g1.appendChild(item));
 
     const g2 = g1.cloneNode(true);
     g2.className = 'cobl-nav-group is-clone';
     g2.setAttribute('aria-hidden', 'true');
+    g2.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
     g2.querySelectorAll('a').forEach(a => { a.tabIndex = -1; });
 
     track.appendChild(g1);
@@ -165,6 +166,8 @@
       }
       nav .nav-links::-webkit-scrollbar { display: none !important; }
       nav .nav-links a { touch-action: manipulation !important; flex-shrink: 0 !important; white-space: nowrap !important; }
+      nav .nav-links.is-ticker .nav-dd { display: inline-flex !important; align-items: center !important; flex-shrink: 0 !important; position: static !important; }
+      nav .nav-links.is-ticker .nav-dd-menu { display: none !important; }
     }
     @media (min-width: 769px) {
       .cobl-nav-track { display: contents !important; }
