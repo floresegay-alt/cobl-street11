@@ -36,6 +36,7 @@ function _matchupKey(g){
 
 function _adaptFirebaseEntry(key, raw, rookies){
   if (!raw || typeof raw !== 'object') return null;
+  if (raw.status === 'unpublished' || raw.status === 'deleted') return null;
   const unwrapped = (raw.state && raw.state.teams) ? raw.state : raw;
   const isLiveSlot = key === 'livestats_current';
   const isGameOver = raw.status === 'final' || raw.gameOver === true || unwrapped.gameOver === true;
