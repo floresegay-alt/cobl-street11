@@ -1158,7 +1158,7 @@ let state = {
     A: { name: 'TEAM A', logo: 'A', players: [] },
     B: { name: 'TEAM B', logo: 'B', players: [] }
   },
-  clock: { time: 600, running: false, quarter: 1, isOvertime: false, otNumber: 0 },
+  clock: { time: 600, running: false, quarter: 1, isOvertime: false, otNumber: 0, isHalftime: false },
   shotClock: { time: 24, running: false },
   possession: 'A',
   playByPlay: [],
@@ -1403,6 +1403,7 @@ function initDefaults() {
   state.clock.quarter = 1;
   state.clock.isOvertime = false;
   state.clock.otNumber = 0;
+  state.clock.isHalftime = false;
   state.shotClock.time = 24;
   state.gameOver = false;
   state.mvpPicture = null;
@@ -1434,6 +1435,11 @@ function undoLast() {
 
 // ===== CLOCK =====
 function toggleClock() {
+  if (state.gameOver) return;
+  if (state.clock.isHalftime) {
+    startThirdQuarterFromHalftime(true);
+    return;
+  }
   if (state.clock.running) {
     state.clock.running = false;
     state.shotClock.running = false;
@@ -1445,6 +1451,22 @@ function toggleClock() {
   }
   updateClockButton();
   renderScoreboard();
+}
+
+function startThirdQuarterFromHalftime(autoStart) {
+  pushUndo();
+  state.clock.isHalftime = false;
+  state.clock.quarter = 3;
+  state.clock.time = state.config.quarterLength * 60;
+  state.shotClock.time = 24;
+  state.clock.running = !!autoStart;
+  state.shotClock.running = !!autoStart;
+  if (autoStart) lastTick = Date.now();
+  addPBPEntry(null, null, 'system', 'Q3 started', 'Q3');
+  saveImmediate();
+  updateClockButton();
+  renderAll();
+  showToast('Q3 started', 'success');
 }
 
 function resetGameClock() {
@@ -1522,10 +1544,28 @@ function resetShotClock(val) {
 }
 
 function nextQuarter() {
+  if (state.clock.isHalftime) {
+    startThirdQuarterFromHalftime(false);
+    return;
+  }
   pushUndo();
   const qIdx = state.clock.isOvertime ? 'OT' + state.clock.otNumber : 'Q' + state.clock.quarter;
   state.quarterScores.A.push({ label: qIdx, score: getTeamScore('A') });
   state.quarterScores.B.push({ label: qIdx, score: getTeamScore('B') });
+
+  if (!state.clock.isOvertime && state.clock.quarter === 2) {
+    state.clock.isHalftime = true;
+    state.clock.running = false;
+    state.shotClock.running = false;
+    state.clock.time = 0;
+    state.shotClock.time = 24;
+    addPBPEntry(null, null, 'system', 'HALFTIME', 'HALFTIME');
+    saveImmediate();
+    updateClockButton();
+    renderAll();
+    showToast('Halftime! Click START or NEXT QTR for Q3.', 'success');
+    return;
+  }
 
   if (state.clock.quarter >= 4) {
     if (getTeamScore('A') === getTeamScore('B')) {
@@ -1557,6 +1597,7 @@ function nextQuarter() {
 }
 
 function getQuarterLabel() {
+  if (state.clock.isHalftime) return 'HALFTIME';
   if (state.clock.isOvertime) return state.clock.otNumber === 1 ? 'OT' : state.clock.otNumber + 'OT';
   return 'Q' + state.clock.quarter;
 }
@@ -2602,7 +2643,11 @@ function editQuarter() {
   let isOT = false, qNum = 1, otNum = 0, label = '';
   const qMatch = raw.match(/^Q?([1-4])$/);
   const otMatch = raw.match(/^(?:OT(\d*)|(\d+)OT)$/);
-  if (qMatch) {
+  const htMatch = /^(HT|HALF|HALFTIME)$/.test(raw);
+  if (htMatch) {
+    qNum = 2;
+    label = 'HALFTIME';
+  } else if (qMatch) {
     qNum = parseInt(qMatch[1], 10);
     label = 'Q' + qNum;
   } else if (otMatch) {
@@ -2616,6 +2661,7 @@ function editQuarter() {
   }
   if (!confirm(`Change period to ${label}?`)) return;
   pushUndo();
+  state.clock.isHalftime = htMatch;
   state.clock.isOvertime = isOT;
   state.clock.quarter = qNum;
   state.clock.otNumber = otNum;
@@ -2658,7 +2704,7 @@ function renderScoreboard() {
   document.getElementById('sb-team-b-score').textContent = getTeamScore('B');
 
   const clockEl = document.getElementById('sb-clock');
-  clockEl.textContent = state.gameOver ? 'FINAL' : formatClock(state.clock.time);
+  clockEl.textContent = state.gameOver ? 'FINAL' : (state.clock.isHalftime ? 'HALF' : formatClock(state.clock.time));
   if (state.clock.time < 10 && state.clock.running) clockEl.classList.add('warning');
   else clockEl.classList.remove('warning');
 
