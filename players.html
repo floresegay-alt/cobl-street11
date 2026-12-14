@@ -45,10 +45,11 @@
 
   /* Grid */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
-  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 12px rgba(0,0,0,0.05);content-visibility:auto;contain-intrinsic-size:280px}
+  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 12px rgba(0,0,0,0.05);contain:layout style}
   .pcard:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(27,63,216,0.15);border-color:var(--blue)}
   .pcard .head{aspect-ratio:1;background:var(--hero);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
-  .pcard .head img{width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block}
+  .pcard .head img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block;opacity:0;transition:opacity .18s ease}
+  .pcard .head img.is-loaded{opacity:1}
   .pcard .placeholder{color:rgba(255,255,255,0.25);font-family:Anton;font-size:64px}
   .pcard .rookie{position:absolute;top:10px;left:10px;background:var(--yellow);color:#0b1330;font-size:10px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:99px;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
   .pcard .body{padding:14px;text-align:center}
@@ -658,16 +659,23 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     if (!filtered.length){ $('grid').innerHTML = '<div class="empty">No players match.</div>'; $('seasonPlayerStatsBody').innerHTML = '<tr><td colspan="12" class="empty">No players match.</td></tr>'; return; }
     renderPlayerStatsTable(filtered);
 
+    window.__coblLoadedPhotos = window.__coblLoadedPhotos || new Set();
+    window.__coblFailedPhotos = window.__coblFailedPhotos || new Set();
+    if (window.__coblPhotoObserver) window.__coblPhotoObserver.disconnect();
+
     $('grid').innerHTML = filtered.map((p, idx) => {
       const isUndrafted = p.team === 'Undrafted / Trade Block' || p.undrafted === true;
       const mTeam = String(p.team || '').match(/^Team\s*(\d+)/i);
       const teamNum = mTeam ? mTeam[1] : null;
       const autoPhotoPath = teamNum ? `img/players/${teamNum}-${p.number}.jpg` : '';
       const resolvedPhoto = p.photo || autoPhotoPath;
-      const lazyAttr = idx < 6 ? 'decoding="async" fetchpriority="auto"' : 'loading="lazy" decoding="async" fetchpriority="low"';
-      const photo = resolvedPhoto
-        ? `<img src="${esc(resolvedPhoto)}" alt="${esc(p.name)}" ${lazyAttr} onerror="this.outerHTML='<div class=\\'placeholder\\'>#${esc(p.number)}</div>'">`
-        : `<div class="placeholder">#${esc(p.number)}</div>`;
+      const canLoad = resolvedPhoto && !window.__coblFailedPhotos.has(resolvedPhoto);
+      const alreadyLoaded = canLoad && window.__coblLoadedPhotos.has(resolvedPhoto);
+      const eager = idx < 12 || alreadyLoaded;
+      const imgTag = canLoad
+        ? `<img ${eager ? `src="${esc(resolvedPhoto)}"` : `data-src="${esc(resolvedPhoto)}"`} alt="${esc(p.name)}" decoding="async" class="${alreadyLoaded ? 'is-loaded' : ''}" onload="this.classList.add('is-loaded');window.__coblLoadedPhotos.add(this.getAttribute('src')||'')" onerror="window.__coblFailedPhotos.add(this.getAttribute('src')||this.dataset.src||'');this.remove()">`
+        : '';
+      const photo = `<div class="placeholder">#${esc(p.number)}</div>${imgTag}`;
       const posHTML = p.position ? `<div class="pos">${esc(p.position)}</div>` : '';
       const availHTML = isUndrafted && p.availability ? `<div style="font-size:11px;color:var(--muted);margin-top:3px;">${esc(p.availability)}</div>` : '';
       const tradeBadge = isUndrafted ? `<span class="rookie" style="left:auto;right:10px;background:#f59e0b;color:#111827;">Trade Block</span>` : '';
@@ -688,6 +696,27 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
         </div>
       </div>`;
     }).join('');
+
+    const lazyImgs = document.querySelectorAll('#grid img[data-src]');
+    if (lazyImgs.length) {
+      if ('IntersectionObserver' in window) {
+        window.__coblPhotoObserver = new IntersectionObserver((entriesList, obs) => {
+          for (const entry of entriesList) {
+            if (!entry.isIntersecting) continue;
+            const img = entry.target;
+            const ds = img.dataset.src;
+            if (ds) {
+              img.src = ds;
+              img.removeAttribute('data-src');
+            }
+            obs.unobserve(img);
+          }
+        }, { rootMargin: '800px 0px' });
+        lazyImgs.forEach(img => window.__coblPhotoObserver.observe(img));
+      } else {
+        lazyImgs.forEach(img => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+      }
+    }
   }
 
   function pctColor(pct, hasAtt){
