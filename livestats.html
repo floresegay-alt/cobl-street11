@@ -158,6 +158,7 @@ body {
 .sb-score:hover { opacity: 0.7; }
 .sb-clock:hover { opacity: 0.7; }
 .sb-shotclock:hover { opacity: 0.7; }
+.sb-quarter:hover { opacity: 0.7; }
 .team-a .sb-score { color: var(--team-a); }
 .team-b .sb-score { color: var(--team-b); }
 .sb-score.flash { animation: scoreFlash 0.5s ease; }
@@ -895,7 +896,7 @@ table.bs-table tr.mvp-row td.col-emphasis { background: rgba(255, 209, 84, 0.28)
 
     <!-- Center -->
     <div class="sb-center">
-      <div class="sb-quarter" id="sb-quarter">Q1</div>
+      <div class="sb-quarter" id="sb-quarter" onclick="editQuarter()" style="cursor:pointer;" title="Click to edit quarter / overtime">Q1</div>
       <div class="sb-clock" id="sb-clock" onclick="editClock()" style="cursor:pointer;" title="Click to edit game clock">10:00</div>
       <div class="sb-shotclock-row">
         <div class="sb-possession">
@@ -1599,8 +1600,8 @@ setInterval(function() {
     triggerHornAnimation();
     addPBPEntry(null, null, 'system', getQuarterLabel() + ' ENDED', 'PERIOD END');
     updateClockButton();
-    if (state.clock.quarter >= 4 && !state.gameOver && getTeamScore('A') !== getTeamScore('B')) {
-      setTimeout(() => { finalizeGameWithWinner(); }, 50);
+    if (!state.gameOver) {
+      setTimeout(() => { nextQuarter(); }, 50);
     }
   }
 
@@ -2591,6 +2592,45 @@ function editShotClock() {
   saveImmediate();
   renderScoreboard();
   showToast('Shot clock set to ' + seconds, 'success');
+}
+
+function editQuarter() {
+  const current = getQuarterLabel();
+  const input = prompt('Enter quarter (Q1-Q4 or 1-4) or overtime (OT, OT2, 2OT):', current);
+  if (input === null) return;
+  const raw = input.trim().toUpperCase();
+  let isOT = false, qNum = 1, otNum = 0, label = '';
+  const qMatch = raw.match(/^Q?([1-4])$/);
+  const otMatch = raw.match(/^(?:OT(\d*)|(\d+)OT)$/);
+  if (qMatch) {
+    qNum = parseInt(qMatch[1], 10);
+    label = 'Q' + qNum;
+  } else if (otMatch) {
+    isOT = true;
+    qNum = 4;
+    otNum = parseInt(otMatch[1] || otMatch[2] || '1', 10) || 1;
+    label = otNum === 1 ? 'OT' : otNum + 'OT';
+  } else {
+    showToast('Invalid quarter. Use 1-4, Q1-Q4, OT, or 2OT.', 'error');
+    return;
+  }
+  if (!confirm(`Change period to ${label}?`)) return;
+  pushUndo();
+  state.clock.isOvertime = isOT;
+  state.clock.quarter = qNum;
+  state.clock.otNumber = otNum;
+  state.clock.running = false;
+  state.shotClock.running = false;
+  if (state.gameOver) {
+    state.gameOver = false;
+    state.forfeit = false;
+    state.defaultedTeam = null;
+    state.winner = null;
+  }
+  saveImmediate();
+  updateClockButton();
+  renderAll();
+  showToast('Period set to ' + label, 'success');
 }
 
 function renderScoreboard() {
