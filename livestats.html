@@ -940,6 +940,7 @@ table.bs-table tr.mvp-row td.col-emphasis { background: rgba(255, 209, 84, 0.28)
     <button class="btn btn-accent" onclick="openNbaSummary()" title="COBL x Street 11 game recap from play-by-play" title="COBL x Street 11 Basketball Game Summary">SUMMARY</button>
     <button class="btn" id="liveBtn" onclick="toggleLive()" title="Send the game live to the public box score page">GO LIVE</button>
     <button class="btn" id="publishFinalBtn" onclick="publishFinalGameToFirebase()" title="Save final game stats to Firebase so Standings and Player Stats update automatically">PUBLISH FINAL</button>
+    <button class="btn" id="unpublishFinalBtn" onclick="unpublishFinalGameFromFirebase()" title="Undo/remove this published game from Firebase Standings and Player Stats">UNDO PUBLISH</button>
   </div>
 </div>
 
@@ -1256,6 +1257,10 @@ function setPublishFinalBtn(mode) {
 
 async function publishFinalGameToFirebase(opts = {}) {
   if (!LIVE_DB_URL) return;
+  if (!opts.silentIfNoKey && !opts.skipConfirm) {
+    const ok = confirm(`Publish final stats for ${state.teams.A.name} vs ${state.teams.B.name} to Firebase?\n\nThis will immediately update Standings and Player Stats.`);
+    if (!ok) return;
+  }
   let key = Storage.get('cobl_live_key');
   if (!key) {
     if (opts.silentIfNoKey) return;
@@ -1298,6 +1303,55 @@ async function publishFinalGameToFirebase(opts = {}) {
   } catch (e) {
     setPublishFinalBtn('err');
     showToast('Failed to publish final game to Firebase: ' + e.message, 'error');
+  }
+}
+async function unpublishFinalGameFromFirebase() {
+  if (!LIVE_DB_URL) return;
+  const gameDate = (state.meta && state.meta.date) ? state.meta.date : new Date().toLocaleDateString('en-CA');
+  const gameId = `${gameDate}-${_slugGamePart(state.teams.A.name)}-vs-${_slugGamePart(state.teams.B.name)}`;
+  const ok = confirm(
+    `Undo publish for ${state.teams.A.name} vs ${state.teams.B.name} (${gameDate})?\n\n` +
+    `This will remove the game from Firebase Standings and Player Stats and reopen the game locally.`
+  );
+  if (!ok) return;
+  let key = Storage.get('cobl_live_key');
+  if (!key) {
+    key = prompt('Enter the live publish key (the secret you put in the Firebase rules):');
+    if (!key) return;
+    key = key.trim();
+    Storage.set('cobl_live_key', key);
+  }
+  const btn = document.getElementById('unpublishFinalBtn');
+  if (btn) { btn.textContent = 'UNDOING...'; btn.disabled = true; }
+  try {
+    const body = JSON.stringify({
+      key: key,
+      updated: Date.now(),
+      id: gameId,
+      date: gameDate,
+      status: 'unpublished',
+      gameOver: false
+    });
+    const r = await fetch(`${LIVE_DB_URL.replace(/\/$/, '')}/games/${encodeURIComponent(gameId)}.json`, {
+      method: 'PUT',
+      body: body
+    });
+    if (r.status === 401 || r.status === 403) {
+      Storage.remove('cobl_live_key');
+      if (btn) { btn.textContent = 'UNDO PUBLISH'; btn.disabled = false; }
+      showToast('Live key was rejected. Click UNDO PUBLISH and enter the correct key.', 'error');
+      return;
+    }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    state.gameOver = false;
+    saveImmediate();
+    renderAll();
+    setPublishFinalBtn('');
+    if (btn) { btn.textContent = 'UNDO PUBLISH'; btn.disabled = false; }
+    showToast('Game unpublished from Firebase! Standings & Player Stats updated.', 'success');
+  } catch (e) {
+    if (btn) { btn.textContent = 'UNDO PUBLISH'; btn.disabled = false; }
+    showToast('Failed to undo publish: ' + e.message, 'error');
   }
 }
 
@@ -1847,6 +1901,7 @@ function showMvpModal() {
   html += '<div class="modal-actions">';
   if (state.gameOver) {
     html += '<button class="btn" style="background:#2e7d32;color:#fff;" onclick="publishFinalGameToFirebase()">PUBLISH FINAL TO STANDINGS</button>';
+    html += '<button class="btn" style="background:#b91c1c;color:#fff;" onclick="unpublishFinalGameFromFirebase()">UNDO PUBLISH</button>';
   }
   html += '<button class="btn btn-primary" onclick="closeMvpModal()">CLOSE</button>';
   html += '</div>';
