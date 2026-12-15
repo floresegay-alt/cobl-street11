@@ -280,6 +280,181 @@
       display: block;
       background: #06116b;
     }
+
+    /* ESPN-Style Top Scoreboard Strip */
+    #coblScoreStrip {
+      view-transition-name: cobl-scoreboard-strip;
+      width: 100%;
+      background: #ffffff;
+      color: #0b1330;
+      border-bottom: 1px solid #dde2f0;
+      font-family: Poppins, system-ui, sans-serif;
+      position: relative;
+      z-index: 40;
+    }
+    ::view-transition-old(cobl-scoreboard-strip),
+    ::view-transition-new(cobl-scoreboard-strip) { animation: none; mix-blend-mode: normal; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) #coblScoreStrip {
+        background: #0b122b;
+        color: #f4f6ff;
+        border-bottom-color: #1f2a52;
+      }
+    }
+    :root[data-theme="dark"] #coblScoreStrip {
+      background: #0b122b;
+      color: #f4f6ff;
+      border-bottom-color: #1f2a52;
+    }
+    .cobl-ss-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: stretch;
+      height: 62px;
+      position: relative;
+    }
+    .cobl-ss-filter-wrap {
+      display: flex;
+      align-items: center;
+      padding: 0 10px 0 12px;
+      border-right: 1px solid rgba(128,140,175,0.22);
+      flex-shrink: 0;
+    }
+    .cobl-ss-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: rgba(27,63,216,0.07) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234b5575' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 9px center;
+      color: inherit;
+      border: 1px solid rgba(128,140,175,0.35);
+      border-radius: 999px;
+      padding: 5px 26px 5px 11px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+    .cobl-ss-track {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: stretch;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cobl-ss-track::-webkit-scrollbar { display: none; }
+    .cobl-ss-card {
+      flex: 0 0 auto;
+      min-width: 162px;
+      max-width: 186px;
+      padding: 6px 11px;
+      border-right: 1px solid rgba(128,140,175,0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.14s ease;
+    }
+    .cobl-ss-card:hover { background: rgba(27,63,216,0.06); }
+    .cobl-ss-status {
+      font-size: 10px;
+      font-weight: 600;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .cobl-ss-status.is-live { color: #dc2626; font-weight: 700; }
+    .cobl-ss-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #dc2626;
+      animation: cobl-ss-pulse 1.2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes cobl-ss-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .cobl-ss-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      line-height: 1.25;
+      color: #64748b;
+    }
+    .cobl-ss-row.is-win { color: inherit; font-weight: 700; }
+    .cobl-ss-row.is-upcoming { color: inherit; font-weight: 600; }
+    .cobl-ss-logo {
+      width: 15px; height: 15px; border-radius: 50%;
+      object-fit: cover; background: #fff;
+      border: 1px solid rgba(128,140,175,0.3);
+      flex-shrink: 0;
+    }
+    .cobl-ss-badge {
+      width: 15px; height: 15px; border-radius: 50%;
+      display: none; align-items: center; justify-content: center;
+      font-family: Anton, Impact, sans-serif;
+      font-size: 7.5px; line-height: 1; flex-shrink: 0;
+    }
+    .cobl-ss-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cobl-ss-score {
+      font-variant-numeric: tabular-nums;
+      min-width: 18px;
+      text-align: right;
+    }
+    .cobl-ss-win-arrow {
+      width: 0; height: 0;
+      border-top: 3.5px solid transparent;
+      border-bottom: 3.5px solid transparent;
+      border-right: 4.5px solid currentColor;
+      margin-left: 1px;
+      flex-shrink: 0;
+    }
+    .cobl-ss-no-arrow { width: 5.5px; flex-shrink: 0; }
+    .cobl-ss-arrow {
+      width: 28px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      opacity: 0.65;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 16px;
+      padding: 0;
+    }
+    .cobl-ss-arrow:hover { opacity: 1; background: rgba(128,140,175,0.1); }
+    .cobl-ss-empty {
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      font-size: 11.5px;
+      color: #64748b;
+      white-space: nowrap;
+    }
+    @media (max-width: 640px) {
+      .cobl-ss-inner { height: 58px; }
+      .cobl-ss-filter-wrap { padding: 0 7px 0 8px; }
+      .cobl-ss-select { font-size: 10.5px; padding: 4px 22px 4px 9px; }
+      .cobl-ss-card { min-width: 146px; padding: 5px 9px; }
+      .cobl-ss-arrow { display: none; }
+    }
+
   `;
   document.head.appendChild(style);
 
@@ -632,4 +807,259 @@
     setTimeout(() => checkSiteOrNewsUpdate(false), 1800);
     setInterval(() => checkSiteOrNewsUpdate(false), 15 * 60 * 1000);
   });
+
+  // 5. ESPN-Style Live & Recent Scoreboard Strip (All Pages)
+  function initScoreboardStrip() {
+    if (document.getElementById('coblScoreStrip')) return;
+    if (/\/(livestats|display|controller|scoreboard-overlay)\.html$/i.test(location.pathname)) return;
+    const RTDB = 'https://cobl-street11-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const STRIP_CACHE_KEY = 'cobl_scoreboard_strip_v1';
+    const FILTER_KEY = 'cobl_scoreboard_strip_filter';
+    const TEAM_COLORS = {
+      '1': { bg: '#22c55e', fg: '#fff' },
+      '2': { bg: '#06b6d4', fg: '#fff' },
+      '3': { bg: '#ffffff', fg: '#0b1330' },
+      '4': { bg: '#1b3fd8', fg: '#fff' },
+      '5': { bg: '#f97316', fg: '#fff' },
+      '6': { bg: '#ef4444', fg: '#fff' },
+      '7': { bg: '#eab308', fg: '#0b1330' },
+      '8': { bg: '#64748b', fg: '#fff' }
+    };
+
+    const escStrip = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const shortTeamName = (raw) => {
+      let name = String(raw || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'SAESL').trim();
+      if (/^Orange$/i.test(name)) name = 'Orange Street';
+      const cfg = window.__coblSiteConfig;
+      if (cfg && cfg.teamNames) {
+        const mapped = cfg.teamNames[raw] || cfg.teamNames[name];
+        if (mapped) name = String(mapped).replace(/^Team\s+\d+\s*[-–—]\s*/i, '').trim();
+      }
+      return name || 'TBD';
+    };
+    const teamNumFromName = (raw, explicitNum) => {
+      if (explicitNum) return String(explicitNum);
+      const m = String(raw || '').match(/^Team\s+(\d+)/i);
+      if (m) return m[1];
+      const low = String(raw || '').toLowerCase();
+      if (low.includes('green')) return '1';
+      if (low.includes('pareng')) return '2';
+      if (low.includes('kingsmen') || low.includes('white')) return '3';
+      if (low.includes('blue')) return '4';
+      if (low.includes('orange')) return '5';
+      if (low.includes('red')) return '6';
+      if (low.includes('aurum')) return '7';
+      if (low.includes('greyhound')) return '8';
+      return '';
+    };
+    const teamLogoHtml = (raw, explicitNum) => {
+      const num = teamNumFromName(raw, explicitNum);
+      const tc = TEAM_COLORS[num] || { bg: '#1b3fd8', fg: '#fff' };
+      const badge = `<span class="cobl-ss-badge" style="background:${tc.bg};color:${tc.fg};${tc.bg==='#ffffff'?'border:1px solid #cbd5e1;':''}${num?'':'display:inline-flex;'}">T${escStrip(num||'?')}</span>`;
+      if (!num) return badge;
+      return `<img class="cobl-ss-logo" src="img/teams/team-${escStrip(num)}.jpg" alt="" loading="lazy" onerror="if(!this.dataset.triedPng&&this.src.endsWith('.jpg')){this.dataset.triedPng='1';this.src=this.src.replace(/\.jpg$/i,'.png');return;}this.style.display='none';this.nextElementSibling.style.display='inline-flex';">${badge}`;
+    };
+
+    const bar = document.createElement('div');
+    bar.id = 'coblScoreStrip';
+    bar.setAttribute('aria-label', 'COBL Live & Recent Scoreboard');
+    bar.innerHTML = `
+      <div class="cobl-ss-inner">
+        <div class="cobl-ss-filter-wrap">
+          <select id="coblStripFilter" class="cobl-ss-select" aria-label="Filter scoreboard games">
+            <option value="all">All Games</option>
+            <option value="live">Live</option>
+            <option value="final">Finals</option>
+            <option value="upcoming">Upcoming</option>
+          </select>
+        </div>
+        <button type="button" class="cobl-ss-arrow" id="coblSsPrev" aria-label="Scroll scores left">&#8249;</button>
+        <div class="cobl-ss-track" id="coblSsTrack"></div>
+        <button type="button" class="cobl-ss-arrow" id="coblSsNext" aria-label="Scroll scores right">&#8250;</button>
+      </div>
+    `;
+    document.body.insertBefore(bar, document.body.firstChild);
+
+    const track = document.getElementById('coblSsTrack');
+    const filterEl = document.getElementById('coblStripFilter');
+    try {
+      const savedFilter = localStorage.getItem(FILTER_KEY);
+      if (savedFilter && ['all','live','final','upcoming'].includes(savedFilter)) filterEl.value = savedFilter;
+    } catch {}
+
+    document.getElementById('coblSsPrev').addEventListener('click', () => { track.scrollBy({ left: -340, behavior: 'smooth' }); });
+    document.getElementById('coblSsNext').addEventListener('click', () => { track.scrollBy({ left: 340, behavior: 'smooth' }); });
+
+    let latestItems = [];
+    const renderItems = (items) => {
+      latestItems = items || [];
+      const mode = filterEl.value || 'all';
+      const filtered = latestItems.filter(it => mode === 'all' || it.kind === mode);
+      if (!filtered.length) {
+        track.innerHTML = `<div class="cobl-ss-empty">${mode === 'live' ? 'No live game right now' : 'No games in this view'}</div>`;
+        return;
+      }
+      track.innerHTML = filtered.map(it => {
+        const isLive = it.kind === 'live';
+        const isUp = it.kind === 'upcoming';
+        const aScore = isUp ? '-' : Number(it.awayScore ?? 0);
+        const hScore = isUp ? '-' : Number(it.homeScore ?? 0);
+        const aWin = !isUp && !isLive && (aScore > hScore || it.winner === 'away');
+        const hWin = !isUp && !isLive && (hScore > aScore || it.winner === 'home');
+        const aCls = isUp ? 'is-upcoming' : (aWin || isLive ? 'is-win' : '');
+        const hCls = isUp ? 'is-upcoming' : (hWin || isLive ? 'is-win' : '');
+        return `
+          <a class="cobl-ss-card" href="${escStrip(it.href)}">
+            <div class="cobl-ss-status ${isLive ? 'is-live' : ''}">
+              ${isLive ? '<span class="cobl-ss-dot"></span>' : ''}
+              <span>${escStrip(it.statusText)}</span>
+            </div>
+            <div class="cobl-ss-row ${aCls}">
+              ${teamLogoHtml(it.away, it.awayNum)}
+              <span class="cobl-ss-name">${escStrip(shortTeamName(it.away))}</span>
+              <span class="cobl-ss-score">${aScore}</span>
+              ${aWin ? '<span class="cobl-ss-win-arrow"></span>' : '<span class="cobl-ss-no-arrow"></span>'}
+            </div>
+            <div class="cobl-ss-row ${hCls}">
+              ${teamLogoHtml(it.home, it.homeNum)}
+              <span class="cobl-ss-name">${escStrip(shortTeamName(it.home))}</span>
+              <span class="cobl-ss-score">${hScore}</span>
+              ${hWin ? '<span class="cobl-ss-win-arrow"></span>' : '<span class="cobl-ss-no-arrow"></span>'}
+            </div>
+          </a>
+        `;
+      }).join('');
+    };
+
+    filterEl.addEventListener('change', () => {
+      try { localStorage.setItem(FILTER_KEY, filterEl.value); } catch {}
+      renderItems(latestItems);
+    });
+
+    try {
+      const cached = JSON.parse(localStorage.getItem(STRIP_CACHE_KEY) || 'null');
+      if (Array.isArray(cached) && cached.length) renderItems(cached);
+    } catch {}
+
+    const safeJson = (url) => fetch(url, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+    const fmtSchedDate = (d, t) => {
+      if (!d) return t || 'Upcoming';
+      const dt = new Date(d + 'T12:00:00');
+      const mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dt.getMonth()] || '';
+      const shortD = mo ? `${mo} ${dt.getDate()}` : d;
+      return t ? `${shortD} · ${t}` : shortD;
+    };
+    const sumTeamPts = (team) => {
+      if (!team) return 0;
+      if (typeof team.score === 'number') return team.score;
+      if (typeof team.pts === 'number') return team.pts;
+      if (Array.isArray(team.players)) {
+        return team.players.reduce((s, p) => s + (Number(p.fgm2)||0)*2 + (Number(p.fgm3)||0)*3 + (Number(p.ftm)||0) + (Number(p.manualPts)||0), 0);
+      }
+      return 0;
+    };
+
+    async function refreshStrip() {
+      const [liveState, liveRoot, fbGames, staticGames, sched] = await Promise.all([
+        safeJson(RTDB + '/live/state.json?t=' + Date.now()),
+        safeJson(RTDB + '/live.json?t=' + Date.now()),
+        safeJson(RTDB + '/games.json?t=' + Date.now()),
+        safeJson('data/games.json'),
+        safeJson('schedule.json')
+      ]);
+
+      const items = [];
+      const liveObj = (liveState && liveState.teams) ? liveState : ((liveRoot && liveRoot.state && liveRoot.state.teams) ? liveRoot.state : ((liveRoot && liveRoot.teams) ? liveRoot : null));
+      if (liveObj && liveObj.teams && liveObj.teams.A && liveObj.teams.B && !liveObj.gameOver && liveObj.status !== 'final') {
+        const q = liveObj.quarter === 'HT' || liveObj.quarter === 'HALFTIME' ? 'HT' : (liveObj.quarter ? (String(liveObj.quarter).match(/^Q|^OT/i) ? liveObj.quarter : 'Q' + liveObj.quarter) : 'LIVE');
+        const clk = liveObj.clock || liveObj.gameClock || '';
+        items.push({
+          kind: 'live',
+          statusText: clk ? `LIVE · ${q} ${clk}` : `LIVE · ${q}`,
+          away: liveObj.teams.A.name || 'Team A',
+          home: liveObj.teams.B.name || 'Team B',
+          awayScore: sumTeamPts(liveObj.teams.A),
+          homeScore: sumTeamPts(liveObj.teams.B),
+          href: 'results.html'
+        });
+      }
+
+      const finals = [];
+      const seenMatchups = new Set();
+      const normM = (d, a, b) => [d||'', String(a||'').toLowerCase().replace(/^team\s+\d+\s*[-–—]\s*/i,'').trim(), String(b||'').toLowerCase().replace(/^team\s+\d+\s*[-–—]\s*/i,'').trim()].sort().join('|');
+      const pushFinal = (g, id) => {
+        if (!g || g.status === 'unpublished' || g.status === 'deleted') return;
+        const unwrapped = (g.state && g.state.teams) ? g.state : g;
+        let away = g.away || (unwrapped.teams && unwrapped.teams.A && unwrapped.teams.A.name) || '';
+        let home = g.home || (unwrapped.teams && unwrapped.teams.B && unwrapped.teams.B.name) || '';
+        let awayScore = g.awayScore ?? g.scoreA ?? (unwrapped.teams && sumTeamPts(unwrapped.teams.A));
+        let homeScore = g.homeScore ?? g.scoreB ?? (unwrapped.teams && sumTeamPts(unwrapped.teams.B));
+        if (!away || !home) return;
+        awayScore = Number(awayScore || 0);
+        homeScore = Number(homeScore || 0);
+        const isForfeit = Boolean(g.forfeit || unwrapped.forfeit || g.defaultedTeam || unwrapped.defaultedTeam);
+        if (awayScore === 0 && homeScore === 0 && !isForfeit) return;
+        const isOver = g.status === 'final' || g.gameOver === true || unwrapped.gameOver === true || (awayScore > 0 || homeScore > 0);
+        if (!isOver) return;
+        const date = g.date || (unwrapped.meta && unwrapped.meta.date) || '';
+        const mk = normM(date, away, home);
+        if (seenMatchups.has(mk)) return;
+        seenMatchups.add(mk);
+        let winner = '';
+        if (awayScore > homeScore) winner = 'away';
+        else if (homeScore > awayScore) winner = 'home';
+        else if (g.winner === home || unwrapped.winner === home) winner = 'home';
+        else if (g.winner === away || unwrapped.winner === away) winner = 'away';
+        finals.push({
+          kind: 'final',
+          date,
+          statusText: isForfeit ? 'Final (Default)' : 'Final',
+          away, home, awayScore, homeScore, winner,
+          href: id ? `boxscore.html?id=${encodeURIComponent(id)}` : 'results.html'
+        });
+      };
+
+      if (fbGames && typeof fbGames === 'object') {
+        Object.keys(fbGames).forEach(k => {
+          if (k === 'livestats_current' && !(fbGames[k] && (fbGames[k].gameOver || fbGames[k].status === 'final'))) return;
+          pushFinal(fbGames[k], k);
+        });
+      }
+      if (Array.isArray(staticGames)) {
+        staticGames.forEach(g => pushFinal(g, g.id));
+      }
+      finals.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      items.push(...finals.slice(0, 12));
+
+      const schedGames = (sched && Array.isArray(sched.games)) ? sched.games : (Array.isArray(sched) ? sched : []);
+      schedGames
+        .filter(g => g && String(g.status || '').toLowerCase() !== 'final' && g.scoreA == null && g.scoreB == null)
+        .slice(0, 8)
+        .forEach(g => {
+          const parts = String(g.matchup || g.matchupShort || '').split(/\s+vs\.?\s+/i);
+          if (parts.length < 2) return;
+          items.push({
+            kind: 'upcoming',
+            statusText: fmtSchedDate(g.date, g.time),
+            away: parts[0].trim(),
+            home: parts[1].trim(),
+            awayNum: g.teamA,
+            homeNum: g.teamB,
+            href: 'schedule.html'
+          });
+        });
+
+      try { localStorage.setItem(STRIP_CACHE_KEY, JSON.stringify(items)); } catch {}
+      renderItems(items);
+    }
+
+    refreshStrip();
+    setInterval(refreshStrip, 25000);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initScoreboardStrip);
+  } else {
+    initScoreboardStrip();
+  }
+
 })();
