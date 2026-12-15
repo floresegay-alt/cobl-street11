@@ -208,7 +208,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       const logo = teamLogos[t];
       const rec = records[t];
       const autoLogo = logo || `img/teams/team-${num}.jpg`;
-      const visual = `<img src="${esc(autoLogo)}" alt="${esc(t)} logo" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="team-shield" style="display:none;background:${c.bg};color:${c.text};${c.bg==='#ffffff'?'border-color:#cbd5e1':''}"><b>T${esc(num)}</b><span>${esc(colorName.split(' · ')[0])}</span></div>`;
+      const visual = `<img src="${esc(autoLogo)}" alt="${esc(t)} logo" decoding="async" onerror="if(!this.dataset.triedPng&&this.src.endsWith('.jpg')){this.dataset.triedPng='1';this.src=this.src.replace(/\.jpg$/i,'.png');return;}this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="team-shield" style="display:none;background:${c.bg};color:${c.text};${c.bg==='#ffffff'?'border-color:#cbd5e1':''}"><b>T${esc(num)}</b><span>${esc(colorName.split(' · ')[0])}</span></div>`;
       return `<a class="team-tile" data-team-tile="${esc(t)}" href="standings.html?team=${encodeURIComponent(t)}">
         <div class="team-box">${visual}</div>
         <div class="team-label">${esc(dispTeam(t))}</div>

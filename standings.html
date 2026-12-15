@@ -48,6 +48,7 @@
   @media (prefers-color-scheme:dark){.team-name{color:var(--yellow)}}
   .team-name:hover{opacity:0.8;text-decoration:underline}
   .team-name img{width:38px;height:38px;object-fit:cover;background:#fff;border-radius:50%;padding:0;border:1.5px solid var(--line);flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.1)}
+  .team-badge-fallback{width:38px;height:38px;border-radius:50%;display:none;align-items:center;justify-content:center;font-family:Anton,Impact,sans-serif;font-size:14px;letter-spacing:.03em;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.25);box-shadow:0 2px 6px rgba(0,0,0,0.12)}
 
   .note{font-size:13px;font-style:italic;color:var(--muted);margin-top:0;margin-bottom:32px}
   .tiebreaker-box{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:24px;margin-bottom:40px}
@@ -1091,7 +1092,15 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
               <td>
                 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px">
                   <div class="team-name" onclick="document.getElementById('modalContent').classList.remove('tb-narrow');showRoster('${esc(r.team)}')">
-                    ${teamLogos[r.team] ? `<img src="${esc(teamLogos[r.team])}" alt="" onerror="this.style.display=\'none\'">` : ''}
+                    ${(() => {
+                      const m = String(r.team || '').match(/^Team\s+(\d+)/i);
+                      const num = m ? m[1] : '';
+                      const tc = ({'1':{bg:'#22c55e',fg:'#fff'},'2':{bg:'#06b6d4',fg:'#fff'},'3':{bg:'#ffffff',fg:'#0b1330'},'4':{bg:'#1b3fd8',fg:'#fff'},'5':{bg:'#f97316',fg:'#fff'},'6':{bg:'#ef4444',fg:'#fff'},'7':{bg:'#eab308',fg:'#0b1330'},'8':{bg:'#64748b',fg:'#fff'}})[num] || {bg:'#1b3fd8',fg:'#fff'};
+                      const src = teamLogos[r.team] || (num ? `img/teams/team-${num}.jpg` : '');
+                      const badge = `<span class="team-badge-fallback" style="background:${tc.bg};color:${tc.fg};${tc.bg==='#ffffff'?'border-color:#cbd5e1;':''}${src?'':'display:inline-flex;'}">T${esc(num || '?')}</span>`;
+                      if (!src) return badge;
+                      return `<img src="${esc(src)}" alt="" onerror="if(!this.dataset.triedPng&&this.src.endsWith('.jpg')){this.dataset.triedPng='1';this.src=this.src.replace(/\.jpg$/i,'.png');return;}this.style.display='none';this.nextElementSibling.style.display='inline-flex';">${badge}`;
+                    })()}
                     ${esc(dispTeam(r.team))}
                   </div>
                   ${r.gp > 0 && (ptsGroups[r.pts]||[]).length > 1 ? `<button type="button" class="tb-pill" onclick="event.stopPropagation();showTiebreaker(${r.pts})">★ Tie-breaker</button>` : ''}
