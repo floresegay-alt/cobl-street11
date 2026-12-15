@@ -55,24 +55,40 @@
     return { fullPairs, shortPairs };
   }
 
+  function replaceAvoidingTarget(txt, a, b, re){
+    if (!txt) return txt;
+    if (b.toLowerCase().includes(a.toLowerCase())) {
+      const guard = new RegExp(escRe(b), 'gi');
+      const kept = [];
+      const masked = txt.replace(guard, (m) => {
+        kept.push(m);
+        return '\u0000COBLKEEP' + (kept.length - 1) + '\u0000';
+      });
+      const replaced = re ? masked.replace(re, b) : masked.split(a).join(b);
+      return replaced.replace(/\u0000COBLKEEP(\d+)\u0000/g, (_, idx) => kept[Number(idx)]);
+    }
+    return re ? txt.replace(re, b) : txt.split(a).join(b);
+  }
+
   function replaceText(txt, fullPairs, shortPairs){
     let out = txt;
     let changed = false;
     for (const [a, b] of fullPairs) {
       if (out.includes(a)) {
-        out = out.split(a).join(b);
-        changed = true;
+        const next = replaceAvoidingTarget(out, a, b, null);
+        if (next !== out) {
+          out = next;
+          changed = true;
+        }
       }
     }
-    if (!changed) {
-      for (const [a, b, re] of shortPairs) {
-        if (out.includes(a) && re.test(out)) {
-          re.lastIndex = 0;
-          const next = out.replace(re, b);
-          if (next !== out) {
-            out = next;
-            changed = true;
-          }
+    for (const [a, b, re] of shortPairs) {
+      if (out.includes(a)) {
+        re.lastIndex = 0;
+        const next = replaceAvoidingTarget(out, a, b, re);
+        if (next !== out) {
+          out = next;
+          changed = true;
         }
       }
     }
