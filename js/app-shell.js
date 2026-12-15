@@ -78,13 +78,30 @@
     navLinks.classList.add('is-ticker');
 
     let pauseTimer = null;
-    const pauseBrief = () => {
+    let navigatingFromTicker = false;
+    const lockPaused = () => {
       navLinks.classList.add('is-paused');
       clearTimeout(pauseTimer);
-      pauseTimer = setTimeout(() => navLinks.classList.remove('is-paused'), 2200);
     };
-    navLinks.addEventListener('touchstart', pauseBrief, { passive: true });
-    navLinks.addEventListener('pointerdown', pauseBrief, { passive: true });
+    const scheduleResume = () => {
+      if (navigatingFromTicker) return;
+      clearTimeout(pauseTimer);
+      pauseTimer = setTimeout(() => {
+        if (!navigatingFromTicker) navLinks.classList.remove('is-paused');
+      }, 2800);
+    };
+    navLinks.addEventListener('touchstart', lockPaused, { passive: true });
+    navLinks.addEventListener('pointerdown', lockPaused, { passive: true });
+    navLinks.addEventListener('touchend', scheduleResume, { passive: true });
+    navLinks.addEventListener('touchcancel', scheduleResume, { passive: true });
+    navLinks.addEventListener('pointerup', scheduleResume, { passive: true });
+    navLinks.addEventListener('pointercancel', scheduleResume, { passive: true });
+    navLinks.addEventListener('click', (e) => {
+      if (e.target && e.target.closest('a')) {
+        navigatingFromTicker = true;
+        lockPaused();
+      }
+    });
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initNavTicker);
@@ -164,7 +181,9 @@
         100% { transform: translateX(-50%); }
       }
       nav .nav-links::-webkit-scrollbar { display: none !important; }
+      .wrap:has(> nav) { padding-left: 16px !important; padding-right: 16px !important; }
       nav .nav-links a { touch-action: manipulation !important; flex-shrink: 0 !important; white-space: nowrap !important; }
+      nav .nav-links.is-ticker a:active, #coblBottomTabs a:active, #coblBottomTabs button:active { transform: none !important; }
       nav .nav-links.is-ticker .nav-dd { display: inline-flex !important; align-items: center !important; flex-shrink: 0 !important; position: static !important; }
       nav .nav-links.is-ticker .nav-dd-menu { display: none !important; }
     }
