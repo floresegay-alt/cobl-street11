@@ -282,15 +282,18 @@
     }
 
     /* ESPN-Style Top Scoreboard Strip */
+    html, body { overflow-x: clip !important; }
     #coblScoreStrip {
       view-transition-name: cobl-scoreboard-strip;
       width: 100%;
       background: #ffffff;
       color: #0b1330;
       border-bottom: 1px solid #dde2f0;
+      box-shadow: 0 2px 10px rgba(11,19,48,0.08);
       font-family: Poppins, system-ui, sans-serif;
-      position: relative;
-      z-index: 40;
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 60;
     }
     ::view-transition-old(cobl-scoreboard-strip),
     ::view-transition-new(cobl-scoreboard-strip) { animation: none; mix-blend-mode: normal; }
