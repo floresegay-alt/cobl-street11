@@ -238,7 +238,7 @@ footer{background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);border-radius
 <script src="js/livestats-adapter.js"></script>
 <script src="js/app.js"></script>
 <script>
-const OFFICIAL={1:'Team 1 - Green',2:'Team 2 - Pareng Bay',3:'Team 3 - White Kingsmen',4:'Team 4 - Blue Lions',5:'Team 5 - Orange',6:'Team 6 - Red Rebels',7:'Team 7 - Team Aurum',8:'Team 8 - Greyhounds',9:'Team 9 - Kumpadres',10:'Team 10 - SAESL - Purple',11:'Team 11 - The Champs'};
+const OFFICIAL={1:'Team 1 - Green',2:'Team 2 - Pareng Bay',3:'Team 3 - White Kingsmen',4:'Team 4 - Blue Lions',5:'Team 5 - Orange Street',6:'Team 6 - Red Rebels',7:'Team 7 - Team Aurum',8:'Team 8 - Greyhounds',9:'Team 9 - Kumpadres',10:'Team 10 - SAESL - Purple',11:'Team 11 - The Champs'};
 const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').trim();
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function teamName(id,fallback){if(id&&OFFICIAL[id])return OFFICIAL[id];return fallback||(id?('Team '+id):'TBD');}
@@ -709,7 +709,7 @@ Promise.all([
     [2,'Team 2 - Black','#111111','#fff'],
     [3,'Team 3 - White Kingsmen','#ffffff','#0b1330'],
     [4,'Team 4 - Blue','#1b3fd8','#fff'],
-    [5,'Team 5 - Orange','#f97316','#fff'],
+    [5,'Team 5 - Orange Street','#f97316','#fff'],
     [6,'Team 6 - Red','#ef4444','#fff'],
     [7,'Team 7 - Team Aurum','#eab308','#0b1330'],
     [8,'Team 8 - Gray','#9ca3af','#fff'],
