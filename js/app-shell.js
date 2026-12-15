@@ -820,40 +820,60 @@
     const FILTER_KEY = 'cobl_scoreboard_strip_filter';
     const TEAM_COLORS = {
       '1': { bg: '#22c55e', fg: '#fff' },
-      '2': { bg: '#06b6d4', fg: '#fff' },
+      '2': { bg: '#111111', fg: '#fff' },
       '3': { bg: '#ffffff', fg: '#0b1330' },
       '4': { bg: '#1b3fd8', fg: '#fff' },
       '5': { bg: '#f97316', fg: '#fff' },
       '6': { bg: '#ef4444', fg: '#fff' },
       '7': { bg: '#eab308', fg: '#0b1330' },
-      '8': { bg: '#64748b', fg: '#fff' }
+      '8': { bg: '#64748b', fg: '#fff' },
+      '9': { bg: '#1e293b', fg: '#fff' },
+      '10': { bg: '#7c3aed', fg: '#fff' },
+      '11': { bg: '#0f766e', fg: '#fff' }
+    };
+    const ACTUAL_TEAM_NAMES = {
+      '1': 'Green',
+      '2': 'Pareng Bay',
+      '3': 'White Kingsmen',
+      '4': 'Blue Lions',
+      '5': 'Orange Street',
+      '6': 'Red Rebels',
+      '7': 'Team Aurum',
+      '8': 'Greyhounds',
+      '9': 'Kumpadres',
+      '10': 'SAESL',
+      '11': 'The Champs'
     };
 
     const escStrip = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const shortTeamName = (raw) => {
-      let name = String(raw || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'SAESL').trim();
-      if (/^Orange$/i.test(name)) name = 'Orange Street';
-      const cfg = window.__coblSiteConfig;
-      if (cfg && cfg.teamNames) {
-        const mapped = cfg.teamNames[raw] || cfg.teamNames[name];
-        if (mapped) name = String(mapped).replace(/^Team\s+\d+\s*[-–—]\s*/i, '').trim();
-      }
-      return name || 'TBD';
-    };
     const teamNumFromName = (raw, explicitNum) => {
       if (explicitNum) return String(explicitNum);
       const m = String(raw || '').match(/^Team\s+(\d+)/i);
       if (m) return m[1];
       const low = String(raw || '').toLowerCase();
       if (low.includes('green')) return '1';
-      if (low.includes('pareng')) return '2';
+      if (low.includes('pareng') || low.includes('cyan')) return '2';
       if (low.includes('kingsmen') || low.includes('white')) return '3';
       if (low.includes('blue')) return '4';
       if (low.includes('orange')) return '5';
       if (low.includes('red')) return '6';
-      if (low.includes('aurum')) return '7';
-      if (low.includes('greyhound')) return '8';
+      if (low.includes('aurum') || low.includes('yellow')) return '7';
+      if (low.includes('greyhound') || low.includes('gray') || low.includes('grey')) return '8';
+      if (low.includes('kumpadre')) return '9';
+      if (low.includes('saesl') || low.includes('purple')) return '10';
+      if (low.includes('champs')) return '11';
       return '';
+    };
+    const shortTeamName = (raw, explicitNum) => {
+      let name = String(raw || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'SAESL').trim();
+      const cfg = window.__coblSiteConfig;
+      if (cfg && cfg.teamNames) {
+        const mapped = cfg.teamNames[raw] || cfg.teamNames[name];
+        if (mapped) return String(mapped).replace(/^Team\s+\d+\s*[-–—]\s*/i, '').trim() || name || 'TBD';
+      }
+      const num = teamNumFromName(raw, explicitNum);
+      if (num && ACTUAL_TEAM_NAMES[num]) return ACTUAL_TEAM_NAMES[num];
+      return name || 'TBD';
     };
     const teamLogoHtml = (raw, explicitNum) => {
       const num = teamNumFromName(raw, explicitNum);
@@ -919,13 +939,13 @@
             </div>
             <div class="cobl-ss-row ${aCls}">
               ${teamLogoHtml(it.away, it.awayNum)}
-              <span class="cobl-ss-name">${escStrip(shortTeamName(it.away))}</span>
+              <span class="cobl-ss-name">${escStrip(shortTeamName(it.away, it.awayNum))}</span>
               <span class="cobl-ss-score">${aScore}</span>
               ${aWin ? '<span class="cobl-ss-win-arrow"></span>' : '<span class="cobl-ss-no-arrow"></span>'}
             </div>
             <div class="cobl-ss-row ${hCls}">
               ${teamLogoHtml(it.home, it.homeNum)}
-              <span class="cobl-ss-name">${escStrip(shortTeamName(it.home))}</span>
+              <span class="cobl-ss-name">${escStrip(shortTeamName(it.home, it.homeNum))}</span>
               <span class="cobl-ss-score">${hScore}</span>
               ${hWin ? '<span class="cobl-ss-win-arrow"></span>' : '<span class="cobl-ss-no-arrow"></span>'}
             </div>
