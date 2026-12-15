@@ -21,26 +21,72 @@
     return null;
   }
 
+  function stripPrefix(s){
+    return String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').trim();
+  }
+
+  function escRe(s){
+    return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  const DEFAULT_TEAM_NAMES = { 'Team 5 - Orange': 'Team 5 - Orange Street' };
+  function buildReplacements(cfg){
+    const teamMap = Object.assign({}, DEFAULT_TEAM_NAMES, (cfg && cfg.teamNames) || {});
+    const seasonLabel = cfg && cfg.seasonLabel && String(cfg.seasonLabel).trim();
+    const fullPairs = [];
+    const shortPairs = [];
+
+    Object.keys(teamMap).forEach(orig => {
+      const next = String(teamMap[orig] || '').trim();
+      if (!next || next === orig) return;
+      fullPairs.push([orig, next]);
+      const shortOrig = stripPrefix(orig);
+      const shortNext = stripPrefix(next);
+      if (shortOrig && shortNext && shortOrig !== shortNext && shortOrig.length >= 3) {
+        shortPairs.push([shortOrig, shortNext, new RegExp('\\b' + escRe(shortOrig) + '\\b', 'g')]);
+      }
+    });
+
+    if (seasonLabel && seasonLabel !== 'Season 3') {
+      fullPairs.push(['Season 3', seasonLabel]);
+      const m = seasonLabel.match(/\d+/);
+      if (m) fullPairs.push(['SEASON 3', seasonLabel.toUpperCase()]);
+    }
+    return { fullPairs, shortPairs };
+  }
+
+  function replaceText(txt, fullPairs, shortPairs){
+    let out = txt;
+    let changed = false;
+    for (const [a, b] of fullPairs) {
+      if (out.includes(a)) {
+        out = out.split(a).join(b);
+        changed = true;
+      }
+    }
+    if (!changed) {
+      for (const [a, b, re] of shortPairs) {
+        if (out.includes(a) && re.test(out)) {
+          re.lastIndex = 0;
+          const next = out.replace(re, b);
+          if (next !== out) {
+            out = next;
+            changed = true;
+          }
+        }
+      }
+    }
+    return changed ? out : null;
+  }
+
   function applyConfig(cfg){
     if (!cfg || typeof cfg !== 'object') return;
     window.__coblSiteConfig = cfg;
     if (typeof window.__coblOnSiteConfig === 'function') {
       try { window.__coblOnSiteConfig(cfg); } catch {}
     }
-    const teamMap = cfg.teamNames || {};
-    const seasonLabel = cfg.seasonLabel && String(cfg.seasonLabel).trim();
-
-    const replacements = [];
-    Object.keys(teamMap).forEach(orig => {
-      const next = String(teamMap[orig] || '').trim();
-      if (next && next !== orig) replacements.push([orig, next]);
-    });
-    if (seasonLabel && seasonLabel !== 'Season 3') {
-      replacements.push(['Season 3', seasonLabel]);
-      const m = seasonLabel.match(/\d+/);
-      if (m) replacements.push(['SEASON 3', seasonLabel.toUpperCase()]);
-    }
-    if (!replacements.length) return;
+    const { fullPairs, shortPairs } = buildReplacements(cfg);
+    if (!fullPairs.length && !shortPairs.length) return;
 
     const walk = (root) => {
       if (!root) return;
@@ -49,16 +95,9 @@
       while ((node = walker.nextNode())) {
         if (!node.nodeValue || !node.nodeValue.trim()) continue;
         const p = node.parentNode && node.parentNode.tagName;
-        if (p === 'SCRIPT' || p === 'STYLE' || p === 'INPUT' || p === 'TEXTAREA' || p === 'OPTION') continue;
-        let txt = node.nodeValue;
-        let changed = false;
-        for (const [a, b] of replacements) {
-          if (txt.includes(a)) {
-            txt = txt.split(a).join(b);
-            changed = true;
-          }
-        }
-        if (changed) node.nodeValue = txt;
+        if (p === 'SCRIPT' || p === 'STYLE' || p === 'INPUT' || p === 'TEXTAREA') continue;
+        const nextVal = replaceText(node.nodeValue, fullPairs, shortPairs);
+        if (nextVal !== null) node.nodeValue = nextVal;
       }
     };
 
@@ -70,6 +109,7 @@
   }
 
   window.__coblApplySiteConfig = applyConfig;
+  applyConfig({});
 
   try {
     const raw = localStorage.getItem(CACHE_KEY);
