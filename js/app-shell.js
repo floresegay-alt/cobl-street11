@@ -74,6 +74,7 @@
     track.appendChild(g1);
     track.appendChild(g2);
     navLinks.appendChild(track);
+    track.style.animationDelay = '-' + ((Date.now() % 20000) / 1000).toFixed(2) + 's';
     navLinks.classList.add('is-ticker');
 
     let pauseTimer = null;
@@ -102,8 +103,6 @@
     #coblBottomTabs { view-transition-name: cobl-bottom-tabs; }
     ::view-transition-old(cobl-bottom-tabs),
     ::view-transition-new(cobl-bottom-tabs) { animation: none; mix-blend-mode: normal; }
-    ::view-transition-old(cobl-top-nav),
-    ::view-transition-new(cobl-top-nav) { animation: none; mix-blend-mode: normal; }
     body.cobl-page-leaving { opacity: 0.72; transition: opacity 0.11s ease; }
     @media (max-width: 900px) {
       body {
