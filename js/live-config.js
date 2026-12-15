@@ -97,6 +97,7 @@
 
   function applyConfig(cfg){
     if (!cfg || typeof cfg !== 'object') return;
+    window.__coblLastCfg = cfg;
     window.__coblSiteConfig = cfg;
     if (typeof window.__coblOnSiteConfig === 'function') {
       try { window.__coblOnSiteConfig(cfg); } catch {}
@@ -117,11 +118,33 @@
       }
     };
 
-    const run = () => walk(document.body);
+    let mutPaused = false;
+    const run = () => {
+      if (!document.body) return;
+      mutPaused = true;
+      try { walk(document.body); } finally { mutPaused = false; }
+    };
     if (document.body) run();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
     setTimeout(run, 600);
     setTimeout(run, 1600);
+    if (typeof MutationObserver === 'function' && !window.__coblLiveConfigObserver) {
+      let mutTimer = null;
+      const startObs = () => {
+        if (!document.body || window.__coblLiveConfigObserver) return;
+        const obs = new MutationObserver(() => {
+          if (mutPaused) return;
+          clearTimeout(mutTimer);
+          mutTimer = setTimeout(() => {
+            if (window.__coblLastCfg !== undefined) applyConfig(window.__coblLastCfg);
+          }, 80);
+        });
+        obs.observe(document.body, { childList: true, subtree: true });
+        window.__coblLiveConfigObserver = obs;
+      };
+      if (document.body) startObs();
+      else document.addEventListener('DOMContentLoaded', startObs);
+    }
   }
 
   window.__coblApplySiteConfig = applyConfig;

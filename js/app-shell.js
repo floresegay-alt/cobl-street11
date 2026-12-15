@@ -123,7 +123,7 @@
     body.cobl-page-leaving { opacity: 0.72; transition: opacity 0.11s ease; }
     @media (max-width: 900px) {
       body {
-        padding-top: env(safe-area-inset-top, 0px) !important;
+        padding-top: 0px !important;
         padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
       }
       #coblBottomTabs { display: flex !important; }
@@ -131,7 +131,7 @@
     }
     @media all and (display-mode: standalone) {
       body {
-        padding-top: env(safe-area-inset-top, 0px) !important;
+        padding-top: 0px !important;
         padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
       }
       #coblBottomTabs { display: flex !important; }
@@ -292,7 +292,8 @@
       box-shadow: 0 2px 10px rgba(11,19,48,0.08);
       font-family: Poppins, system-ui, sans-serif;
       position: sticky;
-      top: env(safe-area-inset-top, 0px);
+      top: 0;
+      padding-top: env(safe-area-inset-top, 0px);
       z-index: 60;
     }
     ::view-transition-old(cobl-scoreboard-strip),
