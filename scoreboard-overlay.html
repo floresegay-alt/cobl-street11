@@ -1170,6 +1170,12 @@
       top: 128px;
       transform-origin: center top;
     }
+    body.is-overlay.pos-bottom.has-ht-sponsors .sb-httop-card {
+      bottom: calc(138px + var(--ht-wide-h, 176px));
+    }
+    body.is-overlay.pos-top.has-ht-sponsors .sb-httop-card {
+      top: calc(128px + var(--ht-wide-h, 176px));
+    }
     .httop-header {
       display: flex;
       align-items: center;
@@ -2480,6 +2486,7 @@
         if (!el) return;
         if (!state.htLogos) {
           el.classList.add('hide');
+          document.body.classList.remove('has-ht-sponsors');
           return;
         }
         const allSp = state.sponsorsData || [];
@@ -2489,6 +2496,7 @@
         if (!filtered.length) {
           el.innerHTML = '';
           el.classList.add('hide');
+          document.body.classList.remove('has-ht-sponsors');
           return;
         }
         const cards = filtered.map((s, idx) => {
@@ -2506,8 +2514,11 @@
           </div>
           <div class="ht-logos-row" style="grid-template-columns:repeat(${Math.min(filtered.length, 6)}, minmax(120px, 1fr))">${cards}</div>`;
         el.classList.remove('hide');
+        document.body.classList.add('has-ht-sponsors');
         if (isOverlay) {
           requestAnimationFrame(() => {
+            const h = Math.round((el.getBoundingClientRect().height || el.offsetHeight || 160) + 16);
+            document.documentElement.style.setProperty('--ht-wide-h', h + 'px');
             const refEl = (state.spDock === 'corner')
               ? document.getElementById('sbCornerStack')
               : document.getElementById('sbWrap');
