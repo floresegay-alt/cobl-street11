@@ -2349,7 +2349,7 @@
 
       function positionFloatingPanels() {
         if (!isOverlay) return;
-        requestAnimationFrame(() => {
+        const runLayout = () => {
           const cornerEl = document.getElementById('sbCornerStack');
           const wrapEl = document.getElementById('sbWrap');
           const refEl = (state.spDock === 'corner' && cornerEl && !cornerEl.classList.contains('hide'))
@@ -2377,20 +2377,25 @@
               continue;
             }
             if (id === 'sbH2hPanel') {
-              const avail = Math.max(220, Math.floor((window.innerHeight - cursor - 16) / scale));
+              const avail = Math.max(180, Math.floor((window.innerHeight - cursor - 16) / scale));
               el.style.maxHeight = avail + 'px';
             }
-            const h = Math.ceil(el.getBoundingClientRect().height || el.offsetHeight || 0);
+            const rect = el.getBoundingClientRect();
+            const h = Math.ceil(rect.height || ((el.offsetHeight || 0) * scale));
+            const maxOffset = Math.max(16, window.innerHeight - h - 12);
+            const posPx = Math.min(cursor, maxOffset);
             if (state.pos === 'top') {
-              el.style.top = cursor + 'px';
+              el.style.top = posPx + 'px';
               el.style.bottom = 'auto';
             } else {
-              el.style.bottom = cursor + 'px';
+              el.style.bottom = posPx + 'px';
               el.style.top = 'auto';
             }
-            cursor += h + 14;
+            cursor = posPx + h + 14;
           }
-        });
+        };
+        requestAnimationFrame(runLayout);
+        setTimeout(runLayout, 80);
       }
 
       function renderH2hPanel(g) {
@@ -2597,10 +2602,11 @@
       function renderPotgCard(g) {
         const el = document.getElementById('sbPotgCard');
         if (!el) return;
-        if (!state.potg || !g) {
+        if (!state.potg) {
           el.classList.add('hide');
           return;
         }
+        g = g || { home: 'Home Team', away: 'Away Team', homeScore: 0, awayScore: 0, boxScore: [] };
         const candidates = getPotgCandidates(g);
         if (!candidates.length) {
           el.innerHTML = '';
@@ -2666,10 +2672,11 @@
       function renderHtTopCard(g) {
         const el = document.getElementById('sbHtTopCard');
         if (!el) return;
-        if (!state.htTop || !g) {
+        if (!state.htTop) {
           el.classList.add('hide');
           return;
         }
+        g = g || { home: 'Home Team', away: 'Away Team', homeScore: 0, awayScore: 0, boxScore: [] };
         const candidates = getPotgCandidates(g);
         const homeKey = canonicalTeamKey(g.home);
         const awayKey = canonicalTeamKey(g.away);
@@ -3290,9 +3297,13 @@
         if (isOverlay) return;
         const stEl = document.getElementById('ovLiveSyncStatus');
         if (!currentAdminUser) {
-          if (stEl) stEl.textContent = 'Sign in as Admin below to auto-update PRISM live';
+          if (stEl) {
+            stEl.style.color = '#ffd60a';
+            stEl.textContent = '⚠ Sign in as Admin below to push live to PRISM (or re-copy URL)';
+          }
           return;
         }
+        if (stEl) stEl.style.color = '#93c5fd';
         if (stEl) stEl.textContent = 'Syncing to PRISM…';
         clearTimeout(saveOverlayCfgTimer);
         saveOverlayCfgTimer = setTimeout(() => { saveOverlayConfigToFirestore(); }, 250);
@@ -4017,8 +4028,9 @@
         renderScoreboard(pickGame(state.games));
       };
 
+      if (isOverlay) window.addEventListener('resize', positionFloatingPanels);
       loadExtraLeagueDataOnce();
-            loadSponsorsFromFirestore();
+      loadSponsorsFromFirestore();
       setInterval(loadSponsorsFromFirestore, 30000);
       tick();
       setInterval(tick, 2000);
