@@ -2774,7 +2774,11 @@
               ? document.getElementById('sbCornerStack')
               : document.getElementById('sbWrap');
             const refH = refEl ? Math.ceil(refEl.getBoundingClientRect().height) : 110;
-            const offset = Math.max(120, refH + 28);
+            const wideEl = document.getElementById('sbHalftimeWide');
+            const wideExtra = (wideEl && !wideEl.classList.contains('hide'))
+              ? (Math.ceil(wideEl.getBoundingClientRect().height || wideEl.offsetHeight || 160) + 18)
+              : 0;
+            const offset = Math.max(120, refH + 28) + wideExtra;
             if (state.pos === 'top') {
               el.style.top = offset + 'px';
               el.style.bottom = 'auto';
