@@ -2487,6 +2487,7 @@
         if (!state.htLogos) {
           el.classList.add('hide');
           document.body.classList.remove('has-ht-sponsors');
+          const htTopEl = document.getElementById('sbHtTopCard'); if (htTopEl) { htTopEl.style.top = ''; htTopEl.style.bottom = ''; }
           return;
         }
         const allSp = state.sponsorsData || [];
@@ -2497,6 +2498,7 @@
           el.innerHTML = '';
           el.classList.add('hide');
           document.body.classList.remove('has-ht-sponsors');
+          const htTopEl = document.getElementById('sbHtTopCard'); if (htTopEl) { htTopEl.style.top = ''; htTopEl.style.bottom = ''; }
           return;
         }
         const cards = filtered.map((s, idx) => {
@@ -2517,19 +2519,27 @@
         document.body.classList.add('has-ht-sponsors');
         if (isOverlay) {
           requestAnimationFrame(() => {
-            const h = Math.round((el.getBoundingClientRect().height || el.offsetHeight || 160) + 16);
-            document.documentElement.style.setProperty('--ht-wide-h', h + 'px');
             const refEl = (state.spDock === 'corner')
               ? document.getElementById('sbCornerStack')
               : document.getElementById('sbWrap');
             const refH = refEl ? Math.ceil(refEl.getBoundingClientRect().height) : 110;
             const offset = Math.max(120, refH + 28);
+            const wideH = Math.ceil(el.getBoundingClientRect().height || el.offsetHeight || 160);
+            const htTopEl = document.getElementById('sbHtTopCard');
             if (state.pos === 'top') {
               el.style.top = offset + 'px';
               el.style.bottom = 'auto';
+              if (htTopEl) {
+                htTopEl.style.top = (offset + wideH + 18) + 'px';
+                htTopEl.style.bottom = 'auto';
+              }
             } else {
               el.style.bottom = offset + 'px';
               el.style.top = 'auto';
+              if (htTopEl) {
+                htTopEl.style.bottom = (offset + wideH + 18) + 'px';
+                htTopEl.style.top = 'auto';
+              }
             }
           });
         } else {
