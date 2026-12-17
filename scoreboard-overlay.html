@@ -1316,36 +1316,47 @@
     .sb-potg-card {
       width: 100%;
       max-width: 1440px;
+      min-width: 440px;
+      min-height: 460px;
       background: linear-gradient(135deg, rgba(11, 21, 54, 0.96) 0%, rgba(5, 9, 25, 0.98) 100%);
       border: 2px solid rgba(255, 214, 10, 0.78);
-      border-radius: 22px;
-      padding: 28px 34px;
+      border-radius: 20px;
+      padding: 36px 40px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.76), inset 0 1px 0 rgba(255, 255, 255, 0.16);
       display: flex;
       align-items: center;
-      gap: 30px;
+      gap: 36px;
       z-index: 56;
       color: #ffffff;
     }
     body.is-overlay .sb-potg-card {
       position: fixed;
       left: 50%;
-      transform: translateX(-50%) scale(var(--scale));
+      right: auto;
       width: min(1440px, 75vw);
-      min-height: 360px;
+      max-width: none;
+      min-height: 460px;
+      transform: translateX(-50%) scale(var(--scale));
     }
     body.is-overlay.pos-bottom .sb-potg-card {
       bottom: 138px;
+      top: auto;
       transform-origin: center bottom;
     }
     body.is-overlay.pos-top .sb-potg-card {
       top: 128px;
+      bottom: auto;
       transform-origin: center top;
+    }
+    body:not(.is-overlay) .sb-potg-card {
+      width: 100%;
+      max-width: 1440px;
+      margin: 10px auto;
     }
     .potg-photo-wrap {
       position: relative;
-      width: 260px;
-      height: 300px;
+      width: 310px;
+      height: 370px;
       border-radius: 20px;
       overflow: hidden;
       flex-shrink: 0;
@@ -1661,7 +1672,9 @@
             <div class="ctrl-field">
         <label for="ovStageSelect">Game Stage</label>
         <select id="ovStageSelect">
+          <option value="preseason">Pre-Season</option>
           <option value="regular" selected>Regular Season</option>
+          <option value="allstar">All-Star</option>
           <option value="qf">Quarterfinals</option>
           <option value="sf">Semifinals</option>
           <option value="finals">Finals</option>
@@ -3050,7 +3063,9 @@
         pillText.textContent = isFinal ? 'FINAL' : 'LIVE';
 
                 const STAGE_LABELS = {
+          preseason: 'PRE-SEASON',
           regular: 'REGULAR SEASON',
+          allstar: 'ALL-STAR',
           qf: 'QUARTERFINALS',
           sf: 'SEMIFINALS',
           finals: 'FINALS'
