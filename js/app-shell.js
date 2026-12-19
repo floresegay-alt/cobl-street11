@@ -160,65 +160,28 @@
       to   { transform: translate3d(24%, 0, 0); opacity: 1; }
     }
     #coblBottomTabs { view-transition-name: cobl-bottom-tabs; }
-    ::view-transition-group(cobl-bottom-tabs) {
-      position: fixed !important;
-      top: auto !important;
-      bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
-      left: 12px !important;
-      right: 12px !important;
-      width: auto !important;
-      max-width: 460px !important;
-      height: 56px !important;
-      margin: 0 auto !important;
-      transform: none !important;
+    ::view-transition-group(cobl-bottom-tabs),
+    ::view-transition-group(cobl-scoreboard-strip) {
       animation: none !important;
       animation-duration: 0s !important;
       z-index: 10000 !important;
     }
-    ::view-transition-group(cobl-scoreboard-strip) {
-      animation: none !important;
-      animation-duration: 0s !important;
-      z-index: 9999 !important;
-    }
     ::view-transition-old(cobl-bottom-tabs),
-    ::view-transition-new(cobl-bottom-tabs) {
-      position: fixed !important;
-      inset: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
-      transform: none !important;
-      animation: none !important;
-      opacity: 1 !important;
-      mix-blend-mode: normal !important;
-    }
-    ::view-transition-old(cobl-bottom-tabs) { z-index: 1 !important; }
-    ::view-transition-new(cobl-bottom-tabs) { z-index: 2 !important; }
+    ::view-transition-new(cobl-bottom-tabs),
     ::view-transition-old(cobl-scoreboard-strip),
     ::view-transition-new(cobl-scoreboard-strip) {
       animation: none !important;
       opacity: 1 !important;
       mix-blend-mode: normal !important;
     }
+    ::view-transition-old(cobl-bottom-tabs),
     ::view-transition-old(cobl-scoreboard-strip) { z-index: 1 !important; }
+    ::view-transition-new(cobl-bottom-tabs),
     ::view-transition-new(cobl-scoreboard-strip) { z-index: 2 !important; }
     ::view-transition-image-pair(cobl-bottom-tabs),
     ::view-transition-image-pair(cobl-scoreboard-strip) {
       isolation: isolate;
       animation: none !important;
-    }
-    @media (max-width: 380px) {
-      ::view-transition-group(cobl-bottom-tabs) {
-        left: 8px !important;
-        right: 8px !important;
-        height: 50px !important;
-      }
-    }
-    @media (max-height: 500px) and (orientation: landscape) {
-      ::view-transition-group(cobl-bottom-tabs) {
-        bottom: 6px !important;
-        height: 46px !important;
-        max-width: 400px !important;
-      }
     }
     /* Fallback directional slide for browsers/PWAs without cross-document View Transitions */
     html[data-cobl-dir="forward"] body.cobl-page-leaving > :not(#coblBottomTabs):not(#coblScoreStrip):not(#coblFloatingInstall):not(nav) {
