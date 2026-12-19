@@ -30,7 +30,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.25';
+  const APP_VERSION = 'v1.0.26';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -183,27 +183,31 @@
       isolation: isolate;
       animation: none !important;
     }
-    /* Fallback directional slide for browsers/PWAs without cross-document View Transitions */
+    /* Facebook-style full directional slide (content only — nav bars & scoreboard strip stay steady) */
     html[data-cobl-dir="forward"] body.cobl-page-leaving > :not(#coblBottomTabs):not(#coblScoreStrip):not(#coblFloatingInstall):not(nav) {
-      transform: translate3d(-12%, 0, 0);
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(-26%, 0, 0);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
     html[data-cobl-dir="back"] body.cobl-page-leaving > :not(#coblBottomTabs):not(#coblScoreStrip):not(#coblFloatingInstall):not(nav) {
-      transform: translate3d(12%, 0, 0);
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(26%, 0, 0);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
     html[data-cobl-dir="forward"] body.cobl-page-entering > :not(#coblBottomTabs):not(#coblScoreStrip):not(#coblFloatingInstall):not(nav) {
-      animation: cobl-fb-in-right 0.20s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: cobl-fb-in-right 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform;
     }
     html[data-cobl-dir="back"] body.cobl-page-entering > :not(#coblBottomTabs):not(#coblScoreStrip):not(#coblFloatingInstall):not(nav) {
-      animation: cobl-fb-in-left 0.20s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: cobl-fb-in-left 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform;
     }
     @keyframes cobl-fb-in-right {
-      from { transform: translate3d(14%, 0, 0); opacity: 1; }
+      from { transform: translate3d(100%, 0, 0); opacity: 1; }
       to   { transform: translate3d(0, 0, 0); opacity: 1; }
     }
     @keyframes cobl-fb-in-left {
-      from { transform: translate3d(-14%, 0, 0); opacity: 1; }
+      from { transform: translate3d(-100%, 0, 0); opacity: 1; }
       to   { transform: translate3d(0, 0, 0); opacity: 1; }
     }
     body.cobl-page-leaving > #coblBottomTabs,
@@ -899,7 +903,7 @@
       clearNavDirection();
       setTimeout(() => {
         document.body.classList.remove('cobl-page-entering');
-      }, 320);
+      }, 340);
     }
 
     window.addEventListener('pageshow', () => {
