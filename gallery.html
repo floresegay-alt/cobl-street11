@@ -53,15 +53,20 @@
   .pcard .links a:hover{text-decoration:underline}
 
   /* Cinematic Lightbox */
-  #lb{display:none;position:fixed;inset:0;z-index:10050;padding:12px 10px 80px;background:rgba(5,8,20,0.96);flex-direction:column;align-items:center;justify-content:center;overflow-y:auto;box-sizing:border-box}
+  #lb{display:none;position:fixed;inset:0;z-index:10050;padding:0;background:rgba(5,8,20,0.98);align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box}
   #lb.open{display:flex}
   body.lb-open{overflow:hidden !important}
   body.lb-open .wrap{visibility:hidden}
   body.lb-open .pcard,body.lb-open .card,body.lb-open nav,body.lb-open .cap-outside{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-  .lb-wrap{position:relative;display:block;width:100%;max-width:94vw;max-height:76vh;border-radius:12px;overflow:auto;-webkit-overflow-scrolling:touch;background:#050814;text-align:center}
-  .lb-wrap img{display:block;max-width:100%;max-height:74vh;width:auto;height:auto;object-fit:contain;margin:0 auto;cursor:zoom-in}
-  .lb-wrap.is-zoomed{text-align:left}
-  .lb-wrap.is-zoomed img{max-width:none !important;max-height:none !important;width:165%;height:auto;cursor:zoom-out}
+  .lb-wrap{position:relative;display:flex;align-items:center;justify-content:center;width:100vw;height:100%;overflow:auto;-webkit-overflow-scrolling:touch;background:transparent;border-radius:0}
+  .lb-wrap img{display:block;max-width:98vw;max-height:92vh;width:auto;height:auto;object-fit:contain;margin:auto;cursor:zoom-in;border-radius:4px}
+  .lb-wrap.is-zoomed{display:block;text-align:left}
+  .lb-wrap.is-zoomed img{max-width:none !important;max-height:none !important;width:165%;height:auto;margin:0;cursor:zoom-out}
+  .lb-x{position:fixed;top:14px;right:14px;z-index:10060;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,0.38);background:rgba(15,23,42,0.88);color:#fff;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;touch-action:manipulation;box-shadow:0 6px 18px rgba(0,0,0,0.5)}
+  .lb-x:active{background:#facc15;color:#0b1330;border-color:#facc15}
+  .lb-count{position:fixed !important;top:22px !important;left:14px !important;z-index:10060 !important}
+  .lb-nav{position:fixed !important;top:50% !important;transform:translateY(-50%) !important;z-index:10060 !important}
+  #lbMeta,.lb-actions,#lb .wm-badge{display:none !important}
   .lb-close{margin-top:12px;display:block;margin-left:auto;margin-right:auto;background:var(--yellow);color:#0b1330;border:0;border-radius:8px;padding:10px 22px;font:inherit;font-weight:700;cursor:pointer}
   .lb-actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
   .lb-actions .lb-close{margin:0}
@@ -242,6 +247,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
 </div>
 
 <div id="lb" role="dialog" aria-modal="true">
+  <button type="button" class="lb-x" id="lbX" aria-label="Close photo">&times;</button>
   <div class="lb-wrap" id="lbWrap">
     <span class="lb-count" id="lbCount"></span>
     <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Previous photo">&#8249;</button>
@@ -340,7 +346,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     lbImg.style.transform = '';
   }
   document.getElementById('lbClose').addEventListener('click', closeLb);
-  lb.addEventListener('click', (e) => { if (e.target === lb) closeLb(); });
+  document.getElementById('lbX')?.addEventListener('click', (e) => { e.stopPropagation(); closeLb(); });
+  lb.addEventListener('click', (e) => { if (e.target === lb || e.target === document.getElementById('lbWrap')) closeLb(); });
   let currentLbPhoto = { src: '', caption: '', headline: '', narrative: '' };
   async function shareToSocial(platform, photoObj){
     const title = photoObj.headline || 'COBL x Street 11 Basketball';
@@ -460,7 +467,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   if (lbWrap) {
     let sx = 0, sy = 0, dx = 0, swiping = false;
     lbWrap.addEventListener('touchstart', (e) => {
-      if (e.touches.length !== 1 || lbWrap.classList.contains('is-zoomed')) {
+      if (e.touches.length !== 1 || lbWrap.classList.contains('is-zoomed') || (e.target && e.target.closest && e.target.closest('button'))) {
         swiping = false;
         lbImg.style.transform = '';
         return;
