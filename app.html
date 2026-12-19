@@ -249,6 +249,22 @@
     z-index: 120;
   }
   #coblMoreMenu.open { display: flex; }
+  #coblMoreMenu a.active { background: rgba(255,214,10,0.16); color: #ffd60a; }
+  #coblMorePane {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: var(--bg);
+    display: none;
+  }
+  #coblMorePane.open { display: block; }
+  #coblMorePane iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: var(--bg);
+  }
   #coblMoreMenu a {
     display: flex;
     align-items: center;
@@ -425,10 +441,10 @@
     <div class="cobl-more-wrap">
       <button type="button" id="coblMoreBtn" aria-expanded="false" aria-haspopup="true">More &#9662;</button>
       <div id="coblMoreMenu" role="menu">
-        <a href="results.html" role="menuitem">Results <span>&#8250;</span></a>
-        <a href="season.html" role="menuitem">Season <span>&#8250;</span></a>
-        <a href="gallery.html" role="menuitem">Gallery <span>&#8250;</span></a>
-        <a href="mvp.html" role="menuitem">MVP Race <span>&#8250;</span></a>
+        <a href="results.html" data-more="results.html" data-title="RESULTS" role="menuitem">Results <span>&#8250;</span></a>
+        <a href="season.html" data-more="season.html" data-title="SEASON" role="menuitem">Season <span>&#8250;</span></a>
+        <a href="gallery.html" data-more="gallery.html" data-title="GALLERY" role="menuitem">Gallery <span>&#8250;</span></a>
+        <a href="mvp.html" data-more="mvp.html" data-title="MVP RACE" role="menuitem">MVP Race <span>&#8250;</span></a>
       </div>
     </div>
   </div>
@@ -441,6 +457,9 @@
       <div class="cobl-pane"><iframe id="pane-2" title="Players" data-src="players.html?embed=1"></iframe></div>
       <div class="cobl-pane"><iframe id="pane-3" title="Teams" data-src="teams.html?embed=1"></iframe></div>
       <div class="cobl-pane"><iframe id="pane-4" title="Standings" data-src="standings.html?embed=1"></iframe></div>
+    </div>
+    <div id="coblMorePane" aria-hidden="true">
+      <iframe id="moreFrame" title="More Page"></iframe>
     </div>
   </div>
 
@@ -480,14 +499,14 @@
         </span>
         <input type="checkbox" id="coblNotifToggle" style="width:18px;height:18px;accent-color:#facc15;">
       </label>
-      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.28 &middot; Persistent Shell</div>
+      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.29 &middot; Persistent Shell</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = 'v1.0.28';
+  const APP_VERSION = 'v1.0.29';
   const LS_NOTIF_KEY = 'cobl_alerts_enabled';
   const TAB_FILES = ['index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html'];
   const TAB_SLUGS = ['home', 'schedule', 'players', 'teams', 'standings'];
@@ -510,11 +529,83 @@
   }
   const FILE_TO_TAB = {
     '': 0, 'index.html': 0,
-    'schedule.html': 1, 'results.html': 1,
+    'schedule.html': 1,
     'players.html': 2,
     'teams.html': 3,
     'standings.html': 4
   };
+  const MORE_TITLES = {
+    'results.html': 'RESULTS',
+    'season.html': 'SEASON',
+    'gallery.html': 'GALLERY',
+    'mvp.html': 'MVP RACE',
+    'boxscore.html': 'BOX SCORE'
+  };
+  const morePane = document.getElementById('coblMorePane');
+  const moreFrame = document.getElementById('moreFrame');
+  let activeMore = null;
+  let lastMoreScroll = 0;
+
+  function closeMoreMenu() {
+    if (moreMenu) { moreMenu.classList.remove('open'); }
+    if (moreBtn) { moreBtn.setAttribute('aria-expanded', 'false'); }
+  }
+
+  function closeMorePane() {
+    activeMore = null;
+    if (morePane) {
+      morePane.classList.remove('open');
+      morePane.setAttribute('aria-hidden', 'true');
+    }
+    if (moreMenu) {
+      moreMenu.querySelectorAll('a[data-more]').forEach((a) => a.classList.remove('active'));
+    }
+  }
+
+  function openMorePage(file, fullHref, titleOverride) {
+    const cleanFile = String(file || '').split('/').pop().split('?')[0].split('#')[0].toLowerCase();
+    const title = titleOverride || MORE_TITLES[cleanFile] || 'COBL';
+    let targetUrl = fullHref || cleanFile;
+    try {
+      const u = new URL(targetUrl, location.href);
+      u.searchParams.set('embed', '1');
+      targetUrl = u.pathname + u.search + u.hash;
+    } catch (_) {
+      targetUrl = cleanFile + (cleanFile.includes('?') ? '&' : '?') + 'embed=1';
+    }
+    if (moreFrame && moreFrame.getAttribute('src') !== targetUrl) {
+      moreFrame.setAttribute('src', targetUrl);
+    }
+    activeMore = cleanFile;
+    lastMoreScroll = 0;
+    if (morePane) {
+      morePane.classList.add('open');
+      morePane.setAttribute('aria-hidden', 'false');
+    }
+    if (slimTitleEl) slimTitleEl.textContent = title;
+    tabBtns.forEach((b) => b.classList.remove('active'));
+    if (moreMenu) {
+      moreMenu.querySelectorAll('a[data-more]').forEach((a) => {
+        a.classList.toggle('active', a.dataset.more === cleanFile);
+      });
+    }
+    closeMoreMenu();
+    pinBottomVisible(1200);
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('tab', cleanFile.replace(/\.html$/i, ''));
+      history.replaceState({ more: cleanFile }, '', u.pathname + u.search);
+    } catch (_) {}
+  }
+
+  if (moreMenu) {
+    moreMenu.querySelectorAll('a[data-more]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        openMorePage(a.dataset.more, a.getAttribute('href'), a.dataset.title);
+      });
+    });
+  }
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -552,12 +643,13 @@
 
   function switchTab(idx, pushHistory) {
     if (idx < 0 || idx >= TAB_FILES.length) return;
+    closeMorePane();
     ensureLoaded(idx);
     activeIdx = idx;
     track.style.transform = `translate3d(-${idx * 20}%, 0, 0)`;
     tabBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.tab) === idx));
     if (slimTitleEl && TAB_TITLES[idx]) slimTitleEl.textContent = TAB_TITLES[idx];
-    if (moreMenu) { moreMenu.classList.remove('open'); if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false'); }
+    closeMoreMenu();
     pinBottomVisible(1200);
     if (pushHistory !== false) {
       try {
@@ -577,7 +669,11 @@
   try {
     const tParam = (new URLSearchParams(location.search).get('tab') || '').toLowerCase();
     const tIdx = TAB_SLUGS.indexOf(tParam);
-    if (tIdx > 0) switchTab(tIdx, false);
+    if (tIdx > 0) {
+      switchTab(tIdx, false);
+    } else if (['results', 'season', 'gallery', 'mvp'].includes(tParam)) {
+      openMorePage(tParam + '.html', tParam + '.html');
+    }
   } catch (_) {}
 
   // Lazy-preload remaining tabs in background after Home settles so switching is instant
@@ -590,27 +686,30 @@
   window.addEventListener('message', (e) => {
     if (e.origin !== location.origin || !e.data) return;
     if (e.data.type === 'cobl-scroll') {
+      const isFromMore = moreFrame && moreFrame.contentWindow === e.source && activeMore;
       const fromIdx = panes.findIndex((p) => p && p.contentWindow === e.source);
-      if (fromIdx !== activeIdx) return;
+      if (!isFromMore && (activeMore || fromIdx !== activeIdx)) return;
       const curY = Number(e.data.y || 0);
-      const prevY = lastScrollByTab[fromIdx] || 0;
+      const prevY = isFromMore ? lastMoreScroll : (lastScrollByTab[fromIdx] || 0);
       if (Date.now() < keepVisibleUntil || curY <= 60) {
         bottomBar.classList.remove('cobl-nav-hidden');
-        lastScrollByTab[fromIdx] = curY;
+        if (isFromMore) lastMoreScroll = curY; else lastScrollByTab[fromIdx] = curY;
         return;
       }
       bottomBar.classList.remove('cobl-nav-locked');
       if (curY - prevY > 8) {
         bottomBar.classList.add('cobl-nav-hidden');
-        lastScrollByTab[fromIdx] = curY;
+        if (isFromMore) lastMoreScroll = curY; else lastScrollByTab[fromIdx] = curY;
       } else if (curY - prevY < -6) {
         bottomBar.classList.remove('cobl-nav-hidden');
-        lastScrollByTab[fromIdx] = curY;
+        if (isFromMore) lastMoreScroll = curY; else lastScrollByTab[fromIdx] = curY;
       }
     } else if (e.data.type === 'cobl-nav') {
       const file = String(e.data.file || '').split('/').pop().split('?')[0].split('#')[0].toLowerCase();
       if (Object.prototype.hasOwnProperty.call(FILE_TO_TAB, file)) {
         switchTab(FILE_TO_TAB[file], true);
+      } else if (Object.prototype.hasOwnProperty.call(MORE_TITLES, file)) {
+        openMorePage(file, e.data.href);
       } else if (e.data.href) {
         location.href = e.data.href;
       }
@@ -704,6 +803,19 @@
   } catch (_) {}
   document.getElementById('coblSsPrev').addEventListener('click', () => ssTrack.scrollBy({ left: -340, behavior: 'smooth' }));
   document.getElementById('coblSsNext').addEventListener('click', () => ssTrack.scrollBy({ left: 340, behavior: 'smooth' }));
+  ssTrack.addEventListener('click', (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('a.cobl-ss-card[href]') : null;
+    if (!a) return;
+    const href = a.getAttribute('href') || '';
+    const file = href.split('/').pop().split('?')[0].split('#')[0].toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(FILE_TO_TAB, file)) {
+      e.preventDefault();
+      switchTab(FILE_TO_TAB[file], true);
+    } else if (Object.prototype.hasOwnProperty.call(MORE_TITLES, file)) {
+      e.preventDefault();
+      openMorePage(file, href);
+    }
+  });
 
   let latestItems = [];
   const renderItems = (items) => {
