@@ -9,6 +9,54 @@
 (function () {
   if (typeof window === 'undefined') return;
 
+  const isEmbedShell = (() => {
+    try {
+      return new URLSearchParams(location.search).get('embed') === '1' && window.self !== window.top;
+    } catch (_) {
+      return false;
+    }
+  })();
+  if (isEmbedShell) {
+    document.documentElement.classList.add('cobl-embedded');
+    const embStyle = document.createElement('style');
+    embStyle.textContent = `
+      html.cobl-embedded body { padding-top: 0px !important; padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+      html.cobl-embedded #coblScoreStrip,
+      html.cobl-embedded #coblBottomTabs,
+      html.cobl-embedded #coblFloatingInstall { display: none !important; }
+    `;
+    (document.head || document.documentElement).appendChild(embStyle);
+
+    // Forward scroll position to parent app.html so its glass bottom pill auto-hides smoothly
+    let embTick = false;
+    const sendScroll = () => {
+      embTick = false;
+      const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0);
+      try { window.parent.postMessage({ type: 'cobl-scroll', y }, location.origin); } catch (_) {}
+    };
+    window.addEventListener('scroll', () => {
+      if (!embTick) { embTick = true; requestAnimationFrame(sendScroll); }
+    }, { passive: true });
+
+    // Delegate main tab clicks to parent app.html for true 60fps side-by-side slide
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const a = e.target && e.target.closest ? e.target.closest('nav a[href]') : null;
+      if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+      const href = a.getAttribute('href') || '';
+      if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+      try {
+        const u = new URL(href, location.href);
+        if (u.origin !== location.origin) return;
+        const file = (u.pathname.split('/').pop() || 'index.html').toLowerCase();
+        if (['', 'index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html'].includes(file)) {
+          e.preventDefault();
+          window.parent.postMessage({ type: 'cobl-nav', file, href: u.href }, location.origin);
+        }
+      } catch (_) {}
+    }, true);
+  }
+
   const REPORT_URL = './data/league-report.json';
   const LS_NOTIF_KEY = 'cobl_alerts_enabled';
   const LS_LAST_REPORT_KEY = 'cobl_last_report_ts';
@@ -30,7 +78,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.26';
+  const APP_VERSION = 'v1.0.27';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -606,6 +654,7 @@
   document.head.appendChild(style);
 
   function mountBottomTabs() {
+    if (isEmbedShell) return;
     if (document.getElementById('coblBottomTabs')) return;
     const path = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
     const tabs = [
@@ -1089,6 +1138,7 @@
 
   // 5. ESPN-Style Live & Recent Scoreboard Strip (All Pages)
   function initScoreboardStrip() {
+    if (isEmbedShell) return;
     if (document.getElementById('coblScoreStrip')) return;
     if (/\/(livestats|display|controller|scoreboard-overlay)\.html$/i.test(location.pathname)) return;
     const RTDB = 'https://cobl-street11-default-rtdb.asia-southeast1.firebasedatabase.app';
