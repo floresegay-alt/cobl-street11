@@ -30,7 +30,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.7';
+  const APP_VERSION = 'v1.0.23';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -262,7 +262,8 @@
     }
     nav { transform: translate3d(0, 0, 0); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
     @media (max-width: 900px) {
-      nav { padding: 10px 0 !important; margin-bottom: 18px !important; gap: 8px !important; flex-wrap: wrap !important; }
+      nav { margin-top: 0px !important; padding: 10px 0 !important; margin-bottom: 18px !important; gap: 8px !important; flex-wrap: wrap !important; }
+      body > .wrap, body > section.wrap { margin-top: 8px !important; padding-top: 0px !important; }
       nav .nav-links {
         width: 100% !important;
         flex-wrap: nowrap !important;
@@ -711,7 +712,7 @@
           <input type="checkbox" id="coblNotifToggle" ${enabled ? 'checked' : ''} style="width:18px;height:18px;accent-color:#facc15;">
         </label>
         ${!isStandalone ? '<button type="button" id="coblModalInstall" style="width:100%;padding:10px;border:none;border-radius:10px;background:#facc15;color:#06116b;font-weight:800;cursor:pointer;margin-bottom:8px;">Install COBL App</button>' : ''}
-        <button type="button" id="coblCheckUpdateBtn" style="width:100%;padding:9px;border:1px solid rgba(250,204,21,0.5);border-radius:10px;background:rgba(250,204,21,0.12);color:#facc15;font-weight:800;cursor:pointer;margin-bottom:10px;font-size:13px;">Check for League News Updates</button><div id="coblUpdateStatus" style="font-size:11px;color:#94a3b8;text-align:center;">COBLxStreet 11 Basketball &middot; v1.0.3 &middot; Offline &amp; Auto-Sync Ready</div>
+        <button type="button" id="coblCheckUpdateBtn" style="width:100%;padding:9px;border:1px solid rgba(250,204,21,0.5);border-radius:10px;background:rgba(250,204,21,0.12);color:#facc15;font-weight:800;cursor:pointer;margin-bottom:10px;font-size:13px;">Check for League News Updates</button><div id="coblUpdateStatus" style="font-size:11px;color:#94a3b8;text-align:center;">COBLxStreet 11 Basketball &middot; ${APP_VERSION} &middot; Offline &amp; Auto-Sync Ready</div>
       </div>
     `;
     document.body.appendChild(modal);
