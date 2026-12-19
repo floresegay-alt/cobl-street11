@@ -113,14 +113,42 @@
   const style = document.createElement('style');
   style.textContent = `
     @view-transition { navigation: auto; }
-    ::view-transition-old(root) { animation: cobl-vt-out 0.16s ease forwards; }
-    ::view-transition-new(root) { animation: cobl-vt-in 0.2s ease forwards; }
-    @keyframes cobl-vt-out { from { opacity: 1; } to { opacity: 0; } }
+    ::view-transition-group(root) { animation-duration: 0.18s; }
+    ::view-transition-old(root) { animation: none; opacity: 1; z-index: 1; }
+    ::view-transition-new(root) { animation: cobl-vt-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; z-index: 2; }
     @keyframes cobl-vt-in { from { opacity: 0; } to { opacity: 1; } }
     #coblBottomTabs { view-transition-name: cobl-bottom-tabs; }
+    ::view-transition-group(cobl-bottom-tabs),
+    ::view-transition-group(cobl-top-nav),
+    ::view-transition-group(cobl-scoreboard-strip) {
+      animation: none !important;
+      animation-duration: 0s !important;
+      z-index: 10000;
+    }
     ::view-transition-old(cobl-bottom-tabs),
-    ::view-transition-new(cobl-bottom-tabs) { animation: none; mix-blend-mode: normal; }
-    body.cobl-page-leaving { opacity: 0.72; transition: opacity 0.11s ease; }
+    ::view-transition-old(cobl-top-nav),
+    ::view-transition-old(cobl-scoreboard-strip) {
+      animation: none !important;
+      opacity: 0 !important;
+      mix-blend-mode: normal !important;
+    }
+    ::view-transition-new(cobl-bottom-tabs),
+    ::view-transition-new(cobl-top-nav),
+    ::view-transition-new(cobl-scoreboard-strip) {
+      animation: none !important;
+      opacity: 1 !important;
+      mix-blend-mode: normal !important;
+    }
+    body.cobl-page-leaving > :not(#coblBottomTabs):not(#coblScoreStrip):not(#coblFloatingInstall):not(nav) {
+      opacity: 0.78;
+      transition: opacity 0.12s ease;
+    }
+    body.cobl-page-leaving > #coblBottomTabs,
+    body.cobl-page-leaving > #coblScoreStrip,
+    body.cobl-page-leaving > nav {
+      opacity: 1 !important;
+      transition: none !important;
+    }
     @media (max-width: 900px) {
       body {
         padding-top: 0px !important;
@@ -296,8 +324,7 @@
       padding-top: env(safe-area-inset-top, 0px);
       z-index: 60;
     }
-    ::view-transition-old(cobl-scoreboard-strip),
-    ::view-transition-new(cobl-scoreboard-strip) { animation: none; mix-blend-mode: normal; }
+
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) #coblScoreStrip {
         background: #0b122b;
@@ -669,6 +696,8 @@
 
     window.addEventListener('pageshow', () => {
       document.body.classList.remove('cobl-page-leaving');
+      const bt = document.getElementById('coblBottomTabs');
+      if (bt) bt.classList.remove('cobl-nav-hidden');
     });
 
     const onIntent = (e) => {
@@ -679,6 +708,13 @@
     document.addEventListener('touchstart', onIntent, { capture: true, passive: true });
 
     const supportsCrossDocVT = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('view-transition-name', 'none') && 'onpagereveal' in window;
+    document.addEventListener('click', (e) => {
+      const a = e.target && e.target.closest ? e.target.closest('#coblBottomTabs a[href]') : null;
+      if (a) {
+        const bt = document.getElementById('coblBottomTabs');
+        if (bt) bt.classList.remove('cobl-nav-hidden');
+      }
+    }, true);
     if (!supportsCrossDocVT) {
       document.addEventListener('click', (e) => {
         if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
