@@ -172,6 +172,102 @@
     .cobl-ss-arrow { display: none; }
   }
 
+
+  /* 1b. Slim App Bar + More Menu (Mobile only — replaces duplicate top <nav> card) */
+  #coblSlimAppBar {
+    flex: 0 0 auto;
+    height: 46px;
+    background: #0b122b;
+    border-bottom: 1px solid #1f2a52;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    z-index: 48;
+    position: relative;
+  }
+  .cobl-slim-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .cobl-slim-logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fff;
+    border: 1.5px solid var(--yellow);
+    flex-shrink: 0;
+  }
+  .cobl-slim-title {
+    font-family: Anton, Impact, sans-serif;
+    font-size: 19px;
+    letter-spacing: 0.04em;
+    color: var(--yellow);
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cobl-more-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+  #coblMoreBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,214,10,0.45);
+    background: rgba(255,214,10,0.12);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #coblMoreBtn:active { background: rgba(255,214,10,0.22); }
+  #coblMoreMenu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 158px;
+    background: #0f172a;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 14px;
+    box-shadow: 0 16px 38px rgba(0,0,0,0.55);
+    padding: 6px;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 120;
+  }
+  #coblMoreMenu.open { display: flex; }
+  #coblMoreMenu a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-radius: 9px;
+    color: #f4f6ff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  #coblMoreMenu a:hover, #coblMoreMenu a:active {
+    background: rgba(255,214,10,0.14);
+    color: var(--yellow);
+  }
+  @media (min-width: 901px) {
+    #coblSlimAppBar { display: none; }
+  }
+
   /* 2. Facebook-Style Side-by-Side Sliding Viewport */
   #coblViewport {
     position: relative;
@@ -320,6 +416,23 @@
     </div>
   </div>
 
+  <!-- Slim App Bar + More Menu (Mobile) -->
+  <div id="coblSlimAppBar" role="banner">
+    <div class="cobl-slim-left">
+      <img class="cobl-slim-logo" src="./icons/icon-192.png" alt="COBL">
+      <span class="cobl-slim-title" id="coblSlimTitle">HOME</span>
+    </div>
+    <div class="cobl-more-wrap">
+      <button type="button" id="coblMoreBtn" aria-expanded="false" aria-haspopup="true">More &#9662;</button>
+      <div id="coblMoreMenu" role="menu">
+        <a href="results.html" role="menuitem">Results <span>&#8250;</span></a>
+        <a href="season.html" role="menuitem">Season <span>&#8250;</span></a>
+        <a href="gallery.html" role="menuitem">Gallery <span>&#8250;</span></a>
+        <a href="mvp.html" role="menuitem">MVP Race <span>&#8250;</span></a>
+      </div>
+    </div>
+  </div>
+
   <!-- Sliding Viewport Holding Real COBL Pages -->
   <div id="coblViewport">
     <div id="coblTrack">
@@ -367,17 +480,34 @@
         </span>
         <input type="checkbox" id="coblNotifToggle" style="width:18px;height:18px;accent-color:#facc15;">
       </label>
-      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.27 &middot; Persistent Shell</div>
+      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.28 &middot; Persistent Shell</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = 'v1.0.27';
+  const APP_VERSION = 'v1.0.28';
   const LS_NOTIF_KEY = 'cobl_alerts_enabled';
   const TAB_FILES = ['index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html'];
   const TAB_SLUGS = ['home', 'schedule', 'players', 'teams', 'standings'];
+  const TAB_TITLES = ['HOME', 'SCHEDULE', 'PLAYERS', 'TEAMS', 'STANDINGS'];
+  const slimTitleEl = document.getElementById('coblSlimTitle');
+  const moreBtn = document.getElementById('coblMoreBtn');
+  const moreMenu = document.getElementById('coblMoreMenu');
+  if (moreBtn && moreMenu) {
+    moreBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = moreMenu.classList.toggle('open');
+      moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', (e) => {
+      if (!moreMenu.contains(e.target) && e.target !== moreBtn) {
+        moreMenu.classList.remove('open');
+        moreBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
   const FILE_TO_TAB = {
     '': 0, 'index.html': 0,
     'schedule.html': 1, 'results.html': 1,
@@ -426,6 +556,8 @@
     activeIdx = idx;
     track.style.transform = `translate3d(-${idx * 20}%, 0, 0)`;
     tabBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.tab) === idx));
+    if (slimTitleEl && TAB_TITLES[idx]) slimTitleEl.textContent = TAB_TITLES[idx];
+    if (moreMenu) { moreMenu.classList.remove('open'); if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false'); }
     pinBottomVisible(1200);
     if (pushHistory !== false) {
       try {
