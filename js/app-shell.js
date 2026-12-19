@@ -14,6 +14,17 @@
   const LS_LAST_REPORT_KEY = 'cobl_last_report_ts';
   const LS_INSTALL_DISMISSED = 'cobl_install_dismissed_at';
 
+  // Apply saved Facebook-style nav slide direction immediately before first paint
+  const NAV_DIR_KEY = 'cobl_nav_dir';
+  let initialNavDir = '';
+  try {
+    const savedDir = sessionStorage.getItem(NAV_DIR_KEY);
+    if (savedDir === 'forward' || savedDir === 'back') {
+      initialNavDir = savedDir;
+      document.documentElement.dataset.coblDir = savedDir;
+    }
+  } catch (_) {}
+
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   let deferredInstallPrompt = null;
@@ -113,10 +124,41 @@
   const style = document.createElement('style');
   style.textContent = `
     @view-transition { navigation: auto; }
-    ::view-transition-group(root) { animation-duration: 0.18s; }
-    ::view-transition-old(root) { animation: none; opacity: 1; z-index: 1; }
-    ::view-transition-new(root) { animation: cobl-vt-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; z-index: 2; }
-    @keyframes cobl-vt-in { from { opacity: 0; } to { opacity: 1; } }
+    ::view-transition-group(root) { animation-duration: 0.26s; }
+    ::view-transition-old(root) {
+      animation: cobl-slide-out-left 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+      z-index: 1;
+      mix-blend-mode: normal !important;
+    }
+    ::view-transition-new(root) {
+      animation: cobl-slide-in-right 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+      z-index: 2;
+      mix-blend-mode: normal !important;
+    }
+    html[data-cobl-dir="back"]::view-transition-old(root) {
+      animation: cobl-slide-out-right 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+      z-index: 1;
+    }
+    html[data-cobl-dir="back"]::view-transition-new(root) {
+      animation: cobl-slide-in-left 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+      z-index: 2;
+    }
+    @keyframes cobl-slide-in-right {
+      from { transform: translate3d(100%, 0, 0); opacity: 0.96; }
+      to   { transform: translate3d(0, 0, 0); opacity: 1; }
+    }
+    @keyframes cobl-slide-out-left {
+      from { transform: translate3d(0, 0, 0); opacity: 1; }
+      to   { transform: translate3d(-28%, 0, 0); opacity: 0.65; }
+    }
+    @keyframes cobl-slide-in-left {
+      from { transform: translate3d(-100%, 0, 0); opacity: 0.96; }
+      to   { transform: translate3d(0, 0, 0); opacity: 1; }
+    }
+    @keyframes cobl-slide-out-right {
+      from { transform: translate3d(0, 0, 0); opacity: 1; }
+      to   { transform: translate3d(28%, 0, 0); opacity: 0.65; }
+    }
     #coblBottomTabs { view-transition-name: cobl-bottom-tabs; }
     ::view-transition-group(cobl-bottom-tabs),
     ::view-transition-group(cobl-top-nav),
@@ -139,15 +181,51 @@
       opacity: 1 !important;
       mix-blend-mode: normal !important;
     }
-    body.cobl-page-leaving > :not(#coblBottomTabs):not(#coblScoreStrip):not(#coblFloatingInstall):not(nav) {
-      opacity: 0.78;
-      transition: opacity 0.12s ease;
+    /* Fallback directional slide for browsers/PWAs without cross-document View Transitions */
+    html[data-cobl-dir="forward"] body.cobl-page-leaving > :not(#coblBottomTabs):not(#coblScoreStrip):not(#coblFloatingInstall):not(nav) {
+      transform: translate3d(-14%, 0, 0);
+      opacity: 0.72;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+    }
+    html[data-cobl-dir="back"] body.cobl-page-leaving > :not(#coblBottomTabs):not(#coblScoreStrip):not(#coblFloatingInstall):not(nav) {
+      transform: translate3d(14%, 0, 0);
+      opacity: 0.72;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+    }
+    html[data-cobl-dir="forward"] body.cobl-page-entering > :not(#coblBottomTabs):not(#coblScoreStrip):not(#coblFloatingInstall):not(nav) {
+      animation: cobl-fb-in-right 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    html[data-cobl-dir="back"] body.cobl-page-entering > :not(#coblBottomTabs):not(#coblScoreStrip):not(#coblFloatingInstall):not(nav) {
+      animation: cobl-fb-in-left 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes cobl-fb-in-right {
+      from { transform: translate3d(20%, 0, 0); opacity: 0.4; }
+      to   { transform: translate3d(0, 0, 0); opacity: 1; }
+    }
+    @keyframes cobl-fb-in-left {
+      from { transform: translate3d(-20%, 0, 0); opacity: 0.4; }
+      to   { transform: translate3d(0, 0, 0); opacity: 1; }
     }
     body.cobl-page-leaving > #coblBottomTabs,
     body.cobl-page-leaving > #coblScoreStrip,
-    body.cobl-page-leaving > nav {
+    body.cobl-page-leaving > nav,
+    body.cobl-page-entering > #coblBottomTabs,
+    body.cobl-page-entering > #coblScoreStrip,
+    body.cobl-page-entering > nav {
       opacity: 1 !important;
+      transform: translate3d(0, 0, 0) !important;
+      animation: none !important;
       transition: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-old(root),
+      ::view-transition-new(root),
+      html[data-cobl-dir] body.cobl-page-entering > *,
+      html[data-cobl-dir] body.cobl-page-leaving > * {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+      }
     }
     @media (max-width: 900px) {
       body {
@@ -252,13 +330,24 @@
       align-items: center !important;
       box-sizing: border-box !important;
       font-family: system-ui, -apple-system, sans-serif !important;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease !important;
+      transform: translate3d(0, 0, 0) !important;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      isolation: isolate;
+      contain: layout style;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease !important;
       will-change: transform, opacity;
     }
     #coblBottomTabs.cobl-nav-hidden {
-      transform: translateY(calc(100% + 28px)) !important;
+      transform: translate3d(0, calc(100% + 28px), 0) !important;
       opacity: 0 !important;
       pointer-events: none !important;
+    }
+    #coblBottomTabs.cobl-nav-locked {
+      transform: translate3d(0, 0, 0) !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      transition: none !important;
     }
     #coblBottomTabs a, #coblBottomTabs button {
       flex: 1 1 0 !important;
@@ -511,17 +600,56 @@
     document.body.appendChild(nav);
     document.getElementById('coblNotifTabBtn').addEventListener('click', openSettingsModal);
 
-    // Auto-hide bottom app nav bar when scrolling down, show when scrolling up
+    // Keep nav bar pinned & visible when touched, pressed, or right after switching pages
     let lastScrollY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
     let scrollTicking = false;
+    let isTouchingNav = false;
+    let navKeepVisibleUntil = Date.now() + 1800;
+
+    const pinNavVisible = (holdMs) => {
+      nav.classList.remove('cobl-nav-hidden');
+      nav.classList.add('cobl-nav-locked');
+      navKeepVisibleUntil = Math.max(navKeepVisibleUntil, Date.now() + (holdMs || 2200));
+    };
+    const releaseNavLock = () => {
+      isTouchingNav = false;
+      navKeepVisibleUntil = Math.max(navKeepVisibleUntil, Date.now() + 1600);
+      setTimeout(() => {
+        if (!isTouchingNav && Date.now() >= navKeepVisibleUntil - 100) {
+          nav.classList.remove('cobl-nav-locked');
+        }
+      }, 1700);
+    };
+    ['touchstart', 'pointerdown', 'mousedown', 'focusin'].forEach((evt) => {
+      nav.addEventListener(evt, () => {
+        isTouchingNav = true;
+        pinNavVisible(2500);
+      }, { passive: true });
+    });
+    ['touchend', 'touchcancel', 'pointerup', 'pointercancel', 'mouseup'].forEach((evt) => {
+      nav.addEventListener(evt, releaseNavLock, { passive: true });
+    });
+    nav.addEventListener('click', () => {
+      pinNavVisible(3000);
+    }, true);
+
+    // Also pin bottom nav when touching the top navigation bar
+    const topNavEl = document.querySelector('nav');
+    if (topNavEl) {
+      ['touchstart', 'pointerdown', 'click'].forEach((evt) => {
+        topNavEl.addEventListener(evt, () => pinNavVisible(2500), { passive: true });
+      });
+    }
+
     function updateNavOnScroll() {
       scrollTicking = false;
       const curY = Math.max(0, window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0);
-      if (curY <= 60) {
+      if (isTouchingNav || Date.now() < navKeepVisibleUntil || curY <= 60) {
         nav.classList.remove('cobl-nav-hidden');
         lastScrollY = curY;
         return;
       }
+      nav.classList.remove('cobl-nav-locked');
       const delta = curY - lastScrollY;
       if (delta > 8) {
         nav.classList.add('cobl-nav-hidden');
@@ -690,14 +818,74 @@
     } catch (_) {}
   }
 
+  const NAV_TAB_ORDER = {
+    '': 0,
+    'index.html': 0,
+    'schedule.html': 1,
+    'results.html': 1,
+    'players.html': 2,
+    'teams.html': 3,
+    'standings.html': 4,
+    'season.html': 5,
+    'gallery.html': 6,
+    'mvp.html': 7,
+    'boxscore.html': 8
+  };
+
+  function getNavIndex(pathname) {
+    const file = (String(pathname || '').split('/').pop() || 'index.html').toLowerCase();
+    return Object.prototype.hasOwnProperty.call(NAV_TAB_ORDER, file) ? NAV_TAB_ORDER[file] : -1;
+  }
+
+  function setNavDirection(dir) {
+    try { sessionStorage.setItem(NAV_DIR_KEY, dir); } catch (_) {}
+    document.documentElement.dataset.coblDir = dir;
+  }
+
+  function clearNavDirection() {
+    try { sessionStorage.removeItem(NAV_DIR_KEY); } catch (_) {}
+  }
+
   function initSmoothNavigation() {
     const topNav = document.querySelector('nav');
     if (topNav) topNav.style.viewTransitionName = 'cobl-top-nav';
 
+    const supportsCrossDocVT = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('view-transition-name', 'none') && 'onpagereveal' in window;
+
+    // Cross-document View Transition arrival hook
+    if (supportsCrossDocVT) {
+      window.addEventListener('pagereveal', () => {
+        try {
+          const dir = sessionStorage.getItem(NAV_DIR_KEY);
+          if (dir === 'forward' || dir === 'back') {
+            document.documentElement.dataset.coblDir = dir;
+          }
+        } catch (_) {}
+        const bt = document.getElementById('coblBottomTabs');
+        if (bt) {
+          bt.classList.remove('cobl-nav-hidden');
+          bt.classList.add('cobl-nav-locked');
+          setTimeout(() => bt.classList.remove('cobl-nav-locked'), 1200);
+        }
+        setTimeout(clearNavDirection, 400);
+      });
+    } else if (initialNavDir) {
+      // Fallback smooth slide-in from left/right on arrival (nav stays completely still)
+      document.body.classList.add('cobl-page-entering');
+      clearNavDirection();
+      setTimeout(() => {
+        document.body.classList.remove('cobl-page-entering');
+      }, 320);
+    }
+
     window.addEventListener('pageshow', () => {
       document.body.classList.remove('cobl-page-leaving');
       const bt = document.getElementById('coblBottomTabs');
-      if (bt) bt.classList.remove('cobl-nav-hidden');
+      if (bt) {
+        bt.classList.remove('cobl-nav-hidden');
+        bt.classList.add('cobl-nav-locked');
+        setTimeout(() => bt.classList.remove('cobl-nav-locked'), 1200);
+      }
     });
 
     const onIntent = (e) => {
@@ -707,29 +895,35 @@
     document.addEventListener('pointerenter', onIntent, { capture: true, passive: true });
     document.addEventListener('touchstart', onIntent, { capture: true, passive: true });
 
-    const supportsCrossDocVT = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('view-transition-name', 'none') && 'onpagereveal' in window;
+    // Compute Facebook-style directional left/right transition on any nav link tap
     document.addEventListener('click', (e) => {
-      const a = e.target && e.target.closest ? e.target.closest('#coblBottomTabs a[href]') : null;
-      if (a) {
-        const bt = document.getElementById('coblBottomTabs');
-        if (bt) bt.classList.remove('cobl-nav-hidden');
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const a = e.target && e.target.closest ? e.target.closest('nav a[href], #coblBottomTabs a[href]') : null;
+      if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+      const href = a.getAttribute('href') || '';
+      if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+
+      const bt = document.getElementById('coblBottomTabs');
+      if (bt) {
+        bt.classList.remove('cobl-nav-hidden');
+        bt.classList.add('cobl-nav-locked');
       }
-    }, true);
-    if (!supportsCrossDocVT) {
-      document.addEventListener('click', (e) => {
-        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-        const a = e.target && e.target.closest ? e.target.closest('nav a[href], #coblBottomTabs a[href]') : null;
-        if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
-        const href = a.getAttribute('href') || '';
-        if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
-        try {
-          const u = new URL(href, location.href);
-          if (u.origin === location.origin && u.pathname !== location.pathname) {
+
+      try {
+        const u = new URL(href, location.href);
+        if (u.origin === location.origin && u.pathname !== location.pathname) {
+          const curIdx = getNavIndex(location.pathname);
+          const nextIdx = getNavIndex(u.pathname);
+          const dir = (curIdx !== -1 && nextIdx !== -1)
+            ? (nextIdx >= curIdx ? 'forward' : 'back')
+            : 'forward';
+          setNavDirection(dir);
+          if (!supportsCrossDocVT) {
             document.body.classList.add('cobl-page-leaving');
           }
-        } catch (_) {}
-      });
-    }
+        }
+      } catch (_) {}
+    }, true);
 
     setTimeout(() => {
       ['index.html', 'schedule.html', 'teams.html', 'standings.html', 'players.html', 'results.html'].forEach(prefetchDoc);
