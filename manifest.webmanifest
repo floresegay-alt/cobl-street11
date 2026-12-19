@@ -2,7 +2,7 @@
   "name": "COBLxStreet 11 Basketball",
   "short_name": "COBLxStreet 11",
   "description": "Official COBL x Street 11 Season 3 league news, standings, teams, players, and game schedules.",
-  "start_url": "./index.html",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
