@@ -30,7 +30,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.24';
+  const APP_VERSION = 'v1.0.25';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -350,15 +350,21 @@
       backface-visibility: hidden;
       isolation: isolate;
       contain: layout style;
-      transition: none !important;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease !important;
+      will-change: transform, opacity;
     }
     body.cobl-page-leaving #coblBottomTabs,
     body.cobl-page-entering #coblBottomTabs {
       background: rgba(30, 31, 34, 0.90) !important;
       backdrop-filter: blur(18px) saturate(160%) !important;
       -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+      transition: none !important;
     }
-    #coblBottomTabs.cobl-nav-hidden,
+    #coblBottomTabs.cobl-nav-hidden {
+      transform: translate3d(0, calc(100% + 28px), 0) !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
     #coblBottomTabs.cobl-nav-locked {
       transform: translate3d(0, 0, 0) !important;
       opacity: 1 !important;
@@ -617,9 +623,69 @@
     document.body.appendChild(nav);
     document.getElementById('coblNotifTabBtn').addEventListener('click', openSettingsModal);
 
-    // Always keep bottom app nav bar consistently visible (no scroll auto-hide or flicker)
-    nav.classList.remove('cobl-nav-hidden');
-    nav.classList.add('cobl-nav-locked');
+    // Hide bottom nav on scroll (thumb swipe up / reading down); show on swipe down or near top.
+    // Keep strictly pinned visible while touching/clicking the nav bar or right after switching pages.
+    let lastScrollY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+    let scrollTicking = false;
+    let isTouchingNav = false;
+    let navKeepVisibleUntil = Date.now() + 1800;
+
+    const pinNavVisible = (holdMs) => {
+      nav.classList.remove('cobl-nav-hidden');
+      nav.classList.add('cobl-nav-locked');
+      navKeepVisibleUntil = Math.max(navKeepVisibleUntil, Date.now() + (holdMs || 2200));
+    };
+    const releaseNavLock = () => {
+      isTouchingNav = false;
+      navKeepVisibleUntil = Math.max(navKeepVisibleUntil, Date.now() + 1400);
+      setTimeout(() => {
+        if (!isTouchingNav && Date.now() >= navKeepVisibleUntil - 100) {
+          nav.classList.remove('cobl-nav-locked');
+        }
+      }, 1500);
+    };
+    ['touchstart', 'pointerdown', 'mousedown', 'focusin'].forEach((evt) => {
+      nav.addEventListener(evt, () => {
+        isTouchingNav = true;
+        pinNavVisible(2500);
+      }, { passive: true });
+    });
+    ['touchend', 'touchcancel', 'pointerup', 'pointercancel', 'mouseup'].forEach((evt) => {
+      nav.addEventListener(evt, releaseNavLock, { passive: true });
+    });
+    nav.addEventListener('click', () => pinNavVisible(3000), true);
+
+    const topNavEl = document.querySelector('nav');
+    if (topNavEl) {
+      ['touchstart', 'pointerdown', 'click'].forEach((evt) => {
+        topNavEl.addEventListener(evt, () => pinNavVisible(2500), { passive: true });
+      });
+    }
+
+    function updateNavOnScroll() {
+      scrollTicking = false;
+      const curY = Math.max(0, window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0);
+      if (isTouchingNav || Date.now() < navKeepVisibleUntil || curY <= 60) {
+        nav.classList.remove('cobl-nav-hidden');
+        lastScrollY = curY;
+        return;
+      }
+      nav.classList.remove('cobl-nav-locked');
+      const delta = curY - lastScrollY;
+      if (delta > 8) {
+        nav.classList.add('cobl-nav-hidden');
+        lastScrollY = curY;
+      } else if (delta < -6) {
+        nav.classList.remove('cobl-nav-hidden');
+        lastScrollY = curY;
+      }
+    }
+    window.addEventListener('scroll', () => {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(updateNavOnScroll);
+      }
+    }, { passive: true });
   }
 
   // 3. Install App Prompt (Android Chrome + iOS Safari instructions)
