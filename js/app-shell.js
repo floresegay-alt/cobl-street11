@@ -46,7 +46,7 @@
     // Delegate main tab clicks to parent app.html for true 60fps side-by-side slide
     document.addEventListener('click', (e) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      const a = e.target && e.target.closest ? e.target.closest('nav a[href]') : null;
+      const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
       if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
       const href = a.getAttribute('href') || '';
       if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
@@ -54,7 +54,7 @@
         const u = new URL(href, location.href);
         if (u.origin !== location.origin) return;
         const file = (u.pathname.split('/').pop() || 'index.html').toLowerCase();
-        if (['', 'index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html'].includes(file)) {
+        if (['', 'index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html', 'results.html', 'season.html', 'gallery.html', 'mvp.html', 'boxscore.html'].includes(file)) {
           e.preventDefault();
           window.parent.postMessage({ type: 'cobl-nav', file, href: u.href }, location.origin);
         }
@@ -83,7 +83,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.28';
+  const APP_VERSION = 'v1.0.29';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
