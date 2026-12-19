@@ -53,11 +53,12 @@
   .pcard .links a:hover{text-decoration:underline}
 
   /* Cinematic Lightbox */
-  #lb{border:0;padding:0;background:transparent;max-width:95vw;max-height:95vh}
-  #lb::backdrop{background:rgba(5,8,20,0.92)}
-  .lb-wrap{position:relative;display:inline-block;border-radius:12px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.6)}
-  .lb-wrap img{display:block;max-width:92vw;max-height:84vh;filter:contrast(1.14) saturate(1.16) brightness(1.03)}
-  .lb-wrap:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,transparent 58%,rgba(5,8,20,0.35) 100%);pointer-events:none}
+  #lb{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh;overflow:auto;-webkit-overflow-scrolling:touch}
+  #lb::backdrop{background:rgba(5,8,20,0.94)}
+  body.lb-open .pcard,body.lb-open .card,body.lb-open nav,body.lb-open .cap-outside{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+  .lb-wrap{position:relative;display:inline-block;max-width:94vw;max-height:82vh;border-radius:12px;overflow:auto;-webkit-overflow-scrolling:touch;background:#050814;box-shadow:0 20px 50px rgba(0,0,0,0.6)}
+  .lb-wrap img{display:block;max-width:92vw;max-height:80vh;width:auto;height:auto;object-fit:contain;margin:0 auto;cursor:zoom-in}
+  .lb-wrap.is-zoomed img{max-width:none !important;max-height:none !important;width:190vw;height:auto;cursor:zoom-out}
   .lb-close{margin-top:12px;display:block;margin-left:auto;margin-right:auto;background:var(--yellow);color:#0b1330;border:0;border-radius:8px;padding:10px 22px;font:inherit;font-weight:700;cursor:pointer}
   .lb-actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
   .lb-actions .lb-close{margin:0}
@@ -89,9 +90,9 @@
   .gal-hl{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;letter-spacing:.02em;text-transform:uppercase;color:var(--text);line-height:1.18;margin-bottom:5px}
   .cap-text{font-size:14px;font-weight:600;color:var(--text);line-height:1.45;opacity:0.92}
   .gal-narr{font-size:13px;color:var(--muted);line-height:1.55;margin-top:8px;padding-left:10px;border-left:3px solid var(--yellow)}
-  .lb-wrap{touch-action:pan-y;user-select:none}
-  .lb-wrap img{transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .18s ease}
-  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.25);background:rgba(5,8,20,0.65);color:#fff;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation;backdrop-filter:blur(6px)}
+  .lb-wrap{touch-action:pan-x pan-y pinch-zoom;user-select:none}
+  .lb-wrap img{transition:opacity .18s ease}
+  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.25);background:rgba(5,8,20,0.78);color:#fff;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
   .lb-nav:hover{background:rgba(250,204,21,0.9);color:#0b1330;border-color:#facc15}
   .lb-prev{left:10px}
   .lb-next{right:10px}
@@ -241,7 +242,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   <div class="lb-wrap" id="lbWrap">
     <span class="lb-count" id="lbCount"></span>
     <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Previous photo">&#8249;</button>
-    <img id="lbImg" alt="">
+    <img id="lbImg" alt="" decoding="async">
     <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Next photo">&#8250;</button>
     <span class="wm-badge">COBL<span class="wx">x</span>Street 11 Basketball</span>
   </div>
@@ -249,6 +250,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   <div class="lb-actions">
     <button type="button" class="lb-share-fb" id="lbShareFb">Share to Facebook</button>
     <button type="button" class="lb-share-ig" id="lbShareIg">Share to Instagram</button>
+    <button type="button" class="lb-dl" id="lbZoomBtn">Zoom</button>
     <a id="lbDownload" class="lb-dl" href="#" download="cobl-action-photo.jpg">Download HD</a>
     <button type="button" class="lb-close" id="lbClose">Close</button>
   </div>
@@ -375,8 +377,12 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     lbIndex = ((idx % lbItems.length) + lbItems.length) % lbItems.length;
     const item = lbItems[lbIndex];
     currentLbPhoto = item;
+    const _lbW = document.getElementById('lbWrap');
+    if (_lbW) { _lbW.classList.remove('is-zoomed'); _lbW.scrollTop = 0; _lbW.scrollLeft = 0; }
+    const _lbZ = document.getElementById('lbZoomBtn');
+    if (_lbZ) _lbZ.textContent = 'Zoom';
     lbImg.style.transition = 'none';
-    lbImg.style.transform = 'translateX(0)';
+    lbImg.style.transform = '';
     lbImg.src = item.src;
     lbImg.alt = item.alt || item.caption || '';
     const cnt = document.getElementById('lbCount');
@@ -403,12 +409,14 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   window.openLightboxAt = function(idx){
     if (!lbItems.length) return;
     renderLbAt(idx);
+    document.body.classList.add('lb-open');
     if (!lb.open) lb.showModal();
   };
 
   window.openLightbox = function(src, alt, headline, narrative){
     lbItems = [{ src, alt: alt || '', caption: alt || '', headline: headline || '', narrative: narrative || '' }];
     renderLbAt(0);
+    document.body.classList.add('lb-open');
     if (!lb.open) lb.showModal();
   };
 
@@ -422,10 +430,30 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
 
   // Touch sideways swipe on Lightbox
   const lbWrap = document.getElementById('lbWrap');
+  const lbZoomBtn = document.getElementById('lbZoomBtn');
+  function toggleLbZoom(){
+    if (!lbWrap) return;
+    const zoomed = lbWrap.classList.toggle('is-zoomed');
+    if (lbZoomBtn) lbZoomBtn.textContent = zoomed ? 'Fit' : 'Zoom';
+    if (!zoomed) { lbWrap.scrollTop = 0; lbWrap.scrollLeft = 0; }
+    lbImg.style.transform = '';
+  }
+  lbZoomBtn?.addEventListener('click', (e) => { e.stopPropagation(); toggleLbZoom(); });
+  lbImg?.addEventListener('click', (e) => { e.stopPropagation(); toggleLbZoom(); });
+  lb.addEventListener('close', () => {
+    document.body.classList.remove('lb-open');
+    if (lbWrap) { lbWrap.classList.remove('is-zoomed'); lbWrap.scrollTop = 0; lbWrap.scrollLeft = 0; }
+    if (lbZoomBtn) lbZoomBtn.textContent = 'Zoom';
+    lbImg.style.transform = '';
+  });
   if (lbWrap) {
     let sx = 0, sy = 0, dx = 0, swiping = false;
     lbWrap.addEventListener('touchstart', (e) => {
-      if (e.touches.length !== 1) return;
+      if (e.touches.length !== 1 || lbWrap.classList.contains('is-zoomed')) {
+        swiping = false;
+        lbImg.style.transform = '';
+        return;
+      }
       sx = e.touches[0].clientX;
       sy = e.touches[0].clientY;
       dx = 0;
@@ -433,25 +461,36 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
       lbImg.style.transition = 'none';
     }, { passive: true });
     lbWrap.addEventListener('touchmove', (e) => {
-      if (!swiping || e.touches.length !== 1) return;
+      if (!swiping || e.touches.length !== 1 || lbWrap.classList.contains('is-zoomed')) {
+        swiping = false;
+        lbImg.style.transform = '';
+        return;
+      }
       dx = e.touches[0].clientX - sx;
       const dy = e.touches[0].clientY - sy;
-      if (Math.abs(dx) > Math.abs(dy)) {
-        lbImg.style.transform = `translateX(${dx * 0.6}px)`;
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
+        lbImg.style.transform = `translateX(${dx * 0.5}px)`;
       }
     }, { passive: true });
-    lbWrap.addEventListener('touchend', () => {
-      if (!swiping) return;
+    lbWrap.addEventListener('touchend', (e) => {
+      if (!swiping || lbWrap.classList.contains('is-zoomed')) {
+        swiping = false;
+        return;
+      }
       swiping = false;
       lbImg.style.transition = 'transform .22s cubic-bezier(.22,1,.36,1)';
-      if (dx < -45) {
+      if (dx < -55) {
         renderLbAt(lbIndex + 1);
-      } else if (dx > 45) {
+      } else if (dx > 55) {
         renderLbAt(lbIndex - 1);
       } else {
-        lbImg.style.transform = 'translateX(0)';
+        lbImg.style.transform = '';
       }
     });
+    lbWrap.addEventListener('touchcancel', () => {
+      swiping = false;
+      lbImg.style.transform = '';
+    }, { passive: true });
   }
 
   function parseFsVal(v){
