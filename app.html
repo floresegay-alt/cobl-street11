@@ -96,7 +96,7 @@
   .cobl-ss-track::-webkit-scrollbar { display: none; }
   .cobl-ss-card {
     flex: 0 0 auto;
-    min-width: 158px;
+    min-width: 205px;
     max-width: 186px;
     padding: 6px 11px;
     border-right: 1px solid rgba(128,140,175,0.22);
@@ -441,6 +441,7 @@
     <div class="cobl-more-wrap">
       <button type="button" id="coblMoreBtn" aria-expanded="false" aria-haspopup="true">More &#9662;</button>
       <div id="coblMoreMenu" role="menu">
+        <a href="index.html#news" data-jump="news" data-title="NEWS &amp; RECAPS" role="menuitem">League News &amp; Recaps <span>&#8250;</span></a>
         <a href="results.html" data-more="results.html" data-title="RESULTS" role="menuitem">Results <span>&#8250;</span></a>
         <a href="season.html" data-more="season.html" data-title="SEASON" role="menuitem">Season <span>&#8250;</span></a>
         <a href="gallery.html" data-more="gallery.html" data-title="GALLERY" role="menuitem">Gallery <span>&#8250;</span></a>
@@ -499,14 +500,14 @@
         </span>
         <input type="checkbox" id="coblNotifToggle" style="width:18px;height:18px;accent-color:#facc15;">
       </label>
-      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.29 &middot; Persistent Shell</div>
+      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.30 &middot; Persistent Shell</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = 'v1.0.29';
+  const APP_VERSION = 'v1.0.30';
   const LS_NOTIF_KEY = 'cobl_alerts_enabled';
   const TAB_FILES = ['index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html'];
   const TAB_SLUGS = ['home', 'schedule', 'players', 'teams', 'standings'];
@@ -558,7 +559,7 @@
       morePane.setAttribute('aria-hidden', 'true');
     }
     if (moreMenu) {
-      moreMenu.querySelectorAll('a[data-more]').forEach((a) => a.classList.remove('active'));
+      moreMenu.querySelectorAll('a[data-more], a[data-jump]').forEach((a) => a.classList.remove('active'));
     }
   }
 
@@ -598,11 +599,47 @@
     } catch (_) {}
   }
 
+  function jumpToNews() {
+    switchTab(0, false);
+    if (slimTitleEl) slimTitleEl.textContent = 'NEWS & RECAPS';
+    if (moreMenu) {
+      moreMenu.querySelectorAll('a[data-jump]').forEach((el) => el.classList.toggle('active', el.dataset.jump === 'news'));
+    }
+    const homeFrame = panes[0];
+    const scrollNews = () => {
+      try {
+        const doc = homeFrame && (homeFrame.contentDocument || (homeFrame.contentWindow && homeFrame.contentWindow.document));
+        const target = doc && doc.getElementById('news');
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    };
+    setTimeout(() => {
+      if (!scrollNews() && homeFrame) {
+        homeFrame.addEventListener('load', () => setTimeout(scrollNews, 120), { once: true });
+      }
+    }, 180);
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('tab', 'news');
+      history.replaceState({ jump: 'news' }, '', u.pathname + u.search);
+    } catch (_) {}
+  }
+
   if (moreMenu) {
     moreMenu.querySelectorAll('a[data-more]').forEach((a) => {
       a.addEventListener('click', (e) => {
         e.preventDefault();
         openMorePage(a.dataset.more, a.getAttribute('href'), a.dataset.title);
+      });
+    });
+    moreMenu.querySelectorAll('a[data-jump="news"]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        jumpToNews();
       });
     });
   }
@@ -671,6 +708,8 @@
     const tIdx = TAB_SLUGS.indexOf(tParam);
     if (tIdx > 0) {
       switchTab(tIdx, false);
+    } else if (tParam === 'news') {
+      jumpToNews();
     } else if (['results', 'season', 'gallery', 'mvp'].includes(tParam)) {
       openMorePage(tParam + '.html', tParam + '.html');
     }
