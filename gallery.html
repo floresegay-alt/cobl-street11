@@ -53,12 +53,15 @@
   .pcard .links a:hover{text-decoration:underline}
 
   /* Cinematic Lightbox */
-  #lb{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh;overflow:auto;-webkit-overflow-scrolling:touch}
-  #lb::backdrop{background:rgba(5,8,20,0.94)}
+  #lb{display:none;position:fixed;inset:0;z-index:10050;padding:12px 10px 80px;background:rgba(5,8,20,0.96);flex-direction:column;align-items:center;justify-content:center;overflow-y:auto;box-sizing:border-box}
+  #lb.open{display:flex}
+  body.lb-open{overflow:hidden !important}
+  body.lb-open .wrap{visibility:hidden}
   body.lb-open .pcard,body.lb-open .card,body.lb-open nav,body.lb-open .cap-outside{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-  .lb-wrap{position:relative;display:inline-block;max-width:94vw;max-height:82vh;border-radius:12px;overflow:auto;-webkit-overflow-scrolling:touch;background:#050814;box-shadow:0 20px 50px rgba(0,0,0,0.6)}
-  .lb-wrap img{display:block;max-width:92vw;max-height:80vh;width:auto;height:auto;object-fit:contain;margin:0 auto;cursor:zoom-in}
-  .lb-wrap.is-zoomed img{max-width:none !important;max-height:none !important;width:190vw;height:auto;cursor:zoom-out}
+  .lb-wrap{position:relative;display:block;width:100%;max-width:94vw;max-height:76vh;border-radius:12px;overflow:auto;-webkit-overflow-scrolling:touch;background:#050814;text-align:center}
+  .lb-wrap img{display:block;max-width:100%;max-height:74vh;width:auto;height:auto;object-fit:contain;margin:0 auto;cursor:zoom-in}
+  .lb-wrap.is-zoomed{text-align:left}
+  .lb-wrap.is-zoomed img{max-width:none !important;max-height:none !important;width:165%;height:auto;cursor:zoom-out}
   .lb-close{margin-top:12px;display:block;margin-left:auto;margin-right:auto;background:var(--yellow);color:#0b1330;border:0;border-radius:8px;padding:10px 22px;font:inherit;font-weight:700;cursor:pointer}
   .lb-actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
   .lb-actions .lb-close{margin:0}
@@ -238,7 +241,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   <div id="photoGrid" class="grid">Loading…</div>
 </div>
 
-<dialog id="lb">
+<div id="lb" role="dialog" aria-modal="true">
   <div class="lb-wrap" id="lbWrap">
     <span class="lb-count" id="lbCount"></span>
     <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Previous photo">&#8249;</button>
@@ -254,7 +257,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     <a id="lbDownload" class="lb-dl" href="#" download="cobl-action-photo.jpg">Download HD</a>
     <button type="button" class="lb-close" id="lbClose">Close</button>
   </div>
-</dialog>
+</div>
 
 <div id="galEditModal" style="display:none;position:fixed;inset:0;z-index:10060;background:rgba(2,6,23,0.82);align-items:center;justify-content:center;padding:16px;">
   <div style="width:100%;max-width:460px;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:14px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,0.6);">
@@ -322,8 +325,22 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   const lb = document.getElementById('lb');
   const lbImg = document.getElementById('lbImg');
   const lbDl = document.getElementById('lbDownload');
-  document.getElementById('lbClose').addEventListener('click', () => lb.close());
-  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+  function isLbOpen(){ return lb.classList.contains('open'); }
+  function openLb(){
+    document.body.classList.add('lb-open');
+    lb.classList.add('open');
+  }
+  function closeLb(){
+    lb.classList.remove('open');
+    document.body.classList.remove('lb-open');
+    const w = document.getElementById('lbWrap');
+    if (w) { w.classList.remove('is-zoomed'); w.scrollTop = 0; w.scrollLeft = 0; }
+    const z = document.getElementById('lbZoomBtn');
+    if (z) z.textContent = 'Zoom';
+    lbImg.style.transform = '';
+  }
+  document.getElementById('lbClose').addEventListener('click', closeLb);
+  lb.addEventListener('click', (e) => { if (e.target === lb) closeLb(); });
   let currentLbPhoto = { src: '', caption: '', headline: '', narrative: '' };
   async function shareToSocial(platform, photoObj){
     const title = photoObj.headline || 'COBL x Street 11 Basketball';
@@ -409,23 +426,22 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   window.openLightboxAt = function(idx){
     if (!lbItems.length) return;
     renderLbAt(idx);
-    document.body.classList.add('lb-open');
-    if (!lb.open) lb.showModal();
+    openLb();
   };
 
   window.openLightbox = function(src, alt, headline, narrative){
     lbItems = [{ src, alt: alt || '', caption: alt || '', headline: headline || '', narrative: narrative || '' }];
     renderLbAt(0);
-    document.body.classList.add('lb-open');
-    if (!lb.open) lb.showModal();
+    openLb();
   };
 
   document.getElementById('lbPrev')?.addEventListener('click', (e) => { e.stopPropagation(); renderLbAt(lbIndex - 1); });
   document.getElementById('lbNext')?.addEventListener('click', (e) => { e.stopPropagation(); renderLbAt(lbIndex + 1); });
   document.addEventListener('keydown', (e) => {
-    if (!lb.open) return;
+    if (!isLbOpen()) return;
     if (e.key === 'ArrowLeft') renderLbAt(lbIndex - 1);
     else if (e.key === 'ArrowRight') renderLbAt(lbIndex + 1);
+    else if (e.key === 'Escape') closeLb();
   });
 
   // Touch sideways swipe on Lightbox
@@ -440,12 +456,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   }
   lbZoomBtn?.addEventListener('click', (e) => { e.stopPropagation(); toggleLbZoom(); });
   lbImg?.addEventListener('click', (e) => { e.stopPropagation(); toggleLbZoom(); });
-  lb.addEventListener('close', () => {
-    document.body.classList.remove('lb-open');
-    if (lbWrap) { lbWrap.classList.remove('is-zoomed'); lbWrap.scrollTop = 0; lbWrap.scrollLeft = 0; }
-    if (lbZoomBtn) lbZoomBtn.textContent = 'Zoom';
-    lbImg.style.transform = '';
-  });
+
   if (lbWrap) {
     let sx = 0, sy = 0, dx = 0, swiping = false;
     lbWrap.addEventListener('touchstart', (e) => {

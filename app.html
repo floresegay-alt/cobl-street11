@@ -258,6 +258,7 @@
     display: none;
   }
   #coblMorePane.open { display: block; }
+  #coblViewport.more-open #coblTrack { display: none; }
   #coblMorePane iframe {
     width: 100%;
     height: 100%;
@@ -453,7 +454,7 @@
   <!-- Sliding Viewport Holding Real COBL Pages -->
   <div id="coblViewport">
     <div id="coblTrack">
-      <div class="cobl-pane"><iframe id="pane-0" title="Home" src="index.html?embed=1"></iframe></div>
+      <div class="cobl-pane"><iframe id="pane-0" title="Home" data-src="index.html?embed=1"></iframe></div>
       <div class="cobl-pane"><iframe id="pane-1" title="Schedule" data-src="schedule.html?embed=1"></iframe></div>
       <div class="cobl-pane"><iframe id="pane-2" title="Players" data-src="players.html?embed=1"></iframe></div>
       <div class="cobl-pane"><iframe id="pane-3" title="Teams" data-src="teams.html?embed=1"></iframe></div>
@@ -500,14 +501,14 @@
         </span>
         <input type="checkbox" id="coblNotifToggle" style="width:18px;height:18px;accent-color:#facc15;">
       </label>
-      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.31 &middot; Persistent Shell</div>
+      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.32 &middot; Persistent Shell</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = 'v1.0.31';
+  const APP_VERSION = 'v1.0.32';
   const LS_NOTIF_KEY = 'cobl_alerts_enabled';
   const TAB_FILES = ['index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html'];
   const TAB_SLUGS = ['home', 'schedule', 'players', 'teams', 'standings'];
@@ -554,6 +555,8 @@
 
   function closeMorePane() {
     activeMore = null;
+    const vp = document.getElementById('coblViewport');
+    if (vp) vp.classList.remove('more-open');
     if (morePane) {
       morePane.classList.remove('open');
       morePane.setAttribute('aria-hidden', 'true');
@@ -579,6 +582,8 @@
     }
     activeMore = cleanFile;
     lastMoreScroll = 0;
+    const vp = document.getElementById('coblViewport');
+    if (vp) vp.classList.add('more-open');
     if (morePane) {
       morePane.classList.add('open');
       morePane.setAttribute('aria-hidden', 'false');
@@ -702,7 +707,7 @@
     btn.addEventListener('click', () => switchTab(Number(btn.dataset.tab), true));
   });
 
-  // Initial tab from ?tab=...
+  // Initial tab from ?tab=... (load ONLY the active pane to prevent iOS WebKit OOM crashes)
   try {
     const tParam = (new URLSearchParams(location.search).get('tab') || '').toLowerCase();
     const tIdx = TAB_SLUGS.indexOf(tParam);
@@ -712,14 +717,12 @@
       jumpToNews();
     } else if (['results', 'season', 'gallery', 'mvp'].includes(tParam)) {
       openMorePage(tParam + '.html', tParam + '.html');
+    } else {
+      ensureLoaded(0);
     }
-  } catch (_) {}
-
-  // Lazy-preload remaining tabs in background after Home settles so switching is instant
-  setTimeout(() => ensureLoaded(1), 600);
-  setTimeout(() => ensureLoaded(2), 1100);
-  setTimeout(() => ensureLoaded(3), 1600);
-  setTimeout(() => ensureLoaded(4), 2100);
+  } catch (_) {
+    ensureLoaded(0);
+  }
 
   // Listen to messages from embedded real pages
   window.addEventListener('message', (e) => {
