@@ -5,7 +5,7 @@
  *     Network-first so online users get fresh stats immediately and offline users
  *     still see the last cached report, standings, and schedule.
  */
-const CACHE_VERSION = 'cobl-s11-v1.0.15';
+const CACHE_VERSION = 'cobl-s11-v1.0.16';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
 
@@ -19,7 +19,10 @@ const SHELL_ASSETS = [
   './results.html',
   './season.html',
   './gallery.html',
+  './mvp.html',
+  './boxscore.html',
   './manifest.webmanifest',
+  './js/live-config.js',
   './js/app-shell.js',
   './js/tracker.js',
   './icons/icon-192.png',

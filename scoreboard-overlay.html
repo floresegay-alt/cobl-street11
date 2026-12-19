@@ -42,7 +42,7 @@
       pointer-events: none;
       display: flex;
       justify-content: center;
-      padding: 20px 24px;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px));
     }
     body.is-overlay.pos-top .overlay-stage { align-items: flex-start; }
     body.is-overlay.pos-bottom .overlay-stage { align-items: flex-end; }
@@ -1760,6 +1760,10 @@
           <label class="toggle-chip"><input type="checkbox" id="ovHalftimeLogosChk" /> Halftime / Timeout Sponsors (Wide)</label>
           <label class="toggle-chip"><input type="checkbox" id="ovHtTopChk" /> First-Half Top Performers (Halftime)</label>
           <label class="toggle-chip"><input type="checkbox" id="ovPotgChk" /> Player of the Game (Post-Game)</label>
+        </div>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;">
+          <button type="button" class="ht-mini-btn" id="ovClearPanelsBtn" style="padding:6px 12px;border-color:rgba(255,214,10,0.5);color:#ffd60a;">Clear All Panels (Esc)</button>
+          <span style="font-size:11px;color:#9ab2d9;">Shortcuts: <code>H</code> Head-to-Head · <code>S</code> Halftime Sponsors · <code>T</code> Top Performers · <code>P</code> Player of the Game · <code>Esc</code> Hide All</span>
         </div>
       </div>
       <div class="ctrl-field" style="grid-column: 1 / -1;">
@@ -4043,6 +4047,51 @@
         renderScoreboard(pickGame(state.games));
       };
 
+      function clearAllOverlayPanels() {
+        state.h2h = false;
+        state.htLogos = false;
+        state.htTop = false;
+        state.potg = false;
+        if (!isOverlay) {
+          syncStudioInputsFromState();
+          updateGeneratedUrl();
+          scheduleSaveOverlayConfig();
+        }
+        renderScoreboard(pickGame(state.games));
+      }
+      if (!isOverlay) {
+        const clrBtn = document.getElementById('ovClearPanelsBtn');
+        if (clrBtn) clrBtn.addEventListener('click', clearAllOverlayPanels);
+      }
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.metaKey || e.ctrlKey || e.altKey) return;
+        const k = String(e.key || '').toLowerCase();
+        let handled = true;
+        if (k === 'escape') {
+          clearAllOverlayPanels();
+          return;
+        } else if (k === 'h') {
+          state.h2h = !state.h2h;
+        } else if (k === 's') {
+          state.htLogos = !state.htLogos;
+        } else if (k === 't') {
+          state.htTop = !state.htTop;
+        } else if (k === 'p') {
+          state.potg = !state.potg;
+        } else {
+          handled = false;
+        }
+        if (handled) {
+          e.preventDefault();
+          if (!isOverlay) {
+            syncStudioInputsFromState();
+            updateGeneratedUrl();
+            scheduleSaveOverlayConfig();
+          }
+          renderScoreboard(pickGame(state.games));
+        }
+      });
       if (isOverlay) window.addEventListener('resize', positionFloatingPanels);
       loadExtraLeagueDataOnce();
       loadSponsorsFromFirestore();
