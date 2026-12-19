@@ -277,7 +277,7 @@
       background: linear-gradient(180deg, rgba(13, 23, 54, 0.96) 0%, rgba(7, 13, 33, 0.98) 100%);
       border: 1px solid rgba(255, 214, 10, 0.24);
       border-radius: 12px;
-      overflow: hidden;
+      overflow: visible;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
       min-height: 50px;
       white-space: nowrap;
@@ -295,6 +295,8 @@
       max-width: 148px;
       text-align: center;
       flex-shrink: 0;
+      border-top-left-radius: 11px;
+      border-bottom-left-radius: 11px;
     }
     .sb-league {
       font-family: 'Anton', Impact, sans-serif;
@@ -346,6 +348,8 @@
       border-right: 5px solid var(--away-color, #dc2626);
       flex-direction: row-reverse;
       text-align: right;
+      border-top-right-radius: 11px;
+      border-bottom-right-radius: 11px;
     }
     .sb-logo {
       width: 40px;
@@ -432,8 +436,156 @@
       transition: transform 0.22s ease, color 0.22s ease;
     }
     .sb-score.bump {
-      transform: scale(1.18);
+      transform: scale(1.16);
       color: var(--gold);
+    }
+    .sb-score.score-pop {
+      animation: sbScorePop 0.65s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+    .sb-score.score-pop-3 {
+      animation: sbScorePop3 0.8s cubic-bezier(0.22, 1.45, 0.36, 1);
+    }
+    @keyframes sbScorePop {
+      0% { transform: scale(1); color: #fff; text-shadow: none; }
+      22% { transform: scale(1.42); color: #ffd60a; text-shadow: 0 0 18px rgba(255, 214, 10, 0.85); }
+      52% { transform: scale(0.94); color: #fff3a1; text-shadow: 0 0 10px rgba(255, 214, 10, 0.5); }
+      78% { transform: scale(1.06); color: #ffd60a; text-shadow: none; }
+      100% { transform: scale(1); color: #fff; text-shadow: none; }
+    }
+    @keyframes sbScorePop3 {
+      0% { transform: scale(1); color: #fff; text-shadow: none; }
+      20% { transform: scale(1.52); color: #ffd60a; text-shadow: 0 0 26px rgba(255, 214, 10, 0.95), 0 0 8px #ffffff; }
+      48% { transform: scale(0.95); color: #ffe55c; text-shadow: 0 0 16px rgba(255, 214, 10, 0.65); }
+      76% { transform: scale(1.1); color: #ffd60a; text-shadow: 0 0 6px rgba(255, 214, 10, 0.35); }
+      100% { transform: scale(1); color: #fff; text-shadow: none; }
+    }
+    .sb-score-box { position: relative; }
+    .sb-team.score-flash {
+      animation: sbTeamFlash 0.85s ease-out;
+    }
+    .sb-team.score-flash-3 {
+      animation: sbTeamFlash3 1.05s ease-out;
+    }
+    @keyframes sbTeamFlash {
+      0% { background-image: linear-gradient(90deg, transparent 0%, rgba(255, 214, 10, 0.36) 50%, transparent 100%); background-size: 220% 100%; background-position: -100% 0; }
+      60% { background-image: linear-gradient(90deg, transparent 0%, rgba(255, 214, 10, 0.22) 50%, transparent 100%); background-size: 220% 100%; background-position: 140% 0; }
+      100% { background-image: none; }
+    }
+    @keyframes sbTeamFlash3 {
+      0% { background-image: linear-gradient(90deg, transparent 0%, rgba(255, 214, 10, 0.55) 50%, transparent 100%); background-size: 220% 100%; background-position: -100% 0; box-shadow: inset 0 0 24px rgba(255, 214, 10, 0.4); }
+      65% { background-image: linear-gradient(90deg, transparent 0%, rgba(255, 214, 10, 0.28) 50%, transparent 100%); background-size: 220% 100%; background-position: 140% 0; box-shadow: inset 0 0 12px rgba(255, 214, 10, 0.18); }
+      100% { background-image: none; box-shadow: none; }
+    }
+    .sb-pts-float {
+      position: absolute;
+      left: 50%;
+      top: -12px;
+      transform: translateX(-50%);
+      z-index: 40;
+      pointer-events: none;
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #ffd60a;
+      color: #070d21;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      animation: sbPtsFloat 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .sb-pts-float.is-three {
+      font-size: 19px;
+      padding: 3px 11px;
+      background: linear-gradient(135deg, #ffe033 0%, #f59e0b 100%);
+      box-shadow: 0 0 18px rgba(255, 214, 10, 0.75), 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+    @keyframes sbPtsFloat {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.55); }
+      18% { opacity: 1; transform: translate(-50%, -18px) scale(1.18); }
+      45% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.92); }
+    }
+    /* Style 2: ESPN Slot / Flip Roll */
+    .sb-score.score-flip {
+      animation: sbScoreFlip 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes sbScoreFlip {
+      0% { transform: translateY(72%); opacity: 0; color: #ffd60a; }
+      65% { transform: translateY(-6%); opacity: 1; color: #ffd60a; }
+      100% { transform: translateY(0%); opacity: 1; color: #fff; }
+    }
+    /* Style 3: Callout Banner Drop (+2 PTS / 3-POINTER!) */
+    .sb-drop-tag {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 42;
+      pointer-events: none;
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.7px;
+      padding: 2px 11px;
+      border-radius: 6px;
+      background: #1e293b;
+      color: #ffd60a;
+      border: 1.5px solid #ffd60a;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+      animation: sbDropTag 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .sb-drop-tag.is-three {
+      background: #ffd60a;
+      color: #070d21;
+      border-color: #ffffff;
+      font-size: 14px;
+    }
+    @keyframes sbDropTag {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+      14% { opacity: 1; transform: translate(-50%, -2px) scale(1.06); }
+      24% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      80% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -8px) scale(0.95); }
+    }
+    /* Style 4: Team Color Pulse & Glow */
+    .sb-team.score-pulse-home {
+      animation: sbPulseHome 0.9s ease-out;
+    }
+    .sb-team.score-pulse-away {
+      animation: sbPulseAway 0.9s ease-out;
+    }
+    @keyframes sbPulseHome {
+      0% { box-shadow: inset 0 0 0 0 rgba(59,130,246,0), 0 0 0 0 rgba(59,130,246,0); background-color: rgba(37,99,235,0.45); }
+      35% { box-shadow: inset 0 0 28px rgba(59,130,246,0.7), 0 0 18px rgba(59,130,246,0.55); }
+      100% { box-shadow: none; background-color: transparent; }
+    }
+    @keyframes sbPulseAway {
+      0% { box-shadow: inset 0 0 0 0 rgba(248,113,113,0), 0 0 0 0 rgba(248,113,113,0); background-color: rgba(220,38,38,0.45); }
+      35% { box-shadow: inset 0 0 28px rgba(248,113,113,0.7), 0 0 18px rgba(248,113,113,0.55); }
+      100% { box-shadow: none; background-color: transparent; }
+    }
+    .sb-score.score-punch-home { animation: sbPunchHome 0.45s cubic-bezier(0.22, 1.35, 0.36, 1); }
+    .sb-score.score-punch-away { animation: sbPunchAway 0.45s cubic-bezier(0.22, 1.35, 0.36, 1); }
+    @keyframes sbPunchHome {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.28); color: #93c5fd; }
+      100% { transform: scale(1); color: #fff; }
+    }
+    @keyframes sbPunchAway {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.28); color: #fca5a5; }
+      100% { transform: scale(1); color: #fff; }
+    }
+    /* Style 5: Minimal Clean Fade */
+    .sb-score.score-minimal {
+      animation: sbScoreMinimal 0.65s ease-out;
+    }
+    @keyframes sbScoreMinimal {
+      0% { opacity: 0.25; color: #ffd60a; }
+      35% { opacity: 1; color: #ffd60a; }
+      100% { opacity: 1; color: #fff; }
     }
 
         .sb-center {
@@ -1745,6 +1897,20 @@
         </select>
       </div>
       <div class="ctrl-field" style="grid-column: 1 / -1;">
+        <label for="ovScoreAnimSelect">Score Animation Style</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <select id="ovScoreAnimSelect" style="flex:1;min-width:210px;">
+            <option value="pop">1. Broadcast Pop + Float (+1 / +2 / +3)</option>
+            <option value="flip">2. ESPN Slot / Flip Roll</option>
+            <option value="banner">3. Callout Banner Drop (+2 PTS / 3-POINTER!)</option>
+            <option value="pulse">4. Team Color Pulse &amp; Glow</option>
+            <option value="minimal">5. Minimal Clean Fade</option>
+          </select>
+          <button type="button" class="btn-ghost" id="ovTestAnim2Btn" style="padding:8px 12px;font-size:12px;">Test +2</button>
+          <button type="button" class="btn-gold" id="ovTestAnim3Btn" style="padding:8px 12px;font-size:12px;">Test +3</button>
+        </div>
+      </div>
+      <div class="ctrl-field" style="grid-column: 1 / -1;">
         <label>Visible Data on Overlay <span id="ovLiveSyncStatus" style="font-weight:600;color:#93c5fd;margin-left:8px;text-transform:none;letter-spacing:0;">Sign in as Admin below to auto-update PRISM live</span></label>
         <div class="toggle-row">
           <label class="toggle-chip"><input type="checkbox" id="ovQuarterChk" checked /> Quarter (Q1–Q4)</label>
@@ -1950,6 +2116,15 @@
       const state = {
         game: params.get('game') || 'auto',
         stage: params.get('stage') || 'regular',
+        scoreAnim: (() => {
+          const v = (params.get('scoreAnim') || '').toLowerCase();
+          if (['pop','flip','banner','pulse','minimal'].includes(v)) return v;
+          try {
+            const s = (localStorage.getItem('cobl_ov_score_anim') || '').toLowerCase();
+            if (['pop','flip','banner','pulse','minimal'].includes(s)) return s;
+          } catch {}
+          return 'pop';
+        })(),
         series: params.get('series') || 'none',
         seriesGame: params.get('sGame') || '',
         seriesScore: params.get('sScore') || '',
@@ -3047,13 +3222,64 @@
         hEl.textContent = hs;
         aEl.textContent = as;
 
+        function triggerScoreAnim(el, teamEl, delta) {
+          if (!el || !delta) return;
+          const mode = state.scoreAnim || 'pop';
+          const isAway = teamEl && teamEl.classList.contains('away');
+          el.classList.remove('bump', 'score-pop', 'score-pop-3', 'score-flip', 'score-punch-home', 'score-punch-away', 'score-minimal');
+          if (teamEl) {
+            teamEl.classList.remove('score-flash', 'score-flash-3', 'score-pulse-home', 'score-pulse-away');
+            teamEl.querySelectorAll('.sb-drop-tag').forEach(n => n.remove());
+          }
+          const box = el.closest('.sb-score-box');
+          if (box) box.querySelectorAll('.sb-pts-float').forEach(n => n.remove());
+          void el.offsetWidth; // restart CSS animation cleanly
+
+          if (delta < 0) {
+            el.classList.add('bump');
+            setTimeout(() => el.classList.remove('bump'), 300);
+            return;
+          }
+          const isThree = delta >= 3;
+          if (mode === 'pop') {
+            el.classList.add(isThree ? 'score-pop-3' : 'score-pop');
+            if (teamEl) teamEl.classList.add(isThree ? 'score-flash-3' : 'score-flash');
+            if (box) {
+              const badge = document.createElement('span');
+              badge.className = 'sb-pts-float' + (isThree ? ' is-three' : '');
+              badge.textContent = '+' + delta;
+              box.appendChild(badge);
+              setTimeout(() => badge.remove(), 1200);
+            }
+          } else if (mode === 'flip') {
+            el.classList.add('score-flip');
+          } else if (mode === 'banner') {
+            el.classList.add(isThree ? 'score-pop-3' : 'score-pop');
+            if (teamEl) {
+              teamEl.classList.add(isThree ? 'score-flash-3' : 'score-flash');
+              const tag = document.createElement('span');
+              tag.className = 'sb-drop-tag' + (isThree ? ' is-three' : '');
+              tag.textContent = isThree ? '3-POINTER!' : `+${delta} ${delta === 1 ? 'PT' : 'PTS'}`;
+              teamEl.appendChild(tag);
+              setTimeout(() => tag.remove(), 1500);
+            }
+          } else if (mode === 'pulse') {
+            el.classList.add(isAway ? 'score-punch-away' : 'score-punch-home');
+            if (teamEl) teamEl.classList.add(isAway ? 'score-pulse-away' : 'score-pulse-home');
+          } else if (mode === 'minimal') {
+            el.classList.add('score-minimal');
+          }
+          setTimeout(() => {
+            el.classList.remove('score-pop', 'score-pop-3', 'score-flip', 'score-punch-home', 'score-punch-away', 'score-minimal');
+            if (teamEl) teamEl.classList.remove('score-flash', 'score-flash-3', 'score-pulse-home', 'score-pulse-away');
+          }, 1150);
+        }
+        window.__triggerScoreAnim = triggerScoreAnim;
         if (state.lastHomeScore !== null && state.lastHomeScore !== hs) {
-          hEl.classList.add('bump');
-          setTimeout(() => hEl.classList.remove('bump'), 350);
+          triggerScoreAnim(hEl, document.getElementById('sbHomeTeam'), hs - state.lastHomeScore);
         }
         if (state.lastAwayScore !== null && state.lastAwayScore !== as) {
-          aEl.classList.add('bump');
-          setTimeout(() => aEl.classList.remove('bump'), 350);
+          triggerScoreAnim(aEl, document.getElementById('sbAwayTeam'), as - state.lastAwayScore);
         }
         state.lastHomeScore = hs;
         state.lastAwayScore = as;
@@ -3285,6 +3511,7 @@
         if (state.layout !== 'bar') q.set('layout', state.layout);
         if (state.pos !== 'bottom') q.set('pos', state.pos);
         if (state.scale !== 1) q.set('scale', String(state.scale));
+        if (state.scoreAnim && state.scoreAnim !== 'pop') q.set('scoreAnim', state.scoreAnim);
         if (!state.quarter) q.set('quarter', '0');
         if (state.clock) q.set('clock', '1');
         if (!state.sub) q.set('sub', '0');
@@ -3343,6 +3570,7 @@
         setVal('ovSpDockSelect', state.spDock);
         setVal('ovPosSelect', state.pos);
         setVal('ovScaleSelect', String(state.scale));
+        setVal('ovScoreAnimSelect', state.scoreAnim || 'pop');
         setChk('ovQuarterChk', state.quarter);
         setChk('ovClockChk', state.clock);
         setChk('ovSubChk', state.sub);
@@ -3441,6 +3669,29 @@
           updateGeneratedUrl();
           renderScoreboard(pickGame(state.games));
           scheduleSaveOverlayConfig();
+        });
+        const scoreAnimSel = document.getElementById('ovScoreAnimSelect');
+        if (scoreAnimSel) {
+          scoreAnimSel.value = state.scoreAnim || 'pop';
+          scoreAnimSel.addEventListener('change', e => {
+            state.scoreAnim = e.target.value || 'pop';
+            try { localStorage.setItem('cobl_ov_score_anim', state.scoreAnim); } catch {}
+            updateGeneratedUrl();
+            scheduleSaveOverlayConfig();
+            if (typeof window.__triggerScoreAnim === 'function') {
+              window.__triggerScoreAnim(document.getElementById('sbHomeScore'), document.getElementById('sbHomeTeam'), 2);
+            }
+          });
+        }
+        document.getElementById('ovTestAnim2Btn')?.addEventListener('click', () => {
+          if (typeof window.__triggerScoreAnim === 'function') {
+            window.__triggerScoreAnim(document.getElementById('sbHomeScore'), document.getElementById('sbHomeTeam'), 2);
+          }
+        });
+        document.getElementById('ovTestAnim3Btn')?.addEventListener('click', () => {
+          if (typeof window.__triggerScoreAnim === 'function') {
+            window.__triggerScoreAnim(document.getElementById('sbAwayScore'), document.getElementById('sbAwayTeam'), 3);
+          }
         });
         document.getElementById('ovLayoutSelect').addEventListener('change', e => {
           state.layout = e.target.value;
@@ -3941,6 +4192,7 @@
               spDock: { stringValue: String(state.spDock || 'corner') },
               pos: { stringValue: String(state.pos || 'bottom') },
               scale: { doubleValue: Number(state.scale) || 1 },
+              scoreAnim: { stringValue: String(state.scoreAnim || 'pop') },
               quarter: { booleanValue: !!state.quarter },
               clock: { booleanValue: !!state.clock },
               sub: { booleanValue: !!state.sub },
@@ -4002,6 +4254,7 @@
           if (cfg.spDock != null) state.spDock = cfg.spDock === 'center' ? 'center' : 'corner';
           if (cfg.pos != null) state.pos = cfg.pos === 'top' ? 'top' : 'bottom';
           if (cfg.scale != null && Number(cfg.scale) > 0) state.scale = Number(cfg.scale);
+          if (cfg.scoreAnim && ['pop','flip','banner','pulse','minimal'].includes(String(cfg.scoreAnim))) state.scoreAnim = String(cfg.scoreAnim);
           if (typeof cfg.quarter === 'boolean') state.quarter = cfg.quarter;
           if (typeof cfg.clock === 'boolean') state.clock = cfg.clock;
           if (typeof cfg.sub === 'boolean') state.sub = cfg.sub;
