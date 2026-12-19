@@ -24,6 +24,11 @@
       html.cobl-embedded #coblScoreStrip,
       html.cobl-embedded #coblBottomTabs,
       html.cobl-embedded #coblFloatingInstall { display: none !important; }
+      @media (max-width: 900px) {
+        html.cobl-embedded nav { display: none !important; }
+        html.cobl-embedded body > .wrap,
+        html.cobl-embedded body > section.wrap { margin-top: 8px !important; padding-top: 10px !important; }
+      }
     `;
     (document.head || document.documentElement).appendChild(embStyle);
 
@@ -78,7 +83,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.27';
+  const APP_VERSION = 'v1.0.28';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
