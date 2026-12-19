@@ -30,7 +30,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.23';
+  const APP_VERSION = 'v1.0.24';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -123,7 +123,7 @@
   // 2. Inject Mobile-First CSS + Floating Pill Bottom Tab Bar
   const style = document.createElement('style');
   style.textContent = `
-    @view-transition { navigation: auto; }
+    @view-transition { navigation: none; }
     ::view-transition-group(root) { animation-duration: 0.26s; }
     ::view-transition-old(root) {
       animation: cobl-slide-out-left 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -159,7 +159,7 @@
       from { transform: translate3d(0, 0, 0); opacity: 1; }
       to   { transform: translate3d(24%, 0, 0); opacity: 1; }
     }
-    #coblBottomTabs { view-transition-name: cobl-bottom-tabs; }
+    #coblBottomTabs { view-transition-name: none; }
     ::view-transition-group(cobl-bottom-tabs),
     ::view-transition-group(cobl-scoreboard-strip) {
       animation: none !important;
@@ -193,17 +193,17 @@
       transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
     }
     html[data-cobl-dir="forward"] body.cobl-page-entering > :not(#coblBottomTabs):not(#coblScoreStrip):not(#coblFloatingInstall):not(nav) {
-      animation: cobl-fb-in-right 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: cobl-fb-in-right 0.20s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     html[data-cobl-dir="back"] body.cobl-page-entering > :not(#coblBottomTabs):not(#coblScoreStrip):not(#coblFloatingInstall):not(nav) {
-      animation: cobl-fb-in-left 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: cobl-fb-in-left 0.20s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     @keyframes cobl-fb-in-right {
-      from { transform: translate3d(18%, 0, 0); opacity: 1; }
+      from { transform: translate3d(14%, 0, 0); opacity: 1; }
       to   { transform: translate3d(0, 0, 0); opacity: 1; }
     }
     @keyframes cobl-fb-in-left {
-      from { transform: translate3d(-18%, 0, 0); opacity: 1; }
+      from { transform: translate3d(-14%, 0, 0); opacity: 1; }
       to   { transform: translate3d(0, 0, 0); opacity: 1; }
     }
     body.cobl-page-leaving > #coblBottomTabs,
@@ -418,7 +418,7 @@
     /* ESPN-Style Top Scoreboard Strip */
     html, body { overflow-x: clip !important; }
     #coblScoreStrip {
-      view-transition-name: cobl-scoreboard-strip;
+      view-transition-name: none;
       width: 100%;
       background: #ffffff;
       color: #0b1330;
@@ -808,7 +808,7 @@
     const topNav = document.querySelector('nav');
     if (topNav) topNav.style.viewTransitionName = 'none';
 
-    const supportsCrossDocVT = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('view-transition-name', 'none') && 'onpagereveal' in window;
+    const supportsCrossDocVT = false; // Use lightweight content-only slide (zero nav flicker, zero snapshot lag)
 
     // Cross-document View Transition arrival hook
     if (supportsCrossDocVT) {
