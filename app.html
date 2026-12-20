@@ -257,10 +257,39 @@
     background: var(--bg);
     display: none;
   }
-  #coblMorePane.open { display: block; }
   #coblViewport.more-open #coblTrack { display: none; }
+  #coblMorePane.open { display: flex; flex-direction: column; }
+  #coblRaceSwitch {
+    display: none;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #0b1330;
+    border-bottom: 1px solid rgba(255,214,10,0.22);
+    flex-shrink: 0;
+  }
+  #coblRaceSwitch.show { display: flex; }
+  #coblRaceSwitch button {
+    flex: 1;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.06);
+    color: #cbd5e1;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 7px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #coblRaceSwitch button.active {
+    background: #ffd60a;
+    color: #070d21;
+    border-color: #ffd60a;
+  }
   #coblMorePane iframe {
     width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
     height: 100%;
     border: 0;
     display: block;
@@ -444,9 +473,8 @@
       <div id="coblMoreMenu" role="menu">
         <a href="index.html#news" data-jump="news" data-title="NEWS &amp; RECAPS" role="menuitem">League News &amp; Recaps <span>&#8250;</span></a>
         <a href="results.html" data-more="results.html" data-title="RESULTS" role="menuitem">Results <span>&#8250;</span></a>
-        <a href="season.html" data-more="season.html" data-title="SEASON" role="menuitem">Season <span>&#8250;</span></a>
+        <a href="season.html" data-more="season.html" data-title="SEASON &amp; MVP" role="menuitem">Season &amp; MVP Race <span>&#8250;</span></a>
         <a href="gallery.html" data-more="gallery.html" data-title="GALLERY" role="menuitem">Gallery <span>&#8250;</span></a>
-        <a href="mvp.html" data-more="mvp.html" data-title="MVP RACE" role="menuitem">MVP Race <span>&#8250;</span></a>
       </div>
     </div>
   </div>
@@ -461,7 +489,7 @@
       <div class="cobl-pane"><iframe id="pane-4" title="Standings" data-src="standings.html?embed=1"></iframe></div>
     </div>
     <div id="coblMorePane" aria-hidden="true">
-      <iframe id="moreFrame" title="More Page"></iframe>
+<iframe id="moreFrame" title="More Page"></iframe>
     </div>
   </div>
 
@@ -501,14 +529,14 @@
         </span>
         <input type="checkbox" id="coblNotifToggle" style="width:18px;height:18px;accent-color:#facc15;">
       </label>
-      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.34 &middot; Persistent Shell</div>
+      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.37 &middot; Persistent Shell</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = 'v1.0.34';
+  const APP_VERSION = 'v1.0.37';
   const LS_NOTIF_KEY = 'cobl_alerts_enabled';
   const TAB_FILES = ['index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html'];
   const TAB_SLUGS = ['home', 'schedule', 'players', 'teams', 'standings'];
@@ -538,11 +566,17 @@
   };
   const MORE_TITLES = {
     'results.html': 'RESULTS',
-    'season.html': 'SEASON',
+    'season.html': 'SEASON & MVP',
     'gallery.html': 'GALLERY',
-    'mvp.html': 'MVP RACE',
+    'mvp.html': 'SEASON & MVP',
     'boxscore.html': 'BOX SCORE'
   };
+  const raceSwitch = document.getElementById('coblRaceSwitch');
+  if (raceSwitch) {
+    raceSwitch.querySelectorAll('button[data-race]').forEach((b) => {
+      b.addEventListener('click', () => openMorePage(b.dataset.race, b.dataset.race, 'SEASON & MVP'));
+    });
+  }
   const morePane = document.getElementById('coblMorePane');
   const moreFrame = document.getElementById('moreFrame');
   let activeMore = null;
@@ -557,6 +591,7 @@
     activeMore = null;
     const vp = document.getElementById('coblViewport');
     if (vp) vp.classList.remove('more-open');
+    if (raceSwitch) raceSwitch.classList.remove('show');
     if (morePane) {
       morePane.classList.remove('open');
       morePane.setAttribute('aria-hidden', 'true');
@@ -590,9 +625,16 @@
     }
     if (slimTitleEl) slimTitleEl.textContent = title;
     tabBtns.forEach((b) => b.classList.remove('active'));
+    const isRacePage = cleanFile === 'season.html' || cleanFile === 'mvp.html';
+    if (raceSwitch) {
+      raceSwitch.classList.toggle('show', isRacePage);
+      raceSwitch.querySelectorAll('button[data-race]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.race === cleanFile);
+      });
+    }
     if (moreMenu) {
       moreMenu.querySelectorAll('a[data-more]').forEach((a) => {
-        a.classList.toggle('active', a.dataset.more === cleanFile);
+        a.classList.toggle('active', a.dataset.more === cleanFile || (isRacePage && a.dataset.more === 'season.html'));
       });
     }
     closeMoreMenu();
