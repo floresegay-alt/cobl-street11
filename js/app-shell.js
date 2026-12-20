@@ -54,7 +54,7 @@
         const u = new URL(href, location.href);
         if (u.origin !== location.origin) return;
         const file = (u.pathname.split('/').pop() || 'index.html').toLowerCase();
-        if (['', 'index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html', 'results.html', 'season.html', 'gallery.html', 'mvp.html', 'boxscore.html'].includes(file)) {
+        if (['', 'index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html', 'results.html', 'season.html', 'gallery.html', 'boxscore.html'].includes(file)) {
           e.preventDefault();
           window.parent.postMessage({ type: 'cobl-nav', file, href: u.href }, location.origin);
         }
@@ -83,7 +83,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.37';
+  const APP_VERSION = 'v1.0.38';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -907,7 +907,6 @@
     'standings.html': 4,
     'season.html': 5,
     'gallery.html': 6,
-    'mvp.html': 7,
     'boxscore.html': 8
   };
 
@@ -1416,4 +1415,35 @@
     initScoreboardStrip();
   }
 
+})();
+
+/* Centralized Teams Dropdown (single source of truth across all 8 pages — v1.0.38) */
+(function initSharedTeamsDropdown(){
+  function fill(){
+    const dd = document.getElementById('teamsDropdownCard');
+    if (!dd || dd.dataset.filled) return;
+    dd.dataset.filled = '1';
+    const TEAMS = [
+      [1,'Team 1 - Green','#22c55e','#fff'],
+      [2,'Team 2 - Pareng Bay','#111111','#fff'],
+      [3,'Team 3 - White Kingsmen','#ffffff','#0b1330'],
+      [4,'Team 4 - Blue Lions','#1b3fd8','#fff'],
+      [5,'Team 5 - Orange Street','#f97316','#fff'],
+      [6,'Team 6 - Red','#ef4444','#fff'],
+      [7,'Team 7 - Team Aurum','#eab308','#0b1330'],
+      [8,'Team 8 - Gray','#9ca3af','#fff'],
+      [9,'Team 9 - Kumpadres','#14b8a6','#fff'],
+      [10,'Team 10 - SEASL - Purple','#a855f7','#fff'],
+      [11,'Team 11 - Maroon','#800000','#fff']
+    ];
+    dd.innerHTML = TEAMS.map(([id,name,bg,fg]) =>
+      `<a class="nav-dd-item" href="standings.html?team=${encodeURIComponent(name)}">` +
+        `<img src="img/teams/team-${id}.jpg" alt="" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">` +
+        `<span class="nav-dd-badge" style="display:none;background:${bg};color:${fg};${bg==='#ffffff'?'border:1px solid #cbd5e1':''}">T${id}</span>` +
+        `<span>${String(name||'').replace(/^Team\s+\d+\s*[-–—]\s*/i,'').trim()}</span>` +
+      `</a>`
+    ).join('');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fill);
+  else fill();
 })();
