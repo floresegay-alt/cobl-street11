@@ -115,7 +115,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 <div class="wrap">
   <nav>
     <a class="brand" href="index.html">
-      <img src="img/cobl-logo.jpg" alt="COBL × Street 11 logo">
+      <img src="img/cobl-logo.jpg" alt="COBL × Street 11 logo" decoding="async">
       <b>COBL × Street 11 Basketball</b>
     </a>
     <div class="nav-links">
@@ -208,7 +208,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       const logo = teamLogos[t];
       const rec = records[t];
       const autoLogo = logo || `img/teams/team-${num}.jpg`;
-      const visual = `<img src="${esc(autoLogo)}" alt="${esc(t)} logo" decoding="async" onerror="if(!this.dataset.triedPng&&this.src.endsWith('.jpg')){this.dataset.triedPng='1';this.src=this.src.replace(/\.jpg$/i,'.png');return;}this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="team-shield" style="display:none;background:${c.bg};color:${c.text};${c.bg==='#ffffff'?'border-color:#cbd5e1':''}"><b>T${esc(num)}</b><span>${esc(colorName.split(' · ')[0])}</span></div>`;
+      const visual = `<img src="${esc(autoLogo)}" alt="${esc(t)} logo" decoding="async" onerror="if(!this.dataset.triedPng&&this.src.endsWith('.jpg')){this.dataset.triedPng='1';this.src=this.src.replace(/\.jpg$/i,'.png');return;}this.style.display='none';this.nextElementSibling.style.display='flex'" loading="lazy"><div class="team-shield" style="display:none;background:${c.bg};color:${c.text};${c.bg==='#ffffff'?'border-color:#cbd5e1':''}"><b>T${esc(num)}</b><span>${esc(colorName.split(' · ')[0])}</span></div>`;
       return `<a class="team-tile" data-team-tile="${esc(t)}" href="standings.html?team=${encodeURIComponent(t)}">
         <div class="team-box">${visual}</div>
         <div class="team-label">${esc(dispTeam(t))}</div>
@@ -298,33 +298,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   });
 })();
 </script>
-<script>
-(function(){
-  const dd = document.getElementById('teamsDropdownCard');
-  if (!dd) return;
-  const TEAMS = [
-    [1,'Team 1 - Green','#22c55e','#fff'],
-    [2,'Team 2 - Pareng Bay','#111111','#fff'],
-    [3,'Team 3 - White Kingsmen','#ffffff','#0b1330'],
-    [4,'Team 4 - Blue Lions','#1b3fd8','#fff'],
-    [5,'Team 5 - Orange Street','#f97316','#fff'],
-    [6,'Team 6 - Red Rebels','#ef4444','#fff'],
-    [7,'Team 7 - Team Aurum','#eab308','#0b1330'],
-    [8,'Team 8 - Greyhounds','#9ca3af','#fff'],
-    [9,'Team 9 - Kumpadres','#14b8a6','#fff'],
-    [10,'Team 10 - SAESL - Purple','#a855f7','#fff'],
-    [11,'Team 11 - The Champs','#800000','#fff']
-  ];
-  dd.innerHTML = TEAMS.map(([id,name,bg,fg]) =>
-    `<a class="nav-dd-item" href="standings.html?team=${encodeURIComponent(name)}">` +
-      `<img src="img/teams/team-${id}.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">` +
-      `<span class="nav-dd-badge" style="display:none;background:${bg};color:${fg};${bg==='#ffffff'?'border:1px solid #cbd5e1':''}">T${id}</span>` +
-      `<span>${String(name||'').replace(/^Team\s+\d+\s*[-–—]\s*/i,'').trim()}</span>` +
-    `</a>`
-  ).join('');
-})();
-</script>
-  <script src="js/tracker.js" defer></script>
+<script src="js/tracker.js" defer></script>
   <script src="js/app-shell.js" defer></script>
   <script src="js/live-config.js" defer></script>
 </body>

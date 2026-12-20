@@ -326,7 +326,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 <div class="wrap">
   <nav>
     <a class="brand" href="index.html">
-      <img src="img/cobl-logo.jpg" alt="COBL × Street 11 logo">
+      <img src="img/cobl-logo.jpg" alt="COBL × Street 11 logo" decoding="async">
       <b>COBL × Street 11 Basketball</b>
     </a>
     <div class="nav-links">
@@ -674,7 +674,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       const alreadyLoaded = canLoad && window.__coblLoadedPhotos.has(resolvedPhoto);
       const eager = idx < 12 || alreadyLoaded;
       const imgTag = canLoad
-        ? `<img ${eager ? `src="${esc(resolvedPhoto)}"` : `data-src="${esc(resolvedPhoto)}"`} alt="${esc(p.name)}" decoding="async" class="${alreadyLoaded ? 'is-loaded' : ''}" onload="this.classList.add('is-loaded');window.__coblLoadedPhotos.add(this.getAttribute('src')||'')" onerror="window.__coblFailedPhotos.add(this.getAttribute('src')||this.dataset.src||'');this.remove()">`
+        ? `<img ${eager ? `src="${esc(resolvedPhoto)}"` : `data-src="${esc(resolvedPhoto)}"`} alt="${esc(p.name)}" decoding="async" class="${alreadyLoaded ? 'is-loaded' : ''}" onload="this.classList.add('is-loaded');window.__coblLoadedPhotos.add(this.getAttribute('src')||'')" onerror="window.__coblFailedPhotos.add(this.getAttribute('src')||this.dataset.src||'');this.remove()" loading="lazy">`
         : '';
       const photo = `<div class="placeholder">#${esc(p.number)}</div>${imgTag}`;
       const posHTML = p.position ? `<div class="pos">${esc(p.position)}</div>` : '';
@@ -900,11 +900,11 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     const modalPhotoSrc = p.photo || autoPhotoPath;
     const fallbackBadge = `<div class="mphoto-fallback">#${esc(p.number)}</div>`;
     const photoHTML = modalPhotoSrc
-      ? `${fallbackBadge}<img src="${esc(modalPhotoSrc)}" class="mphoto" alt="${esc(p.name)}" fetchpriority="high" decoding="async" style="opacity:0" onload="this.style.opacity='1'" onerror="this.remove()">`
+      ? `${fallbackBadge}<img src="${esc(modalPhotoSrc)}" class="mphoto" alt="${esc(p.name)}" fetchpriority="high" decoding="async" onload="this.style.opacity='1'" onerror="this.remove()">`
       : fallbackBadge;
     const resolvedLogo = logo || (teamNum ? `img/teams/team-${teamNum}.jpg` : '');
     const logoBadge = resolvedLogo ? `<img src="${esc(resolvedLogo)}" class="mlogo" alt="${esc(p.team)} logo" fetchpriority="high" decoding="async" onerror="this.style.display=\'none\'">` : '';
-    const teamPillLogo = resolvedLogo ? `<img src="${esc(resolvedLogo)}" alt="" onerror="this.style.display=\'none\'">` : '';
+    const teamPillLogo = resolvedLogo ? `<img src="${esc(resolvedLogo)}" alt="" onerror="this.style.display=\'none\'" loading="lazy" decoding="async">` : '';
 
     function computeFromRows(rows, fallbackStat) {
       if (!rows.length && fallbackStat) return fallbackStat;
@@ -1531,33 +1531,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   if (playerParam && players[playerParam]) showStats(playerParam);
 })();
 </script>
-<script>
-(function(){
-  const dd = document.getElementById('teamsDropdownCard');
-  if (!dd) return;
-  const TEAMS = [
-    [1,'Team 1 - Green','#22c55e','#fff'],
-    [2,'Team 2 - Pareng Bay','#111111','#fff'],
-    [3,'Team 3 - White Kingsmen','#ffffff','#0b1330'],
-    [4,'Team 4 - Blue Lions','#1b3fd8','#fff'],
-    [5,'Team 5 - Orange Street','#f97316','#fff'],
-    [6,'Team 6 - Red Rebels','#ef4444','#fff'],
-    [7,'Team 7 - Team Aurum','#eab308','#0b1330'],
-    [8,'Team 8 - Greyhounds','#9ca3af','#fff'],
-    [9,'Team 9 - Kumpadres','#14b8a6','#fff'],
-    [10,'Team 10 - SAESL','#a855f7','#fff'],
-    [11,'Team 11 - The Champs','#800000','#fff']
-  ];
-  dd.innerHTML = TEAMS.map(([id,name,bg,fg]) =>
-    `<a class="nav-dd-item" href="standings.html?team=${encodeURIComponent(name)}">` +
-      `<img src="img/teams/team-${id}.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">` +
-      `<span class="nav-dd-badge" style="display:none;background:${bg};color:${fg};${bg==='#ffffff'?'border:1px solid #cbd5e1':''}">T${id}</span>` +
-      `<span>${String(name||'').replace(/^Team\s+\d+\s*[-–—]\s*/i,'').trim()}</span>` +
-    `</a>`
-  ).join('');
-})();
-</script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="js/player-auth.js"></script>
@@ -1577,5 +1551,44 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   <script src="js/tracker.js" defer></script>
   <script src="js/app-shell.js" defer></script>
   <script src="js/live-config.js" defer></script>
+
+<script>
+/* Instant Player Profile Photo Cache & Preloader (v1.0.38) */
+(function(){
+  const preloaded = new Set();
+  function warmSrc(src){
+    if (!src || preloaded.has(src)) return;
+    preloaded.add(src);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+  }
+  // Preload photo immediately on hover/touch before click completes
+  document.addEventListener('pointerenter', e => {
+    const img = e.target.closest && e.target.closest('.card, .p-card, tr')?.querySelector('img');
+    if (img && img.src) warmSrc(img.currentSrc || img.src);
+  }, true);
+  document.addEventListener('touchstart', e => {
+    const img = e.target.closest && e.target.closest('.card, .p-card, tr')?.querySelector('img');
+    if (img && img.src) warmSrc(img.currentSrc || img.src);
+  }, { passive: true, capture: true });
+  // Background warm visible player card images into persistent IMG_CACHE
+  function warmGrid(){
+    const imgs = [...document.querySelectorAll('#grid img, .card img')];
+    let i = 0;
+    const step = () => {
+      const end = Math.min(imgs.length, i + 6);
+      for (; i < end; i++) {
+        const s = imgs[i].getAttribute('src');
+        if (s && s.indexOf('img/players/') !== -1) warmSrc(s);
+      }
+      if (i < imgs.length) setTimeout(step, 80);
+    };
+    setTimeout(step, 250);
+  }
+  if (document.readyState === 'complete') warmGrid();
+  else window.addEventListener('load', warmGrid);
+})();
+</script>
 </body>
 </html>

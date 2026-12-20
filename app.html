@@ -529,14 +529,14 @@
         </span>
         <input type="checkbox" id="coblNotifToggle" style="width:18px;height:18px;accent-color:#facc15;">
       </label>
-      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.37 &middot; Persistent Shell</div>
+      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.38 &middot; Persistent Shell</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = 'v1.0.37';
+  const APP_VERSION = 'v1.0.38';
   const LS_NOTIF_KEY = 'cobl_alerts_enabled';
   const TAB_FILES = ['index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html'];
   const TAB_SLUGS = ['home', 'schedule', 'players', 'teams', 'standings'];
@@ -568,7 +568,6 @@
     'results.html': 'RESULTS',
     'season.html': 'SEASON & MVP',
     'gallery.html': 'GALLERY',
-    'mvp.html': 'SEASON & MVP',
     'boxscore.html': 'BOX SCORE'
   };
   const raceSwitch = document.getElementById('coblRaceSwitch');
@@ -625,7 +624,7 @@
     }
     if (slimTitleEl) slimTitleEl.textContent = title;
     tabBtns.forEach((b) => b.classList.remove('active'));
-    const isRacePage = cleanFile === 'season.html' || cleanFile === 'mvp.html';
+    const isRacePage = cleanFile === 'season.html';
     if (raceSwitch) {
       raceSwitch.classList.toggle('show', isRacePage);
       raceSwitch.querySelectorAll('button[data-race]').forEach((b) => {
