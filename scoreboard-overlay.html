@@ -2018,7 +2018,18 @@
             </select>
           </div>
         </div>
-        <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+        <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;color:#94a3b8;font-weight:700;">Auto-Hide Overlay:</span>
+            <select id="ovAutoHideSelect" style="padding:5px 8px;font-size:12px;">
+              <option value="0">Off (Stay On)</option>
+              <option value="10">10 sec</option>
+              <option value="15">15 sec</option>
+              <option value="20">20 sec</option>
+              <option value="30">30 sec</option>
+            </select>
+            <span id="ovAutoHideStatus" style="font-size:11px;color:#ffd60a;font-weight:700;"></span>
+          </div>
           <button type="button" class="btn-ghost" id="ovReplayPanelAnimsBtn" style="padding:7px 13px;font-size:12px;">↻ Replay Visible Panels</button>
         </div>
       </div>
@@ -2228,6 +2239,13 @@
       const state = {
         game: params.get('game') || 'auto',
         stage: params.get('stage') || 'regular',
+        autoHide: (() => {
+          const ok = [0, 10, 15, 20, 30];
+          const v = Number(params.get('autoHide'));
+          if (!Number.isNaN(v) && ok.includes(v)) return v;
+          try { const s = Number(localStorage.getItem('cobl_ov_auto_hide')); if (!Number.isNaN(s) && ok.includes(s)) return s; } catch {}
+          return 0;
+        })(),
         h2hAnim: (() => {
           const ok = ['clash','curtain','rise','flip','sweep'];
           const v = (params.get('h2hAnim') || '').toLowerCase();
@@ -3664,6 +3682,7 @@
         if (state.htTopAnim && state.htTopAnim !== 'stagger') q.set('htTopAnim', state.htTopAnim);
         if (state.potgAnim && state.potgAnim !== 'zoom') q.set('potgAnim', state.potgAnim);
         if (state.tickerAnim && state.tickerAnim !== 'slideL') q.set('tickerAnim', state.tickerAnim);
+        if (state.autoHide && Number(state.autoHide) > 0) q.set('autoHide', String(state.autoHide));
         if (!state.quarter) q.set('quarter', '0');
         if (state.clock) q.set('clock', '1');
         if (!state.sub) q.set('sub', '0');
@@ -3728,6 +3747,7 @@
         setVal('ovHtTopAnimSelect', state.htTopAnim || 'stagger');
         setVal('ovPotgAnimSelect', state.potgAnim || 'zoom');
         setVal('ovTickerAnimSelect', state.tickerAnim || 'slideL');
+        setVal('ovAutoHideSelect', String(state.autoHide || 0));
         setChk('ovQuarterChk', state.quarter);
         setChk('ovClockChk', state.clock);
         setChk('ovSubChk', state.sub);
@@ -3893,6 +3913,64 @@
               });
             }
           }
+        });
+        const autoHideSel = document.getElementById('ovAutoHideSelect');
+        const autoHideStatus = document.getElementById('ovAutoHideStatus');
+        const AUTO_HIDE_TARGETS = {
+          sbH2hPanel: { key: 'h2h', chk: 'ovH2hChk' },
+          sbHalftimeWide: { key: 'htLogos', chk: 'ovHalftimeLogosChk' },
+          sbHtTopCard: { key: 'htTop', chk: 'ovHtTopChk' },
+          sbPotgCard: { key: 'potg', chk: 'ovPotgChk' }
+        };
+        const autoHideTimers = {};
+        const autoHideTick = {};
+        function clearAutoHide(panelId) {
+          if (autoHideTimers[panelId]) { clearTimeout(autoHideTimers[panelId]); delete autoHideTimers[panelId]; }
+          if (autoHideTick[panelId]) { clearInterval(autoHideTick[panelId]); delete autoHideTick[panelId]; }
+          if (autoHideStatus && !Object.keys(autoHideTimers).length) autoHideStatus.textContent = '';
+        }
+        function scheduleAutoHide(panelId) {
+          clearAutoHide(panelId);
+          const secs = Number(state.autoHide || 0);
+          const t = AUTO_HIDE_TARGETS[panelId];
+          if (!t || secs <= 0) return;
+          let left = secs;
+          if (autoHideStatus) autoHideStatus.textContent = `Hiding in ${left}s`;
+          autoHideTick[panelId] = setInterval(() => {
+            left -= 1;
+            if (left > 0 && autoHideStatus) autoHideStatus.textContent = `Hiding in ${left}s`;
+          }, 1000);
+          autoHideTimers[panelId] = setTimeout(() => {
+            clearAutoHide(panelId);
+            state[t.key] = false;
+            const chk = document.getElementById(t.chk);
+            if (chk) chk.checked = false;
+            const el = document.getElementById(panelId);
+            if (el) el.classList.add('hide');
+            if (typeof updateGeneratedUrl === 'function') updateGeneratedUrl();
+          }, secs * 1000);
+        }
+        if (autoHideSel) {
+          autoHideSel.value = String(state.autoHide || 0);
+          autoHideSel.addEventListener('change', e => {
+            state.autoHide = Number(e.target.value) || 0;
+            try { localStorage.setItem('cobl_ov_auto_hide', String(state.autoHide)); } catch {}
+            Object.keys(AUTO_HIDE_TARGETS).forEach(clearAutoHide);
+            updateGeneratedUrl();
+            scheduleSaveOverlayConfig();
+          });
+        }
+        // Hook auto-hide into panel visibility mutations
+        Object.keys(AUTO_HIDE_TARGETS).forEach(pid => {
+          const el = document.getElementById(pid);
+          if (!el || typeof MutationObserver === 'undefined') return;
+          let wasHid = el.classList.contains('hide');
+          new MutationObserver(() => {
+            const isHid = el.classList.contains('hide');
+            if (wasHid && !isHid) scheduleAutoHide(pid);
+            else if (!wasHid && isHid) clearAutoHide(pid);
+            wasHid = isHid;
+          }).observe(el, { attributes: true, attributeFilter: ['class'] });
         });
         document.getElementById('ovReplayPanelAnimsBtn')?.addEventListener('click', () => {
           OV_PANEL_MAP.forEach(cfg => playOverlayPanelAnim(cfg.id, state[cfg.key] || cfg.def));
@@ -4407,6 +4485,7 @@
               htTopAnim: { stringValue: String(state.htTopAnim || 'stagger') },
               potgAnim: { stringValue: String(state.potgAnim || 'zoom') },
               tickerAnim: { stringValue: String(state.tickerAnim || 'slideL') },
+              autoHide: { integerValue: String(Number(state.autoHide || 0)) },
               quarter: { booleanValue: !!state.quarter },
               clock: { booleanValue: !!state.clock },
               sub: { booleanValue: !!state.sub },
@@ -4474,6 +4553,7 @@
           if (cfg.htTopAnim && ['stagger','rise','flip','sweep'].includes(String(cfg.htTopAnim))) state.htTopAnim = String(cfg.htTopAnim);
           if (cfg.potgAnim && ['zoom','sweep','stagger','flip'].includes(String(cfg.potgAnim))) state.potgAnim = String(cfg.potgAnim);
           if (cfg.tickerAnim && ['slideL','rise','fade'].includes(String(cfg.tickerAnim))) state.tickerAnim = String(cfg.tickerAnim);
+          if (cfg.autoHide != null && [0,10,15,20,30].includes(Number(cfg.autoHide))) state.autoHide = Number(cfg.autoHide);
           if (typeof cfg.quarter === 'boolean') state.quarter = cfg.quarter;
           if (typeof cfg.clock === 'boolean') state.clock = cfg.clock;
           if (typeof cfg.sub === 'boolean') state.sub = cfg.sub;
