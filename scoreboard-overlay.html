@@ -588,6 +588,65 @@
       100% { opacity: 1; color: #fff; }
     }
 
+    /* ===== ALL-OVERLAY ENTRANCE ANIMATIONS (independent properties preserve overlay centering/scale) ===== */
+    .ov-anim-clash { animation: ovFadeIn 0.35s ease-out both; }
+    .ov-anim-clash .h2h-team.home, .ov-anim-clash .h2h-teams-head > :first-child { animation: ovSlideInL 0.55s cubic-bezier(0.16,1,0.3,1) both; }
+    .ov-anim-clash .h2h-team.away, .ov-anim-clash .h2h-teams-head > :last-child { animation: ovSlideInR 0.55s cubic-bezier(0.16,1,0.3,1) both; }
+    .ov-anim-clash .h2h-vs, .ov-anim-clash .h2h-teams-head > :nth-child(2) { animation: ovVsSlam 0.58s 0.14s cubic-bezier(0.22,1.5,0.36,1) both; }
+    .ov-anim-curtain { animation: ovCurtain 0.6s cubic-bezier(0.22,1,0.36,1) both; }
+    .ov-anim-rise { animation: ovRise 0.52s cubic-bezier(0.16,1,0.3,1) both; }
+    .ov-anim-flip { animation: ovFlipTilt 0.62s cubic-bezier(0.22,1.2,0.36,1) both; }
+    .ov-anim-zoom { animation: ovZoomPop 0.54s cubic-bezier(0.22,1.35,0.36,1) both; }
+    .ov-anim-slideL { animation: ovSlideInL 0.48s cubic-bezier(0.16,1,0.3,1) both; }
+    .ov-anim-fade { animation: ovFadeIn 0.42s ease-out both; }
+    .ov-anim-sweep { position: relative; animation: ovSoftPop 0.4s ease-out both; }
+    .ov-anim-sweep::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 80;
+      background: linear-gradient(105deg, transparent 22%, rgba(255,214,10,0.42) 50%, transparent 78%);
+      animation: ovGoldSweep 0.9s 0.12s ease-out both;
+    }
+    .ov-anim-stagger { animation: ovSoftPop 0.35s ease-out both; }
+    .ov-anim-stagger > * { animation: ovRise 0.42s cubic-bezier(0.16,1,0.3,1) both; }
+    .ov-anim-stagger > *:nth-child(2) { animation-delay: 0.08s; }
+    .ov-anim-stagger > *:nth-child(3) { animation-delay: 0.16s; }
+    .ov-anim-stagger > *:nth-child(4) { animation-delay: 0.24s; }
+    .ov-anim-stagger .ht-sp-item, .ov-anim-stagger .sb-sp-tile, .ov-anim-stagger .httop-card, .ov-anim-stagger .potg-stat { animation: ovRise 0.4s cubic-bezier(0.16,1,0.3,1) both; }
+    .ov-anim-stagger .ht-sp-item:nth-child(2), .ov-anim-stagger .httop-card:nth-child(2), .ov-anim-stagger .potg-stat:nth-child(2) { animation-delay: 0.1s; }
+    .ov-anim-stagger .ht-sp-item:nth-child(3), .ov-anim-stagger .potg-stat:nth-child(3) { animation-delay: 0.2s; }
+    .ov-anim-stagger .ht-sp-item:nth-child(4), .ov-anim-stagger .potg-stat:nth-child(4) { animation-delay: 0.3s; }
+
+    @keyframes ovFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes ovSoftPop { from { opacity: 0; scale: 0.96; } to { opacity: 1; scale: 1; } }
+    @keyframes ovRise { from { opacity: 0; translate: 0 32px; scale: 0.97; } to { opacity: 1; translate: 0 0; scale: 1; } }
+    @keyframes ovSlideInL { from { opacity: 0; translate: -52px 0; } to { opacity: 1; translate: 0 0; } }
+    @keyframes ovSlideInR { from { opacity: 0; translate: 52px 0; } to { opacity: 1; translate: 0 0; } }
+    @keyframes ovVsSlam {
+      0% { opacity: 0; scale: 2; rotate: -14deg; }
+      65% { opacity: 1; scale: 0.92; rotate: 3deg; }
+      100% { opacity: 1; scale: 1; rotate: 0deg; }
+    }
+    @keyframes ovCurtain {
+      from { opacity: 0.35; clip-path: inset(0 50% 0 50% round 18px); }
+      to { opacity: 1; clip-path: inset(0 0% 0 0% round 18px); }
+    }
+    @keyframes ovFlipTilt {
+      from { opacity: 0; translate: 0 22px; scale: 0.93; rotate: x 24deg; }
+      to { opacity: 1; translate: 0 0; scale: 1; rotate: x 0deg; }
+    }
+    @keyframes ovZoomPop {
+      0% { opacity: 0; scale: 0.78; }
+      70% { opacity: 1; scale: 1.03; }
+      100% { opacity: 1; scale: 1; }
+    }
+    @keyframes ovGoldSweep {
+      from { translate: -120% 0; }
+      to { translate: 120% 0; }
+    }
+
         .sb-center {
       display: flex;
       flex-direction: column;
@@ -1911,6 +1970,59 @@
         </div>
       </div>
       <div class="ctrl-field" style="grid-column: 1 / -1;">
+        <label>Overlay Panel Entrance Animations <span style="font-weight:600;color:#93c5fd;margin-left:6px;text-transform:none;letter-spacing:0;">Plays automatically when toggled on</span></label>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;">
+          <div>
+            <div style="font-size:11px;color:#94a3b8;font-weight:700;margin-bottom:3px;">Head-to-Head Matchup</div>
+            <select id="ovH2hAnimSelect" style="width:100%;">
+              <option value="clash">VS Clash Slide-In</option>
+              <option value="curtain">Curtain Wipe</option>
+              <option value="rise">Glass Rise</option>
+              <option value="flip">3D Flip</option>
+              <option value="sweep">Gold Sweep</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#94a3b8;font-weight:700;margin-bottom:3px;">Halftime / Timeout Sponsors</div>
+            <select id="ovHtSpAnimSelect" style="width:100%;">
+              <option value="stagger">Stagger Pop-In</option>
+              <option value="curtain">Curtain Wipe</option>
+              <option value="sweep">Gold Sweep</option>
+              <option value="rise">Glass Rise</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#94a3b8;font-weight:700;margin-bottom:3px;">First-Half Top Performers</div>
+            <select id="ovHtTopAnimSelect" style="width:100%;">
+              <option value="stagger">Stagger Cards</option>
+              <option value="rise">Glass Rise</option>
+              <option value="flip">3D Flip</option>
+              <option value="sweep">Gold Sweep</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#94a3b8;font-weight:700;margin-bottom:3px;">Player of the Game</div>
+            <select id="ovPotgAnimSelect" style="width:100%;">
+              <option value="zoom">Hero Zoom + Pop</option>
+              <option value="sweep">Gold Sweep</option>
+              <option value="stagger">Stat Chips Stagger</option>
+              <option value="flip">3D Flip</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#94a3b8;font-weight:700;margin-bottom:3px;">Ticker &amp; Top Scorer Strip</div>
+            <select id="ovTickerAnimSelect" style="width:100%;">
+              <option value="slideL">Slide Left</option>
+              <option value="rise">Lift Up</option>
+              <option value="fade">Clean Fade</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+          <button type="button" class="btn-ghost" id="ovReplayPanelAnimsBtn" style="padding:7px 13px;font-size:12px;">↻ Replay Visible Panels</button>
+        </div>
+      </div>
+      <div class="ctrl-field" style="grid-column: 1 / -1;">
         <label>Visible Data on Overlay <span id="ovLiveSyncStatus" style="font-weight:600;color:#93c5fd;margin-left:8px;text-transform:none;letter-spacing:0;">Sign in as Admin below to auto-update PRISM live</span></label>
         <div class="toggle-row">
           <label class="toggle-chip"><input type="checkbox" id="ovQuarterChk" checked /> Quarter (Q1–Q4)</label>
@@ -2116,6 +2228,41 @@
       const state = {
         game: params.get('game') || 'auto',
         stage: params.get('stage') || 'regular',
+        h2hAnim: (() => {
+          const ok = ['clash','curtain','rise','flip','sweep'];
+          const v = (params.get('h2hAnim') || '').toLowerCase();
+          if (ok.includes(v)) return v;
+          try { const s = (localStorage.getItem('cobl_ov_h2h_anim') || '').toLowerCase(); if (ok.includes(s)) return s; } catch {}
+          return 'clash';
+        })(),
+        htSpAnim: (() => {
+          const ok = ['stagger','curtain','sweep','rise'];
+          const v = (params.get('htSpAnim') || '').toLowerCase();
+          if (ok.includes(v)) return v;
+          try { const s = (localStorage.getItem('cobl_ov_htsp_anim') || '').toLowerCase(); if (ok.includes(s)) return s; } catch {}
+          return 'stagger';
+        })(),
+        htTopAnim: (() => {
+          const ok = ['stagger','rise','flip','sweep'];
+          const v = (params.get('htTopAnim') || '').toLowerCase();
+          if (ok.includes(v)) return v;
+          try { const s = (localStorage.getItem('cobl_ov_httop_anim') || '').toLowerCase(); if (ok.includes(s)) return s; } catch {}
+          return 'stagger';
+        })(),
+        potgAnim: (() => {
+          const ok = ['zoom','sweep','stagger','flip'];
+          const v = (params.get('potgAnim') || '').toLowerCase();
+          if (ok.includes(v)) return v;
+          try { const s = (localStorage.getItem('cobl_ov_potg_anim') || '').toLowerCase(); if (ok.includes(s)) return s; } catch {}
+          return 'zoom';
+        })(),
+        tickerAnim: (() => {
+          const ok = ['slideL','rise','fade'];
+          const v = params.get('tickerAnim') || '';
+          if (ok.includes(v)) return v;
+          try { const s = localStorage.getItem('cobl_ov_ticker_anim') || ''; if (ok.includes(s)) return s; } catch {}
+          return 'slideL';
+        })(),
         scoreAnim: (() => {
           const v = (params.get('scoreAnim') || '').toLowerCase();
           if (['pop','flip','banner','pulse','minimal'].includes(v)) return v;
@@ -3512,6 +3659,11 @@
         if (state.pos !== 'bottom') q.set('pos', state.pos);
         if (state.scale !== 1) q.set('scale', String(state.scale));
         if (state.scoreAnim && state.scoreAnim !== 'pop') q.set('scoreAnim', state.scoreAnim);
+        if (state.h2hAnim && state.h2hAnim !== 'clash') q.set('h2hAnim', state.h2hAnim);
+        if (state.htSpAnim && state.htSpAnim !== 'stagger') q.set('htSpAnim', state.htSpAnim);
+        if (state.htTopAnim && state.htTopAnim !== 'stagger') q.set('htTopAnim', state.htTopAnim);
+        if (state.potgAnim && state.potgAnim !== 'zoom') q.set('potgAnim', state.potgAnim);
+        if (state.tickerAnim && state.tickerAnim !== 'slideL') q.set('tickerAnim', state.tickerAnim);
         if (!state.quarter) q.set('quarter', '0');
         if (state.clock) q.set('clock', '1');
         if (!state.sub) q.set('sub', '0');
@@ -3571,6 +3723,11 @@
         setVal('ovPosSelect', state.pos);
         setVal('ovScaleSelect', String(state.scale));
         setVal('ovScoreAnimSelect', state.scoreAnim || 'pop');
+        setVal('ovH2hAnimSelect', state.h2hAnim || 'clash');
+        setVal('ovHtSpAnimSelect', state.htSpAnim || 'stagger');
+        setVal('ovHtTopAnimSelect', state.htTopAnim || 'stagger');
+        setVal('ovPotgAnimSelect', state.potgAnim || 'zoom');
+        setVal('ovTickerAnimSelect', state.tickerAnim || 'slideL');
         setChk('ovQuarterChk', state.quarter);
         setChk('ovClockChk', state.clock);
         setChk('ovSubChk', state.sub);
@@ -3687,6 +3844,58 @@
           if (typeof window.__triggerScoreAnim === 'function') {
             window.__triggerScoreAnim(document.getElementById('sbHomeScore'), document.getElementById('sbHomeTeam'), 2);
           }
+        });
+        const OV_ANIM_CLASSES = ['ov-anim-clash','ov-anim-curtain','ov-anim-rise','ov-anim-flip','ov-anim-zoom','ov-anim-slideL','ov-anim-fade','ov-anim-sweep','ov-anim-stagger'];
+        const OV_PANEL_MAP = [
+          { id: 'sbH2hPanel', key: 'h2hAnim', sel: 'ovH2hAnimSelect', ls: 'cobl_ov_h2h_anim', def: 'clash' },
+          { id: 'sbHalftimeWide', key: 'htSpAnim', sel: 'ovHtSpAnimSelect', ls: 'cobl_ov_htsp_anim', def: 'stagger' },
+          { id: 'sbHtTopCard', key: 'htTopAnim', sel: 'ovHtTopAnimSelect', ls: 'cobl_ov_httop_anim', def: 'stagger' },
+          { id: 'sbPotgCard', key: 'potgAnim', sel: 'ovPotgAnimSelect', ls: 'cobl_ov_potg_anim', def: 'zoom' },
+          { id: 'sbTicker', key: 'tickerAnim', sel: 'ovTickerAnimSelect', ls: 'cobl_ov_ticker_anim', def: 'slideL' },
+          { id: 'sbLeaders', key: 'tickerAnim', sel: null, ls: null, def: 'slideL' }
+        ];
+        function playOverlayPanelAnim(panelId, mode) {
+          const el = document.getElementById(panelId);
+          if (!el || el.classList.contains('hide')) return;
+          el.classList.remove(...OV_ANIM_CLASSES);
+          void el.offsetWidth;
+          el.classList.add('ov-anim-' + (mode || 'fade'));
+          clearTimeout(el.__ovAnimTimer);
+          el.__ovAnimTimer = setTimeout(() => el.classList.remove(...OV_ANIM_CLASSES), 1250);
+        }
+        window.__playOverlayPanelAnim = playOverlayPanelAnim;
+
+        // Observe .hide toggling so animations play automatically whenever a panel turns ON
+        OV_PANEL_MAP.forEach(cfg => {
+          const el = document.getElementById(cfg.id);
+          if (el && typeof MutationObserver !== 'undefined') {
+            let wasHidden = el.classList.contains('hide');
+            const obs = new MutationObserver(() => {
+              const isHidden = el.classList.contains('hide');
+              if (wasHidden && !isHidden) {
+                playOverlayPanelAnim(cfg.id, state[cfg.key] || cfg.def);
+              }
+              wasHidden = isHidden;
+            });
+            obs.observe(el, { attributes: true, attributeFilter: ['class'] });
+          }
+          if (cfg.sel) {
+            const selEl = document.getElementById(cfg.sel);
+            if (selEl) {
+              selEl.value = state[cfg.key] || cfg.def;
+              selEl.addEventListener('change', e => {
+                state[cfg.key] = e.target.value || cfg.def;
+                if (cfg.ls) try { localStorage.setItem(cfg.ls, state[cfg.key]); } catch {}
+                updateGeneratedUrl();
+                scheduleSaveOverlayConfig();
+                playOverlayPanelAnim(cfg.id, state[cfg.key]);
+                if (cfg.key === 'tickerAnim') playOverlayPanelAnim('sbLeaders', state.tickerAnim);
+              });
+            }
+          }
+        });
+        document.getElementById('ovReplayPanelAnimsBtn')?.addEventListener('click', () => {
+          OV_PANEL_MAP.forEach(cfg => playOverlayPanelAnim(cfg.id, state[cfg.key] || cfg.def));
         });
         document.getElementById('ovTestAnim3Btn')?.addEventListener('click', () => {
           if (typeof window.__triggerScoreAnim === 'function') {
@@ -4193,6 +4402,11 @@
               pos: { stringValue: String(state.pos || 'bottom') },
               scale: { doubleValue: Number(state.scale) || 1 },
               scoreAnim: { stringValue: String(state.scoreAnim || 'pop') },
+              h2hAnim: { stringValue: String(state.h2hAnim || 'clash') },
+              htSpAnim: { stringValue: String(state.htSpAnim || 'stagger') },
+              htTopAnim: { stringValue: String(state.htTopAnim || 'stagger') },
+              potgAnim: { stringValue: String(state.potgAnim || 'zoom') },
+              tickerAnim: { stringValue: String(state.tickerAnim || 'slideL') },
               quarter: { booleanValue: !!state.quarter },
               clock: { booleanValue: !!state.clock },
               sub: { booleanValue: !!state.sub },
@@ -4255,6 +4469,11 @@
           if (cfg.pos != null) state.pos = cfg.pos === 'top' ? 'top' : 'bottom';
           if (cfg.scale != null && Number(cfg.scale) > 0) state.scale = Number(cfg.scale);
           if (cfg.scoreAnim && ['pop','flip','banner','pulse','minimal'].includes(String(cfg.scoreAnim))) state.scoreAnim = String(cfg.scoreAnim);
+          if (cfg.h2hAnim && ['clash','curtain','rise','flip','sweep'].includes(String(cfg.h2hAnim))) state.h2hAnim = String(cfg.h2hAnim);
+          if (cfg.htSpAnim && ['stagger','curtain','sweep','rise'].includes(String(cfg.htSpAnim))) state.htSpAnim = String(cfg.htSpAnim);
+          if (cfg.htTopAnim && ['stagger','rise','flip','sweep'].includes(String(cfg.htTopAnim))) state.htTopAnim = String(cfg.htTopAnim);
+          if (cfg.potgAnim && ['zoom','sweep','stagger','flip'].includes(String(cfg.potgAnim))) state.potgAnim = String(cfg.potgAnim);
+          if (cfg.tickerAnim && ['slideL','rise','fade'].includes(String(cfg.tickerAnim))) state.tickerAnim = String(cfg.tickerAnim);
           if (typeof cfg.quarter === 'boolean') state.quarter = cfg.quarter;
           if (typeof cfg.clock === 'boolean') state.clock = cfg.clock;
           if (typeof cfg.sub === 'boolean') state.sub = cfg.sub;
