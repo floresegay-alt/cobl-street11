@@ -84,7 +84,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.59';
+  const APP_VERSION = 'v1.0.60';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -386,12 +386,13 @@
       height: 56px !important;
       margin: 0 auto !important;
       z-index: 9990 !important;
-      background: rgba(30, 31, 34, 0.78) !important;
-      backdrop-filter: blur(18px) saturate(160%) !important;
-      -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
-      border: 1px solid rgba(255,255,255,0.18) !important;
+      background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(16,22,44,0.34) 55%, rgba(8,12,28,0.46) 100%) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid rgba(255,255,255,0.26) !important;
+      border-top-color: rgba(255,255,255,0.46) !important;
       border-radius: 999px !important;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.46), inset 0 1px 0 rgba(255,255,255,0.20) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), 0 8px 22px rgba(0,0,0,0.24) !important;
       padding: 5px 6px !important;
       gap: 4px !important;
       justify-content: space-between !important;
@@ -413,9 +414,9 @@
     }
     body.cobl-page-leaving #coblBottomTabs,
     body.cobl-page-entering #coblBottomTabs {
-      background: rgba(30, 31, 34, 0.90) !important;
-      backdrop-filter: blur(18px) saturate(160%) !important;
-      -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+      background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(16,22,44,0.42) 55%, rgba(8,12,28,0.54) 100%) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
       transition: none !important;
     }
     #coblBottomTabs.cobl-nav-hidden {
@@ -1465,11 +1466,10 @@
   }, true);
 })();
 
-/* ===== SINGLE CLEAN WATER-GLASS THEME (ALL PAGES — v1.0.59) ===== */
-(function initUniversalWaterGlassV59(){
-  const STYLE_ID = 'cobl-universal-water-glass-v59';
+/* ===== OPTION 3: ZERO-CRASH GLASS THEME (ALL PAGES + NAV PILL — v1.0.60) ===== */
+(function initUniversalWaterGlassV60(){
+  const STYLE_ID = 'cobl-universal-water-glass-v60';
   function inject(){
-    // Remove any older glass style tags if present
     document.querySelectorAll('style[id^="cobl-universal-"]').forEach(el => {
       if (el.id !== STYLE_ID) el.remove();
     });
@@ -1481,55 +1481,57 @@
         background: transparent !important;
       }
 
-      /* Clean single waterlike glass card recipe across all 8 pages */
+      /* Option 3: Zero-Crash Glass across ALL cards, panels, tables & nav pill (no GPU blur!) */
       .pcard, .card, .tcard, .team-card, .team-tile, .mcard, .acard,
       .impact-card, .cmp-panel, .panel, .mcell-card, .week-group, .cal-day,
       .board, .bp-card, .note, .empty, .dcard, .h2h-box, .top3-row,
       .table-wrap, .sec-card, .news-card, .gal-pre-card, .game-card,
-      .recap-card, .standings-wrap, .modal-card, .prof-head {
-        background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(14,22,46,0.30) 52%, rgba(6,12,30,0.40) 100%) !important;
-        backdrop-filter: blur(10px) saturate(160%) !important;
-        -webkit-backdrop-filter: blur(10px) saturate(160%) !important;
-        border: 1px solid rgba(255,255,255,0.30) !important;
-        border-top-color: rgba(255,255,255,0.50) !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), inset 0 -1px 0 rgba(255,255,255,0.08), 0 10px 26px rgba(0,0,0,0.28) !important;
+      .recap-card, .standings-wrap, .modal-card, .prof-head, #coblBottomTabs {
+        background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(16,22,44,0.34) 55%, rgba(8,12,28,0.46) 100%) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: 1px solid rgba(255,255,255,0.26) !important;
+        border-top-color: rgba(255,255,255,0.46) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), 0 8px 22px rgba(0,0,0,0.24) !important;
         color: #f8fbff !important;
       }
 
-      /* Leader Hero Cards (gold MVP & blue Rookie tint) */
+      /* Leader Hero Cards (gold MVP & blue Rookie tint, zero blur) */
       .leader-card {
-        background: linear-gradient(145deg, rgba(255,214,10,0.18) 0%, rgba(16,28,72,0.34) 55%, rgba(6,12,32,0.44) 100%) !important;
-        backdrop-filter: blur(10px) saturate(160%) !important;
-        -webkit-backdrop-filter: blur(10px) saturate(160%) !important;
+        background: linear-gradient(145deg, rgba(255,214,10,0.18) 0%, rgba(16,28,72,0.36) 55%, rgba(6,12,32,0.48) 100%) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border: 1px solid rgba(255,214,10,0.48) !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 12px 30px rgba(0,0,0,0.30) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 10px 24px rgba(0,0,0,0.26) !important;
       }
       .leader-card.rookie {
-        background: linear-gradient(145deg, rgba(96,165,250,0.20) 0%, rgba(16,28,72,0.34) 55%, rgba(6,12,32,0.44) 100%) !important;
+        background: linear-gradient(145deg, rgba(96,165,250,0.20) 0%, rgba(16,28,72,0.36) 55%, rgba(6,12,32,0.48) 100%) !important;
         border-color: rgba(96,165,250,0.50) !important;
       }
 
-      /* Translucent search bars, inputs & pills */
+      /* Zero-Crash Glass search bars, inputs & pills */
       input[type="search"], input[type="text"], select, .search-input, .prof-filter-select {
-        background: rgba(255,255,255,0.12) !important;
-        backdrop-filter: blur(10px) saturate(155%) !important;
-        -webkit-backdrop-filter: blur(10px) saturate(155%) !important;
-        border: 1px solid rgba(255,255,255,0.28) !important;
+        background: rgba(16,22,44,0.34) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: 1px solid rgba(255,255,255,0.26) !important;
+        border-top-color: rgba(255,255,255,0.46) !important;
         color: #ffffff !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.24) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.26) !important;
       }
       input::placeholder { color: rgba(230,238,255,0.74) !important; }
 
       .filter-btn, .tab-btn, .dtab, .spill, .cal-pill, .league-pill, .bp-chip, .kpi-box, .prof-kpi, .lstat, .bp-player-row {
-        background: rgba(255,255,255,0.12) !important;
-        backdrop-filter: blur(8px) saturate(155%) !important;
-        -webkit-backdrop-filter: blur(8px) saturate(155%) !important;
+        background: linear-gradient(155deg, rgba(255,255,255,0.14) 0%, rgba(16,22,44,0.32) 100%) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
         border: 1px solid rgba(255,255,255,0.24) !important;
+        border-top-color: rgba(255,255,255,0.42) !important;
         color: #f8fbff !important;
         box-shadow: inset 0 1px 0 rgba(255,255,255,0.26) !important;
       }
       .filter-btn.active, .tab-btn.active, .dtab.active, .spill.active {
-        background: linear-gradient(145deg, rgba(27,63,216,0.72), rgba(37,99,235,0.58)) !important;
+        background: linear-gradient(145deg, rgba(27,63,216,0.74), rgba(37,99,235,0.60)) !important;
         border-color: rgba(255,255,255,0.48) !important;
         color: #fff !important;
       }
