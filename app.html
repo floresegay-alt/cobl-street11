@@ -373,12 +373,13 @@
     height: 56px;
     margin: 0 auto;
     z-index: 9990;
-    background: rgba(30, 31, 34, 0.78);
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    border: 1px solid rgba(255,255,255,0.18);
+    background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(16,22,44,0.34) 55%, rgba(8,12,28,0.46) 100%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid rgba(255,255,255,0.26);
+    border-top-color: rgba(255,255,255,0.46);
     border-radius: 999px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.46), inset 0 1px 0 rgba(255,255,255,0.20);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), 0 8px 22px rgba(0,0,0,0.24);
     padding: 5px 6px;
     gap: 4px;
     justify-content: space-between;
@@ -543,14 +544,14 @@
         </span>
         <input type="checkbox" id="coblNotifToggle" style="width:18px;height:18px;accent-color:#facc15;">
       </label>
-      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.59 &middot; Persistent Shell</div>
+      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.60 &middot; Persistent Shell</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = 'v1.0.59';
+  const APP_VERSION = 'v1.0.60';
   const LS_NOTIF_KEY = 'cobl_alerts_enabled';
   const TAB_FILES = ['index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html'];
   const TAB_SLUGS = ['home', 'schedule', 'players', 'teams', 'standings'];
@@ -1042,7 +1043,7 @@
   setInterval(refreshStrip, 25000);
 })();
 
-  // Forward team card opens straight into Standings (pane-4) with guaranteed handshake (v1.0.59)
+  // Forward team card opens straight into Standings (pane-4) with guaranteed handshake (v1.0.60)
   let _teamOpenTimers = [];
   let _teamOpenDone = false;
   let _pendingTeamReq = null;
@@ -1096,14 +1097,14 @@
       });
     }
   });
-// Quietly warm More dropdown HTML cache so first tap opens instantaneously (v1.0.59)
+// Quietly warm More dropdown HTML cache so first tap opens instantaneously (v1.0.60)
   setTimeout(() => {
     ['results.html?embed=1', 'season.html?embed=1', 'gallery.html?embed=1'].forEach((u) => {
       try { fetch(u, { credentials: 'same-origin' }).catch(() => {}); } catch (_) {}
     });
   }, 600);
 
-  // Safety guard: ensure each tab iframe stays on its own page (prevents Standings showing Players — v1.0.59)
+  // Safety guard: ensure each tab iframe stays on its own page (prevents Standings showing Players — v1.0.60)
   document.querySelectorAll('iframe[data-src]').forEach(fr => {
     fr.addEventListener('load', () => {
       try {
