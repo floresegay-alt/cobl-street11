@@ -280,64 +280,6 @@ html{background:#efeeeb}
 body{background:transparent;position:relative;z-index:1}
 body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court) center/cover no-repeat;pointer-events:none}
 @media (orientation:landscape){body::after{background-image:var(--court-land)}}
-
-/* ===== LIQUID WATER GLASS CARDS (v1.0.46) ===== */
-.card, .tcard, .team-card, .pcard, .table-wrap {
-  background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(12,20,46,0.32) 55%, rgba(6,12,30,0.42) 100%) !important;
-  backdrop-filter: blur(14px) saturate(165%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(165%) !important;
-  border: 1px solid rgba(255,255,255,0.26) !important;
-  border-top-color: rgba(255,255,255,0.48) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), inset 0 -1px 0 rgba(255,255,255,0.08), 0 10px 28px rgba(0,0,0,0.28) !important;
-  color: #f8fbff !important;
-}
-.card *, .tcard *, .team-card *, .table-wrap th, .table-wrap td {
-  text-shadow: 0 1px 4px rgba(0,0,0,0.55);
-}
-.table-wrap thead th { background: rgba(255,255,255,0.12) !important; color: #ffd60a !important; }
-.table-wrap tbody tr:hover { background: rgba(255,255,255,0.10) !important; }
-
-/* Water-glass Tiebreaker Rules Box (v1.0.54) */
-.tiebreaker-box {
-  background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(16,22,44,0.28) 52%, rgba(8,12,28,0.36) 100%) !important;
-  backdrop-filter: blur(18px) saturate(175%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(175%) !important;
-  border: 1px solid rgba(255,255,255,0.26) !important;
-  border-top-color: rgba(255,255,255,0.48) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), inset 0 -1px 0 rgba(255,255,255,0.08), 0 10px 28px rgba(0,0,0,0.26) !important;
-  color: #f8fbff !important;
-}
-.tiebreaker-box code {
-  background: rgba(255,255,255,0.14) !important;
-  border: 1px solid rgba(255,214,10,0.38) !important;
-  color: #ffd60a !important;
-  border-radius: 6px !important;
-}
-
-/* WATER-GLASS TIEBREAKER OVERRIDE (v1.0.49) */
-.tiebreaker-box, #tiebreakers {
-  background: linear-gradient(155deg, rgba(255,255,255,0.14) 0%, rgba(12,18,40,0.28) 55%, rgba(6,10,26,0.36) 100%) !important;
-  backdrop-filter: blur(18px) saturate(175%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(175%) !important;
-  border: 1px solid rgba(255,255,255,0.26) !important;
-  border-top-color: rgba(255,255,255,0.50) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), 0 12px 30px rgba(0,0,0,0.28) !important;
-  border-radius: 18px !important;
-}
-.tiebreaker-box *, #tiebreakers * { text-shadow: 0 1px 4px rgba(0,0,0,0.58); }
-.tiebreaker-box code {
-  background: rgba(255,255,255,0.12) !important;
-  border: 1px solid rgba(255,255,255,0.22) !important;
-  color: #ffd60a !important;
-  backdrop-filter: blur(10px);
-}
-
-/* ===== CARD-ONLY EMBED MODE FOR TEAMS.HTML OVERLAY (v1.0.49) ===== */
-body.card-only::after, body.card-only::before { display: none !important; }
-body.card-only { background: transparent !important; overflow: hidden !important; }
-body.card-only .wrap, body.card-only nav, body.card-only #coblBottomTabs { display: none !important; }
-body.card-only #modal { background: transparent !important; backdrop-filter: none !important; padding: 10px !important; }
-body.card-only #modal.show { display: flex !important; }
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#06116b">
