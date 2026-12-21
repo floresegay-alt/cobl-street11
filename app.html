@@ -232,20 +232,34 @@
     cursor: pointer;
     touch-action: manipulation;
   }
-  #coblMoreBtn:active { background: rgba(255,214,10,0.22); }
+  #coblMoreBtn {
+    background: linear-gradient(145deg, rgba(255,255,255,0.20), rgba(255,255,255,0.08)) !important;
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.34) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.36);
+  }
+  #coblMoreMenu a {
+    border-radius: 11px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.55);
+  }
+  #coblMoreBtn:active { background: rgba(255,214,10,0.26) !important; }
   #coblMoreMenu {
     position: absolute;
     top: calc(100% + 6px);
     right: 0;
-    min-width: 158px;
-    background: #0f172a;
-    border: 1px solid rgba(255,255,255,0.18);
-    border-radius: 14px;
-    box-shadow: 0 16px 38px rgba(0,0,0,0.55);
+    min-width: 182px;
+    background: linear-gradient(155deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.10) 55%, rgba(12,20,44,0.24) 100%);
+    backdrop-filter: blur(22px) saturate(190%);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    border: 1px solid rgba(255,255,255,0.34);
+    border-top-color: rgba(255,255,255,0.58);
+    border-radius: 16px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.40), 0 16px 38px rgba(0,0,0,0.42);
     padding: 6px;
     display: none;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
     z-index: 120;
   }
   #coblMoreMenu.open { display: flex; }
@@ -529,14 +543,14 @@
         </span>
         <input type="checkbox" id="coblNotifToggle" style="width:18px;height:18px;accent-color:#facc15;">
       </label>
-      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.47 &middot; Persistent Shell</div>
+      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.49 &middot; Persistent Shell</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = 'v1.0.47';
+  const APP_VERSION = 'v1.0.49';
   const LS_NOTIF_KEY = 'cobl_alerts_enabled';
   const TAB_FILES = ['index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html'];
   const TAB_SLUGS = ['home', 'schedule', 'players', 'teams', 'standings'];
@@ -611,8 +625,28 @@
     } catch (_) {
       targetUrl = cleanFile + (cleanFile.includes('?') ? '&' : '?') + 'embed=1';
     }
-    if (moreFrame && moreFrame.getAttribute('src') !== targetUrl) {
-      moreFrame.setAttribute('src', targetUrl);
+    if (morePane) {
+      window.__coblMorePool = window.__coblMorePool || {};
+      const pool = window.__coblMorePool;
+      let activeFrame = pool[cleanFile];
+      if (!activeFrame) {
+        if (moreFrame && !moreFrame.getAttribute('src')) {
+          activeFrame = moreFrame;
+        } else {
+          activeFrame = document.createElement('iframe');
+          activeFrame.title = title;
+          activeFrame.style.cssText = 'width:100%;height:100%;border:0;display:block;';
+          morePane.appendChild(activeFrame);
+        }
+        activeFrame.dataset.moreKey = cleanFile;
+        activeFrame.setAttribute('src', targetUrl);
+        pool[cleanFile] = activeFrame;
+      } else if (targetUrl.includes('#') && activeFrame.getAttribute('src') !== targetUrl) {
+        activeFrame.setAttribute('src', targetUrl);
+      }
+      morePane.querySelectorAll('iframe').forEach((fr) => {
+        fr.style.display = (fr === activeFrame) ? 'block' : 'none';
+      });
     }
     activeMore = cleanFile;
     lastMoreScroll = 0;
@@ -769,7 +803,7 @@
   window.addEventListener('message', (e) => {
     if (e.origin !== location.origin || !e.data) return;
     if (e.data.type === 'cobl-scroll') {
-      const isFromMore = moreFrame && moreFrame.contentWindow === e.source && activeMore;
+      const isFromMore = activeMore && morePane && [...morePane.querySelectorAll("iframe")].some(f => f.contentWindow === e.source);
       const fromIdx = panes.findIndex((p) => p && p.contentWindow === e.source);
       if (!isFromMore && (activeMore || fromIdx !== activeIdx)) return;
       const curY = Number(e.data.y || 0);
@@ -1008,7 +1042,7 @@
   setInterval(refreshStrip, 25000);
 })();
 
-  // Forward team card opens straight into the Standings tab iframe (v1.0.47)
+  // Forward team card opens straight into the Standings tab iframe (v1.0.49)
   window.addEventListener('message', (ev) => {
     const d = ev.data;
     if (!d || d.type !== 'cobl:open-team-in-standings' || !d.team) return;
@@ -1020,6 +1054,13 @@
       }
     }, 180);
   });
+
+  // Quietly warm More dropdown HTML cache so first tap opens instantaneously (v1.0.49)
+  setTimeout(() => {
+    ['results.html?embed=1', 'season.html?embed=1', 'gallery.html?embed=1'].forEach((u) => {
+      try { fetch(u, { credentials: 'same-origin' }).catch(() => {}); } catch (_) {}
+    });
+  }, 600);
 </script>
 </body>
 </html>
