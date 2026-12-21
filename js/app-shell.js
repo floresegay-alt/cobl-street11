@@ -83,7 +83,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.55';
+  const APP_VERSION = 'v1.0.56';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -1417,7 +1417,7 @@
 
 })();
 
-/* Centralized Teams Dropdown (single source of truth across all 8 pages — v1.0.55) */
+/* Centralized Teams Dropdown (single source of truth across all 8 pages — v1.0.56) */
 (function initSharedTeamsDropdown(){
   function fill(){
     const dd = document.getElementById('teamsDropdownCard');
@@ -1448,7 +1448,7 @@
   else fill();
 })();
 
-/* Forward team card clicks inside app.html straight to Standings Team Card modal (v1.0.55) */
+/* Forward team card clicks inside app.html straight to Standings Team Card modal (v1.0.56) */
 (function initTeamCardLinkBridge(){
   if (window.self === window.top) return;
   document.addEventListener('click', (e) => {
@@ -1464,7 +1464,7 @@
   }, true);
 })();
 
-/* ===== EXACT STANDINGS WATER-GLASS THEME (ALL PAGES — v1.0.55) ===== */
+/* ===== EXACT STANDINGS WATER-GLASS THEME (ALL PAGES — v1.0.56) ===== */
 (function initExactStandingsGlass(){
   const STYLE_ID = 'cobl-universal-water-glass-v49';
   function inject(){
@@ -1539,7 +1539,7 @@
         text-shadow: 0 1px 6px rgba(0,0,0,0.78), 0 0 10px rgba(0,0,0,0.35);
       }
       
-      /* Water-glass Tiebreaker box inline formula chips & text readability (v1.0.55) */
+      /* Water-glass Tiebreaker box inline formula chips & text readability (v1.0.56) */
       .tiebreaker-box code, #tiebreakers code {
         background: rgba(255,255,255,0.14) !important;
         border: 1px solid rgba(255,214,10,0.38) !important;
@@ -1569,7 +1569,7 @@
   else inject();
 })();
 
-/* ===== UNIVERSAL ZERO-CRASH LIQUID WATER GLASS (ALL PAGES — v1.0.55) =====
+/* ===== UNIVERSAL ZERO-CRASH LIQUID WATER GLASS (ALL PAGES — v1.0.56) =====
  * Uses pure CSS translucent gradients + specular borders + inner highlights
  * (NO per-card backdrop-filter GPU layers -> eliminates iOS Safari OOM crashes!)
  */
@@ -1640,7 +1640,7 @@
         text-shadow: 0 1px 4px rgba(0,0,0,0.62);
       }
       
-      /* Water-glass Tiebreaker box inline formula chips & text readability (v1.0.55) */
+      /* Water-glass Tiebreaker box inline formula chips & text readability (v1.0.56) */
       .tiebreaker-box code, #tiebreakers code {
         background: rgba(255,255,255,0.14) !important;
         border: 1px solid rgba(255,214,10,0.38) !important;
@@ -1678,15 +1678,15 @@
       /* Keep page wrappers transparent so HD backgrounds shine right through */
       .wrap, main, .page-wrap { background: transparent !important; }
 
-      /* User-tuned crystal glass: tint rgba(14,22,46,0.30) · blur(0px) saturate(175%) · shine 0.35 */
+      /* User-tuned crystal glass: tint rgba(14,22,46,0.30) · blur(16px) saturate(175%) · shine 0.35 */
       .pcard, .card, .tcard, .team-card, .team-tile, .mcard, .acard,
       .impact-card, .cmp-panel, .panel, .mcell-card, .week-group, .cal-day,
       .board, .bp-card, .note, .empty, .dcard, .h2h-box, .top3-row,
       .table-wrap, .sec-card, .news-card, .gal-pre-card, .game-card,
       .recap-card, .standings-wrap, .modal-card, .prof-head {
         background: linear-gradient(155deg, rgba(255,255,255,0.35) 0%, rgba(14,22,46,0.30) 48%, rgba(14,22,46,0.38) 100%) !important;
-        backdrop-filter: blur(0px) saturate(175%) !important;
-        -webkit-backdrop-filter: blur(0px) saturate(175%) !important;
+        backdrop-filter: blur(16px) saturate(175%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
         border: 1px solid rgba(255,255,255,0.35) !important;
         border-top-color: rgba(255,255,255,0.62) !important;
         box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,255,255,0.12), 0 10px 26px rgba(0,0,0,0.28) !important;
@@ -1696,8 +1696,8 @@
       /* Leader Hero Cards */
       .leader-card {
         background: linear-gradient(145deg, rgba(255,214,10,0.24) 0%, rgba(14,22,46,0.30) 55%, rgba(14,22,46,0.40) 100%) !important;
-        backdrop-filter: blur(0px) saturate(175%) !important;
-        -webkit-backdrop-filter: blur(0px) saturate(175%) !important;
+        backdrop-filter: blur(16px) saturate(175%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
         border: 1px solid rgba(255,214,10,0.55) !important;
         box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), 0 12px 30px rgba(0,0,0,0.30) !important;
       }
@@ -1709,8 +1709,8 @@
       /* Crystal-glass search bar, inputs & dropdowns */
       input[type="search"], input[type="text"], select, .search-input, .prof-filter-select {
         background: rgba(14,22,46,0.30) !important;
-        backdrop-filter: blur(0px) saturate(175%) !important;
-        -webkit-backdrop-filter: blur(0px) saturate(175%) !important;
+        backdrop-filter: blur(16px) saturate(175%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
         border: 1px solid rgba(255,255,255,0.35) !important;
         color: #ffffff !important;
         box-shadow: inset 0 1px 0 rgba(255,255,255,0.35) !important;
@@ -1720,8 +1720,8 @@
       /* Crystal-glass pills & action buttons */
       .filter-btn, .tab-btn, .dtab, .spill, .cal-pill, .league-pill, .bp-chip, .kpi-box, .prof-kpi, .lstat, .bp-player-row {
         background: linear-gradient(155deg, rgba(255,255,255,0.24) 0%, rgba(14,22,46,0.30) 100%) !important;
-        backdrop-filter: blur(0px) saturate(175%) !important;
-        -webkit-backdrop-filter: blur(0px) saturate(175%) !important;
+        backdrop-filter: blur(16px) saturate(175%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
         border: 1px solid rgba(255,255,255,0.35) !important;
         color: #f8fbff !important;
         box-shadow: inset 0 1px 0 rgba(255,255,255,0.38) !important;
