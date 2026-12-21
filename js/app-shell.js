@@ -83,7 +83,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.44';
+  const APP_VERSION = 'v1.0.45';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -1417,7 +1417,7 @@
 
 })();
 
-/* Centralized Teams Dropdown (single source of truth across all 8 pages — v1.0.44) */
+/* Centralized Teams Dropdown (single source of truth across all 8 pages — v1.0.45) */
 (function initSharedTeamsDropdown(){
   function fill(){
     const dd = document.getElementById('teamsDropdownCard');
