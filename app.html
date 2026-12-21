@@ -529,14 +529,14 @@
         </span>
         <input type="checkbox" id="coblNotifToggle" style="width:18px;height:18px;accent-color:#facc15;">
       </label>
-      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.46 &middot; Persistent Shell</div>
+      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.47 &middot; Persistent Shell</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = 'v1.0.46';
+  const APP_VERSION = 'v1.0.47';
   const LS_NOTIF_KEY = 'cobl_alerts_enabled';
   const TAB_FILES = ['index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html'];
   const TAB_SLUGS = ['home', 'schedule', 'players', 'teams', 'standings'];
@@ -1007,6 +1007,19 @@
   refreshStrip();
   setInterval(refreshStrip, 25000);
 })();
+
+  // Forward team card opens straight into the Standings tab iframe (v1.0.47)
+  window.addEventListener('message', (ev) => {
+    const d = ev.data;
+    if (!d || d.type !== 'cobl:open-team-in-standings' || !d.team) return;
+    if (typeof switchTab === 'function') switchTab(1);
+    setTimeout(() => {
+      const fr = document.querySelector('#pane-1 iframe') || document.querySelector('iframe[src*="standings"]');
+      if (fr && fr.contentWindow) {
+        fr.contentWindow.postMessage({ type: 'cobl:open-team', team: d.team }, '*');
+      }
+    }, 180);
+  });
 </script>
 </body>
 </html>

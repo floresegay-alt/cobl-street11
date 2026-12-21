@@ -1157,16 +1157,34 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     if (e.target.id === 'modal') document.getElementById('modal').classList.remove('show');
   });
 
-  const urlTeam = new URLSearchParams(window.location.search).get('team');
-  if (urlTeam) {
-    const clean = urlTeam.trim().toLowerCase();
-    const match = [...allTeams].find(t =>
-      t.toLowerCase() === clean ||
-      t.split(' - ')[0].toLowerCase() === clean ||
-      t.split(' - ')[0].replace(/^team\s+/i, '').toLowerCase() === clean
-    );
-    if (match) showRoster(match);
+  function openTeamFromParam(rawTeam) {
+    if (!rawTeam) return false;
+    const clean = String(rawTeam).trim().toLowerCase();
+    const numMatch = clean.match(/^team\s*(\d+)|^(\d+)$/);
+    const wantedNum = numMatch ? (numMatch[1] || numMatch[2]) : '';
+    const match = [...allTeams].find(t => {
+      const tl = t.toLowerCase();
+      const prefix = t.split(' - ')[0].trim().toLowerCase();
+      const tNum = (prefix.match(/\d+/) || [''])[0];
+      return tl === clean || prefix === clean || (wantedNum && tNum === wantedNum);
+    });
+    if (match) {
+      document.getElementById('modalContent')?.classList.remove('tb-narrow');
+      showRoster(match);
+      return true;
+    }
+    return false;
   }
+
+  const urlTeam = new URLSearchParams(window.location.search).get('team');
+  if (urlTeam) openTeamFromParam(urlTeam);
+
+  // Allow persistent app.html shell to open any team card even if Standings tab was already loaded
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'cobl:open-team' && e.data.team) {
+      openTeamFromParam(e.data.team);
+    }
+  });
 })();
 </script>
 <script src="js/app-shell.js" defer></script>
