@@ -84,7 +84,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.65';
+  const APP_VERSION = 'v1.0.66';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -1547,6 +1547,17 @@
       }
       .pcard .pos, .pcard .team, .pcard small, .team-rec, .bp-pteam, .pl-tm {
         color: rgba(235,242,255,0.88) !important;
+      }
+
+      /* Bigger, clearer team names across all pages (v1.0.66) */
+      .team-label { font-size: 15.5px !important; font-weight: 800 !important; line-height: 1.22 !important; }
+      .team-name { font-size: 16px !important; font-weight: 800 !important; line-height: 1.22 !important; }
+      .b-team-name { font-size: 25px !important; }
+      .pcard .team, .pl-tm, .bp-pteam { font-size: 13px !important; }
+      @media (max-width: 700px) {
+        .team-label { font-size: 14.5px !important; }
+        .team-name { font-size: 15px !important; }
+        .b-team-name { font-size: 20px !important; }
       }
     `;
     const style = document.createElement('style');
