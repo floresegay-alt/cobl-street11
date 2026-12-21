@@ -83,7 +83,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.49';
+  const APP_VERSION = 'v1.0.50';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -1417,7 +1417,7 @@
 
 })();
 
-/* Centralized Teams Dropdown (single source of truth across all 8 pages — v1.0.49) */
+/* Centralized Teams Dropdown (single source of truth across all 8 pages — v1.0.50) */
 (function initSharedTeamsDropdown(){
   function fill(){
     const dd = document.getElementById('teamsDropdownCard');
@@ -1448,7 +1448,7 @@
   else fill();
 })();
 
-/* Forward team card clicks inside app.html straight to Standings Team Card modal (v1.0.49) */
+/* Forward team card clicks inside app.html straight to Standings Team Card modal (v1.0.50) */
 (function initTeamCardLinkBridge(){
   if (window.self === window.top) return;
   document.addEventListener('click', (e) => {
@@ -1464,7 +1464,7 @@
   }, true);
 })();
 
-/* ===== EXACT STANDINGS WATER-GLASS THEME (ALL PAGES — v1.0.49) ===== */
+/* ===== EXACT STANDINGS WATER-GLASS THEME (ALL PAGES — v1.0.50) ===== */
 (function initExactStandingsGlass(){
   const STYLE_ID = 'cobl-universal-water-glass-v49';
   function inject(){
