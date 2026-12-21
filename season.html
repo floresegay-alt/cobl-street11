@@ -255,6 +255,27 @@
   @media (max-width:900px){
     nav{display:none}
   }
+
+  /* Awards-Night Spotlight Background (v1.0.39) */
+  body{background:#05091a;color:#f4f6ff;isolation:isolate}
+  body::after{
+    content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+    background:url("img/shared/bg-season.jpg") center/cover no-repeat;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:linear-gradient(180deg,rgba(5,9,26,0.52) 0%,rgba(5,9,26,0.72) 55%,rgba(5,9,26,0.86) 100%);
+  }
+  :root{
+    --bg:#070b1f;--surface:rgba(15,22,51,0.88);--surface-2:rgba(22,32,71,0.88);
+    --text:#f4f6ff;--muted:#b4c0e4;--line:rgba(255,255,255,0.14);--chip-bg:rgba(255,214,10,0.12);
+  }
+  nav .brand b{color:var(--yellow)}
+  nav .nav-links a:hover, nav .nav-links a.active{color:var(--yellow)}
+  .tab-btn.active{background:var(--yellow);border-color:var(--yellow);color:#0b1330}
+  .v.eff,.bp-game,.bp-cta{color:var(--yellow)}
+  .bp-narrative{background:rgba(255,255,255,.05)}
+  .board,.bp-card,.note,.empty{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 </style>
 </head>
 <body>
