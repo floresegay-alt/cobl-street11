@@ -44,7 +44,7 @@
   }
   const TEAMS_LIST = [
     "Undrafted / Trade Block",
-    "Team 1 - Green",
+    "Team 1 - Green Hoopers",
     "Team 2 - Pareng Bay",
     "Team 3 - White Kingsmen",
     "Team 4 - Blue Lions",
