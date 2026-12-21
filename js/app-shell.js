@@ -1557,6 +1557,40 @@
         color: rgba(240,245,255,0.92) !important;
       }
 
+
+      /* Override inline solid colors on player-auth buttons with translucent tinted water glass (v1.0.49) */
+      #coblAdminBtn {
+        background: linear-gradient(145deg, rgba(245,158,11,0.34), rgba(180,83,9,0.28)) !important;
+        border: 1px solid rgba(251,191,36,0.55) !important;
+        color: #fff7d6 !important;
+        backdrop-filter: blur(14px) saturate(165%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(165%) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 20px rgba(0,0,0,0.22) !important;
+      }
+      #coblDownloadCsvBtn {
+        background: linear-gradient(145deg, rgba(14,165,233,0.34), rgba(3,105,161,0.28)) !important;
+        border: 1px solid rgba(125,211,252,0.55) !important;
+        color: #f0f9ff !important;
+        backdrop-filter: blur(14px) saturate(165%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(165%) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 20px rgba(0,0,0,0.22) !important;
+      }
+      #coblRegOpenBtn {
+        background: linear-gradient(145deg, rgba(20,184,166,0.34), rgba(15,118,110,0.28)) !important;
+        border: 1px solid rgba(94,234,212,0.50) !important;
+        color: #f0fdfa !important;
+        backdrop-filter: blur(14px) saturate(165%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(165%) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 20px rgba(0,0,0,0.22) !important;
+      }
+      #coblAuthOpenBtn {
+        background: linear-gradient(145deg, rgba(37,99,235,0.38), rgba(29,78,216,0.30)) !important;
+        border: 1px solid rgba(147,197,253,0.55) !important;
+        color: #eff6ff !important;
+        backdrop-filter: blur(14px) saturate(165%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(165%) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 20px rgba(0,0,0,0.22) !important;
+      }
       .pcard .pos, .pcard .team, .pcard small, .team-rec, .bp-pteam, .pl-tm {
         color: rgba(235,242,255,0.90) !important;
       }
@@ -1672,7 +1706,7 @@
 (function initUniversalWaterGlass(){
   const STYLE_ID = 'cobl-universal-water-glass-v49';
   function inject(){
-    const old = document.getElementById('cobl-universal-water-glass-v48');
+    const old = document.getElementById('cobl-universal-water-glass-v49');
     if (old) old.remove();
     if (document.getElementById(STYLE_ID)) return;
     const css = `
