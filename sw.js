@@ -5,7 +5,7 @@
  *     Network-first so online users get fresh stats immediately and offline users
  *     still see the last cached report, standings, and schedule.
  */
-const CACHE_VERSION = 'cobl-s11-v1.0.55';
+const CACHE_VERSION = 'cobl-s11-v1.0.56';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
 const IMG_CACHE = 'cobl-s11-img-v6';
@@ -79,6 +79,22 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  // Network-first for app.html and app-shell.js so UI updates show on the very first open (v1.0.56)
+  if (req.method === 'GET' && /\/(app\.html|js\/app-shell\.js)$/.test(new URL(req.url).pathname)) {
+    event.respondWith(
+      fetch(req, { cache: 'no-store' })
+        .then((res) => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(SHELL_CACHE).then((c) => c.put(req, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
   // Cache-first for player/team/shared/overlay photos so profiles open instantaneously
   const reqPath = new URL(req.url).pathname;
   if (req.method === 'GET' && /\/img\/(players|teams|shared|overlay|home)\//.test(reqPath)) {
