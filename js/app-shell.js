@@ -83,7 +83,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.45';
+  const APP_VERSION = 'v1.0.47';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -1417,7 +1417,7 @@
 
 })();
 
-/* Centralized Teams Dropdown (single source of truth across all 8 pages — v1.0.45) */
+/* Centralized Teams Dropdown (single source of truth across all 8 pages — v1.0.47) */
 (function initSharedTeamsDropdown(){
   function fill(){
     const dd = document.getElementById('teamsDropdownCard');
@@ -1446,4 +1446,20 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fill);
   else fill();
+})();
+
+/* Forward team card clicks inside app.html straight to Standings Team Card modal (v1.0.47) */
+(function initTeamCardLinkBridge(){
+  if (window.self === window.top) return;
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[data-team-tile]');
+    if (!a) return;
+    const href = a.getAttribute('href') || '';
+    const m = href.match(/[?&]team=([^&]+)/);
+    if (!m) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const team = decodeURIComponent(m[1]);
+    window.parent.postMessage({ type: 'cobl:open-team-in-standings', team }, '*');
+  }, true);
 })();
