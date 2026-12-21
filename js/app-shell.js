@@ -83,7 +83,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.53';
+  const APP_VERSION = 'v1.0.55';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -1417,7 +1417,7 @@
 
 })();
 
-/* Centralized Teams Dropdown (single source of truth across all 8 pages — v1.0.53) */
+/* Centralized Teams Dropdown (single source of truth across all 8 pages — v1.0.55) */
 (function initSharedTeamsDropdown(){
   function fill(){
     const dd = document.getElementById('teamsDropdownCard');
@@ -1448,7 +1448,7 @@
   else fill();
 })();
 
-/* Forward team card clicks inside app.html straight to Standings Team Card modal (v1.0.53) */
+/* Forward team card clicks inside app.html straight to Standings Team Card modal (v1.0.55) */
 (function initTeamCardLinkBridge(){
   if (window.self === window.top) return;
   document.addEventListener('click', (e) => {
@@ -1464,7 +1464,7 @@
   }, true);
 })();
 
-/* ===== EXACT STANDINGS WATER-GLASS THEME (ALL PAGES — v1.0.53) ===== */
+/* ===== EXACT STANDINGS WATER-GLASS THEME (ALL PAGES — v1.0.55) ===== */
 (function initExactStandingsGlass(){
   const STYLE_ID = 'cobl-universal-water-glass-v49';
   function inject(){
@@ -1538,6 +1538,24 @@
       .pcard *, .card *, .tcard *, .team-tile *, .panel *, .board *, .bp-card *, .mcard *, .table-wrap th, .table-wrap td {
         text-shadow: 0 1px 6px rgba(0,0,0,0.78), 0 0 10px rgba(0,0,0,0.35);
       }
+      
+      /* Water-glass Tiebreaker box inline formula chips & text readability (v1.0.55) */
+      .tiebreaker-box code, #tiebreakers code {
+        background: rgba(255,255,255,0.14) !important;
+        border: 1px solid rgba(255,214,10,0.38) !important;
+        color: #ffd60a !important;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-radius: 6px !important;
+        padding: 1px 6px !important;
+      }
+      .tiebreaker-box *, #tiebreakers * {
+        text-shadow: 0 1px 4px rgba(0,0,0,0.58);
+      }
+      .tiebreaker-box p, .tiebreaker-box li, #tiebreakers p, #tiebreakers li {
+        color: rgba(240,245,255,0.92) !important;
+      }
+
       .pcard .pos, .pcard .team, .pcard small, .team-rec, .bp-pteam, .pl-tm {
         color: rgba(235,242,255,0.90) !important;
       }
@@ -1551,7 +1569,7 @@
   else inject();
 })();
 
-/* ===== UNIVERSAL ZERO-CRASH LIQUID WATER GLASS (ALL PAGES — v1.0.53) =====
+/* ===== UNIVERSAL ZERO-CRASH LIQUID WATER GLASS (ALL PAGES — v1.0.55) =====
  * Uses pure CSS translucent gradients + specular borders + inner highlights
  * (NO per-card backdrop-filter GPU layers -> eliminates iOS Safari OOM crashes!)
  */
@@ -1621,7 +1639,115 @@
       .pcard *, .card *, .tcard *, .team-tile *, .panel *, .board *, .bp-card *, .mcard *, .cap-outside *, .table-wrap th, .table-wrap td {
         text-shadow: 0 1px 4px rgba(0,0,0,0.62);
       }
+      
+      /* Water-glass Tiebreaker box inline formula chips & text readability (v1.0.55) */
+      .tiebreaker-box code, #tiebreakers code {
+        background: rgba(255,255,255,0.14) !important;
+        border: 1px solid rgba(255,214,10,0.38) !important;
+        color: #ffd60a !important;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-radius: 6px !important;
+        padding: 1px 6px !important;
+      }
+      .tiebreaker-box *, #tiebreakers * {
+        text-shadow: 0 1px 4px rgba(0,0,0,0.58);
+      }
+      .tiebreaker-box p, .tiebreaker-box li, #tiebreakers p, #tiebreakers li {
+        color: rgba(240,245,255,0.92) !important;
+      }
+
       .pcard .pos, .pcard .team, .pcard small, .team-rec, .bp-pteam, .pl-tm { color: rgba(235,242,255,0.88) !important; }
+    `;
+    const style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = css;
+    (document.head || document.documentElement).appendChild(style);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
+  else inject();
+})();
+/* ===== UNIVERSAL CRYSTAL GLASS — USER-TUNED (ALL PAGES — v1.0.49) ===== */
+(function initUniversalWaterGlass(){
+  const STYLE_ID = 'cobl-universal-water-glass-v49';
+  function inject(){
+    const old = document.getElementById('cobl-universal-water-glass-v48');
+    if (old) old.remove();
+    if (document.getElementById(STYLE_ID)) return;
+    const css = `
+      /* Keep page wrappers transparent so HD backgrounds shine right through */
+      .wrap, main, .page-wrap { background: transparent !important; }
+
+      /* User-tuned crystal glass: tint rgba(14,22,46,0.30) · blur(0px) saturate(175%) · shine 0.35 */
+      .pcard, .card, .tcard, .team-card, .team-tile, .mcard, .acard,
+      .impact-card, .cmp-panel, .panel, .mcell-card, .week-group, .cal-day,
+      .board, .bp-card, .note, .empty, .dcard, .h2h-box, .top3-row,
+      .table-wrap, .sec-card, .news-card, .gal-pre-card, .game-card,
+      .recap-card, .standings-wrap, .modal-card, .prof-head {
+        background: linear-gradient(155deg, rgba(255,255,255,0.35) 0%, rgba(14,22,46,0.30) 48%, rgba(14,22,46,0.38) 100%) !important;
+        backdrop-filter: blur(0px) saturate(175%) !important;
+        -webkit-backdrop-filter: blur(0px) saturate(175%) !important;
+        border: 1px solid rgba(255,255,255,0.35) !important;
+        border-top-color: rgba(255,255,255,0.62) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,255,255,0.12), 0 10px 26px rgba(0,0,0,0.28) !important;
+        color: #f8fbff !important;
+      }
+
+      /* Leader Hero Cards */
+      .leader-card {
+        background: linear-gradient(145deg, rgba(255,214,10,0.24) 0%, rgba(14,22,46,0.30) 55%, rgba(14,22,46,0.40) 100%) !important;
+        backdrop-filter: blur(0px) saturate(175%) !important;
+        -webkit-backdrop-filter: blur(0px) saturate(175%) !important;
+        border: 1px solid rgba(255,214,10,0.55) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), 0 12px 30px rgba(0,0,0,0.30) !important;
+      }
+      .leader-card.rookie {
+        background: linear-gradient(145deg, rgba(96,165,250,0.26) 0%, rgba(14,22,46,0.30) 55%, rgba(14,22,46,0.40) 100%) !important;
+        border-color: rgba(96,165,250,0.55) !important;
+      }
+
+      /* Crystal-glass search bar, inputs & dropdowns */
+      input[type="search"], input[type="text"], select, .search-input, .prof-filter-select {
+        background: rgba(14,22,46,0.30) !important;
+        backdrop-filter: blur(0px) saturate(175%) !important;
+        -webkit-backdrop-filter: blur(0px) saturate(175%) !important;
+        border: 1px solid rgba(255,255,255,0.35) !important;
+        color: #ffffff !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.35) !important;
+      }
+      input::placeholder { color: rgba(240,245,255,0.80) !important; }
+
+      /* Crystal-glass pills & action buttons */
+      .filter-btn, .tab-btn, .dtab, .spill, .cal-pill, .league-pill, .bp-chip, .kpi-box, .prof-kpi, .lstat, .bp-player-row {
+        background: linear-gradient(155deg, rgba(255,255,255,0.24) 0%, rgba(14,22,46,0.30) 100%) !important;
+        backdrop-filter: blur(0px) saturate(175%) !important;
+        -webkit-backdrop-filter: blur(0px) saturate(175%) !important;
+        border: 1px solid rgba(255,255,255,0.35) !important;
+        color: #f8fbff !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.38) !important;
+      }
+      .filter-btn.active, .tab-btn.active, .dtab.active, .spill.active {
+        background: linear-gradient(145deg, rgba(27,63,216,0.72), rgba(37,99,235,0.58)) !important;
+        border-color: rgba(255,255,255,0.55) !important;
+        color: #fff !important;
+      }
+      .pcard .body, .pcard .meta, .pcard-body, .tm-body, .tb-modal-body {
+        background: transparent !important;
+      }
+      .table-wrap thead th, .brow.hd {
+        background: rgba(14,22,46,0.34) !important;
+        color: #ffd60a !important;
+      }
+      .table-wrap tbody tr:hover, .brow:not(.hd):hover {
+        background: rgba(255,255,255,0.12) !important;
+      }
+      /* Crisp legible text over clear crystal glass */
+      .pcard *, .card *, .tcard *, .team-tile *, .panel *, .board *, .bp-card *, .mcard *, .table-wrap th, .table-wrap td {
+        text-shadow: 0 1px 5px rgba(0,0,0,0.78);
+      }
+      .pcard .pos, .pcard .team, .pcard small, .team-rec, .bp-pteam, .pl-tm {
+        color: rgba(242,247,255,0.92) !important;
+      }
     `;
     const style = document.createElement('style');
     style.id = STYLE_ID;
