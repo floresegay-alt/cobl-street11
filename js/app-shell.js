@@ -83,7 +83,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.47';
+  const APP_VERSION = 'v1.0.49';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -1417,7 +1417,7 @@
 
 })();
 
-/* Centralized Teams Dropdown (single source of truth across all 8 pages — v1.0.47) */
+/* Centralized Teams Dropdown (single source of truth across all 8 pages — v1.0.49) */
 (function initSharedTeamsDropdown(){
   function fill(){
     const dd = document.getElementById('teamsDropdownCard');
@@ -1448,7 +1448,7 @@
   else fill();
 })();
 
-/* Forward team card clicks inside app.html straight to Standings Team Card modal (v1.0.47) */
+/* Forward team card clicks inside app.html straight to Standings Team Card modal (v1.0.49) */
 (function initTeamCardLinkBridge(){
   if (window.self === window.top) return;
   document.addEventListener('click', (e) => {
@@ -1462,4 +1462,91 @@
     const team = decodeURIComponent(m[1]);
     window.parent.postMessage({ type: 'cobl:open-team-in-standings', team }, '*');
   }, true);
+})();
+
+/* ===== EXACT STANDINGS WATER-GLASS THEME (ALL PAGES — v1.0.49) ===== */
+(function initExactStandingsGlass(){
+  const STYLE_ID = 'cobl-universal-water-glass-v49';
+  function inject(){
+    if (document.getElementById(STYLE_ID)) return;
+    const css = `
+      /* Keep page wrappers & inner table rows 100% transparent so backgrounds glow through */
+      .wrap, main, .page-wrap, tbody, tr, td, .pcard .body, .pcard .meta, .pcard-body,
+      .tm-body, .tb-modal-body, .prof-body, .prof-kpis-strip, .prof-matches-body {
+        background: transparent !important;
+      }
+
+      /* Exact Standings liquid-glass recipe (blur 14px + saturate 165% + bright specular rim) */
+      .pcard, .card, .tcard, .team-card, .team-tile, .mcard, .acard,
+      .impact-card, .cmp-panel, .panel, .mcell-card, .week-group, .cal-day,
+      .board, .bp-card, .note, .empty, .dcard, .h2h-box, .top3-row,
+      .table-wrap, .sec-card, .news-card, .gal-pre-card, .game-card,
+      .recap-card, .standings-wrap, .modal-card, .prof-head, .ticker-wrap, .sub-hero {
+        background: linear-gradient(155deg, rgba(255,255,255,0.15) 0%, rgba(12,20,46,0.28) 54%, rgba(6,12,30,0.38) 100%) !important;
+        backdrop-filter: blur(6px) saturate(140%) !important;
+        -webkit-backdrop-filter: blur(6px) saturate(140%) !important;
+        border: 1px solid rgba(255,255,255,0.34) !important;
+        border-top-color: rgba(255,255,255,0.58) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), inset 0 -1px 0 rgba(255,255,255,0.08), 0 10px 28px rgba(0,0,0,0.28) !important;
+        color: #f8fbff !important;
+      }
+
+      /* Leader Hero Cards keep subtle gold / rookie blue rim */
+      .leader-card {
+        background: linear-gradient(155deg, rgba(255,214,10,0.16) 0%, rgba(12,20,46,0.30) 54%, rgba(6,12,30,0.40) 100%) !important;
+        backdrop-filter: blur(6px) saturate(140%) !important;
+        -webkit-backdrop-filter: blur(6px) saturate(140%) !important;
+        border: 1px solid rgba(255,214,10,0.48) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 12px 32px rgba(0,0,0,0.30) !important;
+      }
+      .leader-card.rookie {
+        background: linear-gradient(155deg, rgba(96,165,250,0.18) 0%, rgba(12,20,46,0.30) 54%, rgba(6,12,30,0.40) 100%) !important;
+        border-color: rgba(96,165,250,0.50) !important;
+      }
+
+      /* Crisp header cells & subtle row dividers (matching Standings table look) */
+      .table-wrap thead th, .brow.hd {
+        background: rgba(255,255,255,0.08) !important;
+        color: #ffd60a !important;
+        border-bottom: 1px solid rgba(255,255,255,0.22) !important;
+      }
+      .table-wrap tbody tr, .brow:not(.hd) {
+        border-bottom: 1px solid rgba(255,255,255,0.14) !important;
+      }
+      .table-wrap tbody tr:hover, .brow:not(.hd):hover {
+        background: rgba(255,255,255,0.10) !important;
+      }
+
+      /* Transparent frosted search bar, selects, filter pills & chips */
+      input[type="search"], input[type="text"], select, .search-input, .prof-filter-select,
+      .filter-btn, .tab-btn, .dtab, .spill, .cal-pill, .league-pill, .bp-chip, .kpi-box, .prof-kpi, .lstat, .bp-player-row {
+        background: rgba(255,255,255,0.07) !important;
+        backdrop-filter: blur(12px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
+        border: 1px solid rgba(255,255,255,0.24) !important;
+        color: #f8fbff !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.26) !important;
+      }
+      input::placeholder { color: rgba(235,242,255,0.72) !important; }
+      .filter-btn.active, .tab-btn.active, .dtab.active, .spill.active {
+        background: linear-gradient(145deg, rgba(27,63,216,0.72), rgba(37,99,235,0.58)) !important;
+        border-color: rgba(255,255,255,0.48) !important;
+        color: #fff !important;
+      }
+
+      /* Crisp high-contrast typography over bright & glowing areas */
+      .pcard *, .card *, .tcard *, .team-tile *, .panel *, .board *, .bp-card *, .mcard *, .table-wrap th, .table-wrap td {
+        text-shadow: 0 1px 6px rgba(0,0,0,0.78), 0 0 10px rgba(0,0,0,0.35);
+      }
+      .pcard .pos, .pcard .team, .pcard small, .team-rec, .bp-pteam, .pl-tm {
+        color: rgba(235,242,255,0.90) !important;
+      }
+    `;
+    const style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = css;
+    (document.head || document.documentElement).appendChild(style);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
+  else inject();
 })();
