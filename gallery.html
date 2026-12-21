@@ -150,6 +150,22 @@ html{background:#efeeeb}
 body{background:transparent;position:relative;z-index:1}
 body::after{content:"";position:fixed;inset:0;z-index:-1;background:#05091a var(--court) center center/cover no-repeat;pointer-events:none}
 @media (orientation:landscape){body::after{background-image:var(--court-land)}}
+
+/* Waterlike liquid glass Gallery caption card (v1.0.52) */
+.cap-outside {
+  background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(12,20,44,0.34) 55%, rgba(6,12,30,0.44) 100%) !important;
+  backdrop-filter: blur(18px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(175%) !important;
+  border: 1px solid rgba(255,255,255,0.28) !important;
+  border-top-color: rgba(255,255,255,0.48) !important;
+  border-left: 4px solid #ffd60a !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), 0 10px 28px rgba(0,0,0,0.28) !important;
+}
+.cap-outside .cap-text, .cap-outside .links a { text-shadow: 0 1px 4px rgba(0,0,0,0.62); }
+.cap-outside .gal-share-btn {
+  background: rgba(255,255,255,0.10) !important;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#06116b">

@@ -1159,10 +1159,17 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
 
   
   window.__coblOpenedFromTeams = false;
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('modal')?.classList.contains('show')) {
+      window.closeTeamModal();
+    }
+  });
+  window.__coblCloseEscBound = true;
   window.closeTeamModal = function() {
     document.getElementById('modal').classList.remove('show');
     document.getElementById('modalContent')?.classList.remove('tb-narrow');
-    if (window.__coblOpenedFromTeams) {
+    if (window.__coblOpenedFromTeams || window.__coblReturnToTeams) {
+      window.__coblReturnToTeams = false;
       window.__coblOpenedFromTeams = false;
       if (window.self !== window.top) {
         window.parent.postMessage({ type: 'cobl:return-to-teams' }, '*');
