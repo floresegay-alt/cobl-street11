@@ -543,14 +543,14 @@
         </span>
         <input type="checkbox" id="coblNotifToggle" style="width:18px;height:18px;accent-color:#facc15;">
       </label>
-      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.50 &middot; Persistent Shell</div>
+      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.51 &middot; Persistent Shell</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = 'v1.0.50';
+  const APP_VERSION = 'v1.0.51';
   const LS_NOTIF_KEY = 'cobl_alerts_enabled';
   const TAB_FILES = ['index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html'];
   const TAB_SLUGS = ['home', 'schedule', 'players', 'teams', 'standings'];
@@ -1042,11 +1042,12 @@
   setInterval(refreshStrip, 25000);
 })();
 
-  // Forward team card opens straight into Standings (pane-4) and return cleanly to Teams (pane-3) on close (v1.0.50)
+  // Forward team card opens straight into Standings (pane-4) and return cleanly to Teams (pane-3) on close (v1.0.51)
   let _teamOpenTimers = [];
   window.addEventListener('message', (ev) => {
     const d = ev.data;
     if (!d) return;
+    if (d.type === 'cobl:close-team-return') { if (typeof switchTab === 'function') switchTab(3, false); return; }
     if (d.type === 'cobl:open-team-in-standings' && d.team) {
       _teamOpenTimers.forEach(clearTimeout);
       _teamOpenTimers = [];
@@ -1067,7 +1068,7 @@
       else if (typeof goToTab === 'function') goToTab(3);
     }
   });
-// Quietly warm More dropdown HTML cache so first tap opens instantaneously (v1.0.50)
+// Quietly warm More dropdown HTML cache so first tap opens instantaneously (v1.0.51)
   setTimeout(() => {
     ['results.html?embed=1', 'season.html?embed=1', 'gallery.html?embed=1'].forEach((u) => {
       try { fetch(u, { credentials: 'same-origin' }).catch(() => {}); } catch (_) {}

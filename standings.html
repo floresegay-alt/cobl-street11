@@ -1200,6 +1200,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   // Allow persistent app.html shell to open any team card even if Standings tab was already loaded
   window.addEventListener('message', (e) => {
     if (e.data && e.data.type === 'cobl:open-team' && e.data.team) {
+      window.__coblReturnToTeams = Boolean(e.data.fromTeams);
       openTeamFromParam(e.data.team, e.data.fromTeams !== false);
     }
   });
