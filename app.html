@@ -1042,20 +1042,27 @@
   setInterval(refreshStrip, 25000);
 })();
 
-  // Forward team card opens straight into the Standings tab iframe (v1.0.49)
+  // Forward team card opens straight into Standings (pane-4) and return cleanly to Teams (pane-3) on close (v1.0.49)
   window.addEventListener('message', (ev) => {
     const d = ev.data;
-    if (!d || d.type !== 'cobl:open-team-in-standings' || !d.team) return;
-    if (typeof switchTab === 'function') switchTab(1);
-    setTimeout(() => {
-      const fr = document.querySelector('#pane-1 iframe') || document.querySelector('iframe[src*="standings"]');
-      if (fr && fr.contentWindow) {
-        fr.contentWindow.postMessage({ type: 'cobl:open-team', team: d.team }, '*');
-      }
-    }, 180);
+    if (!d) return;
+    if (d.type === 'cobl:open-team-in-standings' && d.team) {
+      if (typeof switchTab === 'function') switchTab(4);
+      else if (typeof goToTab === 'function') goToTab(4);
+      const sendOpen = () => {
+        const fr = document.getElementById('pane-4');
+        if (fr && fr.contentWindow) {
+          fr.contentWindow.postMessage({ type: 'cobl:open-team', team: d.team, fromTeams: true }, '*');
+        }
+      };
+      setTimeout(sendOpen, 220);
+      setTimeout(sendOpen, 700);
+    } else if (d.type === 'cobl:return-to-teams') {
+      if (typeof switchTab === 'function') switchTab(3);
+      else if (typeof goToTab === 'function') goToTab(3);
+    }
   });
-
-  // Quietly warm More dropdown HTML cache so first tap opens instantaneously (v1.0.49)
+// Quietly warm More dropdown HTML cache so first tap opens instantaneously (v1.0.49)
   setTimeout(() => {
     ['results.html?embed=1', 'season.html?embed=1', 'gallery.html?embed=1'].forEach((u) => {
       try { fetch(u, { credentials: 'same-origin' }).catch(() => {}); } catch (_) {}
