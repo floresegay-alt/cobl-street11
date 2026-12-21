@@ -543,14 +543,14 @@
         </span>
         <input type="checkbox" id="coblNotifToggle" style="width:18px;height:18px;accent-color:#facc15;">
       </label>
-      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.56 &middot; Persistent Shell</div>
+      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; v1.0.57 &middot; Persistent Shell</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = 'v1.0.56';
+  const APP_VERSION = 'v1.0.57';
   const LS_NOTIF_KEY = 'cobl_alerts_enabled';
   const TAB_FILES = ['index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html'];
   const TAB_SLUGS = ['home', 'schedule', 'players', 'teams', 'standings'];
@@ -1042,37 +1042,61 @@
   setInterval(refreshStrip, 25000);
 })();
 
-  // Forward team card opens straight into Standings (pane-4) and return cleanly to Teams (pane-3) on close (v1.0.56)
+  // Forward team card opens straight into Standings (pane-4) with guaranteed handshake (v1.0.57)
   let _teamOpenTimers = [];
+  let _teamOpenDone = false;
+  let _pendingTeamReq = null;
+  function _clearTeamTimers() {
+    _teamOpenTimers.forEach(clearTimeout);
+    _teamOpenTimers = [];
+  }
+  function _sendPendingTeam() {
+    if (_teamOpenDone || !_pendingTeamReq) return;
+    const fr = document.getElementById('pane-4');
+    if (fr && fr.contentWindow) {
+      try {
+        fr.contentWindow.postMessage({ type: 'cobl:open-team', team: _pendingTeamReq, fromTeams: true }, '*');
+      } catch (_) {}
+    }
+  }
+  const _pane4El = document.getElementById('pane-4');
+  if (_pane4El) {
+    _pane4El.addEventListener('load', () => {
+      if (_pendingTeamReq && !_teamOpenDone) {
+        setTimeout(_sendPendingTeam, 60);
+        setTimeout(_sendPendingTeam, 300);
+      }
+    });
+  }
   window.addEventListener('message', (ev) => {
     const d = ev.data;
     if (!d) return;
-    if (d.type === 'cobl:close-team-return') { if (typeof switchTab === 'function') switchTab(3, false); return; }
+    if (d.type === 'cobl:team-opened') {
+      _teamOpenDone = true;
+      _pendingTeamReq = null;
+      _clearTeamTimers();
+      return;
+    }
+    if (d.type === 'cobl:close-team-return' || d.type === 'cobl:return-to-teams') {
+      _clearTeamTimers();
+      _pendingTeamReq = null;
+      _teamOpenDone = false;
+      if (typeof switchTab === 'function') switchTab(3, false);
+      else if (typeof goToTab === 'function') goToTab(3);
+      return;
+    }
     if (d.type === 'cobl:open-team-in-standings' && d.team) {
-      _teamOpenTimers.forEach(clearTimeout);
-      _teamOpenTimers = [];
+      _clearTeamTimers();
+      _teamOpenDone = false;
+      _pendingTeamReq = d.team;
       if (typeof switchTab === 'function') switchTab(4);
       else if (typeof goToTab === 'function') goToTab(4);
-      const sendOpen = () => {
-        const fr = document.getElementById('pane-4');
-        if (fr && fr.contentWindow) {
-          fr.contentWindow.postMessage({ type: 'cobl:open-team', team: d.team, fromTeams: true }, '*');
-        }
-      };
-      const fr = document.getElementById('pane-4');
-      if (fr && fr.dataset.loaded === '1') {
-        _teamOpenTimers.push(setTimeout(sendOpen, 80));
-      } else {
-        _teamOpenTimers.push(setTimeout(sendOpen, 350));
-      }
-    } else if (d.type === 'cobl:return-to-teams') {
-      _teamOpenTimers.forEach(clearTimeout);
-      _teamOpenTimers = [];
-      if (typeof switchTab === 'function') switchTab(3);
-      else if (typeof goToTab === 'function') goToTab(3);
+      [60, 220, 500, 900, 1400, 2100].forEach((ms) => {
+        _teamOpenTimers.push(setTimeout(_sendPendingTeam, ms));
+      });
     }
   });
-// Quietly warm More dropdown HTML cache so first tap opens instantaneously (v1.0.56)
+// Quietly warm More dropdown HTML cache so first tap opens instantaneously (v1.0.57)
   setTimeout(() => {
     ['results.html?embed=1', 'season.html?embed=1', 'gallery.html?embed=1'].forEach((u) => {
       try { fetch(u, { credentials: 'same-origin' }).catch(() => {}); } catch (_) {}

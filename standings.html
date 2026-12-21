@@ -1225,8 +1225,10 @@ body.card-only #modal.show { display: flex !important; }
     }
   };
 
-  function openTeamFromParam(rawTeam, fromTeams) {
+  let _queuedTeamTimer = null;
+  function openTeamFromParam(rawTeam, fromTeams, _attempt) {
     if (!rawTeam) return false;
+    const tries = _attempt || 0;
     const clean = String(rawTeam).trim().toLowerCase();
     const numMatch = clean.match(/^team\s*(\d+)|^(\d+)$/);
     const wantedNum = numMatch ? (numMatch[1] || numMatch[2]) : '';
@@ -1237,10 +1239,17 @@ body.card-only #modal.show { display: flex !important; }
       return tl === clean || prefix === clean || (wantedNum && tNum === wantedNum);
     });
     if (match) {
+      if (_queuedTeamTimer) { clearTimeout(_queuedTeamTimer); _queuedTeamTimer = null; }
       window.__coblOpenedFromTeams = !!fromTeams;
       document.getElementById('modalContent')?.classList.remove('tb-narrow');
       showRoster(match);
+      try { window.parent.postMessage({ type: 'cobl:team-opened', team: match }, '*'); } catch (_) {}
       return true;
+    }
+    // Stats/teams may still be fetching — retry cleanly up to 35 times (~4.2s)
+    if (tries < 35) {
+      if (_queuedTeamTimer) clearTimeout(_queuedTeamTimer);
+      _queuedTeamTimer = setTimeout(() => openTeamFromParam(rawTeam, fromTeams, tries + 1), 120);
     }
     return false;
   }
