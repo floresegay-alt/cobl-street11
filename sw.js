@@ -5,10 +5,10 @@
  *     Network-first so online users get fresh stats immediately and offline users
  *     still see the last cached report, standings, and schedule.
  */
-const CACHE_VERSION = 'cobl-s11-v1.0.60';
+const CACHE_VERSION = 'cobl-s11-v1.0.62';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
-const IMG_CACHE = 'cobl-s11-img-v7';
+const IMG_CACHE = 'cobl-s11-img-v8';
 
 const SHELL_ASSETS = [
   './',
@@ -95,9 +95,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for player/team/shared/overlay photos so profiles open instantaneously
+  // Stale-while-revalidate for /img/teams/ so replaced team logos auto-update,
+  // cache-first for player/shared/overlay/home photos so profiles open instantaneously
   const reqPath = new URL(req.url).pathname;
-  if (req.method === 'GET' && /\/img\/(players|teams|shared|overlay|home)\//.test(reqPath)) {
+  if (req.method === 'GET' && /\/img\/teams\//.test(reqPath)) {
+    event.respondWith(
+      caches.open(IMG_CACHE).then(async (cache) => {
+        const hit = await cache.match(req);
+        const net = fetch(req, { cache: 'no-cache' }).then((res) => {
+          if (res && res.ok) cache.put(req, res.clone());
+          return res;
+        }).catch(() => hit || Response.error());
+        return hit || net;
+      })
+    );
+    return;
+  }
+  if (req.method === 'GET' && /\/img\/(players|shared|overlay|home)\//.test(reqPath)) {
     event.respondWith(
       caches.open(IMG_CACHE).then(async (cache) => {
         const hit = await cache.match(req);
