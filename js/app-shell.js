@@ -84,7 +84,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.60';
+  const APP_VERSION = 'v1.0.62';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -1426,7 +1426,7 @@
     if (!dd || dd.dataset.filled) return;
     dd.dataset.filled = '1';
     const TEAMS = [
-      [1,'Team 1 - Green','#22c55e','#fff'],
+      [1,'Team 1 - Green Hoopers','#22c55e','#fff'],
       [2,'Team 2 - Pareng Bay','#111111','#fff'],
       [3,'Team 3 - White Kingsmen','#ffffff','#0b1330'],
       [4,'Team 4 - Blue Lions','#1b3fd8','#fff'],
@@ -1466,7 +1466,7 @@
   }, true);
 })();
 
-/* ===== OPTION 3: ZERO-CRASH GLASS THEME (ALL PAGES + NAV PILL — v1.0.60) ===== */
+/* ===== OPTION 3: ZERO-CRASH GLASS THEME (ALL PAGES + NAV PILL — v1.0.62) ===== */
 (function initUniversalWaterGlassV60(){
   const STYLE_ID = 'cobl-universal-water-glass-v60';
   function inject(){
@@ -1486,7 +1486,7 @@
       .impact-card, .cmp-panel, .panel, .mcell-card, .week-group, .cal-day,
       .board, .bp-card, .note, .empty, .dcard, .h2h-box, .top3-row,
       .table-wrap, .sec-card, .news-card, .gal-pre-card, .game-card,
-      .recap-card, .standings-wrap, .modal-card, .prof-head, #coblBottomTabs {
+      .recap-card, .standings-wrap, .modal-card, .prof-head, .tiebreaker-box, #tiebreakers, #coblBottomTabs {
         background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(16,22,44,0.34) 55%, rgba(8,12,28,0.46) 100%) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -1542,7 +1542,7 @@
       .table-wrap tbody tr:hover, .brow:not(.hd):hover {
         background: rgba(255,255,255,0.09) !important;
       }
-      .pcard *, .card *, .tcard *, .team-tile *, .panel *, .board *, .bp-card *, .mcard *, .table-wrap th, .table-wrap td {
+      .pcard *, .card *, .tcard *, .team-tile *, .panel *, .board *, .bp-card *, .mcard *, .table-wrap th, .table-wrap td, .tiebreaker-box * {
         text-shadow: 0 1px 4px rgba(0,0,0,0.58);
       }
       .pcard .pos, .pcard .team, .pcard small, .team-rec, .bp-pteam, .pl-tm {
