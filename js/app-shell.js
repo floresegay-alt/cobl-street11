@@ -83,7 +83,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.56';
+  const APP_VERSION = 'v1.0.57';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -1417,7 +1417,7 @@
 
 })();
 
-/* Centralized Teams Dropdown (single source of truth across all 8 pages — v1.0.56) */
+/* Centralized Teams Dropdown (single source of truth across all 8 pages — v1.0.57) */
 (function initSharedTeamsDropdown(){
   function fill(){
     const dd = document.getElementById('teamsDropdownCard');
@@ -1448,7 +1448,7 @@
   else fill();
 })();
 
-/* Forward team card clicks inside app.html straight to Standings Team Card modal (v1.0.56) */
+/* Forward team card clicks inside app.html straight to Standings Team Card modal (v1.0.57) */
 (function initTeamCardLinkBridge(){
   if (window.self === window.top) return;
   document.addEventListener('click', (e) => {
@@ -1464,7 +1464,7 @@
   }, true);
 })();
 
-/* ===== EXACT STANDINGS WATER-GLASS THEME (ALL PAGES — v1.0.56) ===== */
+/* ===== EXACT STANDINGS WATER-GLASS THEME (ALL PAGES — v1.0.57) ===== */
 (function initExactStandingsGlass(){
   const STYLE_ID = 'cobl-universal-water-glass-v49';
   function inject(){
@@ -1539,7 +1539,7 @@
         text-shadow: 0 1px 6px rgba(0,0,0,0.78), 0 0 10px rgba(0,0,0,0.35);
       }
       
-      /* Water-glass Tiebreaker box inline formula chips & text readability (v1.0.56) */
+      /* Water-glass Tiebreaker box inline formula chips & text readability (v1.0.57) */
       .tiebreaker-box code, #tiebreakers code {
         background: rgba(255,255,255,0.14) !important;
         border: 1px solid rgba(255,214,10,0.38) !important;
@@ -1569,7 +1569,7 @@
   else inject();
 })();
 
-/* ===== UNIVERSAL ZERO-CRASH LIQUID WATER GLASS (ALL PAGES — v1.0.56) =====
+/* ===== UNIVERSAL ZERO-CRASH LIQUID WATER GLASS (ALL PAGES — v1.0.57) =====
  * Uses pure CSS translucent gradients + specular borders + inner highlights
  * (NO per-card backdrop-filter GPU layers -> eliminates iOS Safari OOM crashes!)
  */
@@ -1640,7 +1640,7 @@
         text-shadow: 0 1px 4px rgba(0,0,0,0.62);
       }
       
-      /* Water-glass Tiebreaker box inline formula chips & text readability (v1.0.56) */
+      /* Water-glass Tiebreaker box inline formula chips & text readability (v1.0.57) */
       .tiebreaker-box code, #tiebreakers code {
         background: rgba(255,255,255,0.14) !important;
         border: 1px solid rgba(255,214,10,0.38) !important;
@@ -1667,7 +1667,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
   else inject();
 })();
-/* ===== UNIVERSAL CRYSTAL GLASS — USER-TUNED (ALL PAGES — v1.0.49) ===== */
+/* ===== UNIVERSAL CRYSTAL GLASS — USER-TUNED (ALL PAGES — v1.0.57) ===== */
 (function initUniversalWaterGlass(){
   const STYLE_ID = 'cobl-universal-water-glass-v49';
   function inject(){
