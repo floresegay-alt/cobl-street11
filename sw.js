@@ -8,7 +8,7 @@
 const CACHE_VERSION = 'cobl-s11-v1.0.58';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
-const IMG_CACHE = 'cobl-s11-img-v6';
+const IMG_CACHE = 'cobl-s11-img-v7';
 
 const SHELL_ASSETS = [
   './',
