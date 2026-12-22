@@ -29,7 +29,7 @@
     return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
-  const DEFAULT_TEAM_NAMES = { 'Team 5 - Orange': 'Team 5 - Orange Street' };
+  const DEFAULT_TEAM_NAMES = { 'Team 1 - Green': 'Team 1 - Green Hoopers', 'Team 5 - Orange': 'Team 5 - Orange Street' };
   function buildReplacements(cfg){
     const teamMap = Object.assign({}, DEFAULT_TEAM_NAMES, (cfg && cfg.teamNames) || {});
     const seasonLabel = cfg && cfg.seasonLabel && String(cfg.seasonLabel).trim();

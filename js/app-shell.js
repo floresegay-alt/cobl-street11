@@ -84,7 +84,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.73';
+  const APP_VERSION = 'v1.0.74';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -1164,7 +1164,7 @@
       '11': { bg: '#0f766e', fg: '#fff' }
     };
     const ACTUAL_TEAM_NAMES = {
-      '1': 'Green',
+      '1': 'Green Hoopers',
       '2': 'Pareng Bay',
       '3': 'White Kingsmen',
       '4': 'Blue Lions',
