@@ -161,6 +161,10 @@ nav{background:rgba(255,255,255,0.92);backdrop-filter:blur(8px);-webkit-backdrop
 .hero{background:linear-gradient(135deg,rgba(10,31,143,0.78),rgba(6,17,107,0.82))!important;backdrop-filter:blur(4px);margin-top:12px;border-radius:16px}
 footer{background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);border-radius:14px 14px 0 0}
 @media (prefers-color-scheme:dark){footer{background:rgba(15,22,51,0.92)}}
+
+/* Clean logo + official team name in Schedule matrix headers (v1.0.67) */
+.mhd-team{display:inline-flex;align-items:center;gap:6px;justify-content:center;line-height:1.2}
+.mhd-team img,.mhd-team .mcell-badge{width:18px;height:18px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid rgba(255,255,255,0.28);flex-shrink:0;font-size:8px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
 </style>
 <style id="cobl-prepaint-nav">body:not(:has(#coblScoreStrip)){padding-top:calc(63px + env(safe-area-inset-top,0px))!important;}@media(max-width:640px){body:not(:has(#coblScoreStrip)){padding-top:calc(59px + env(safe-area-inset-top,0px))!important;}}@media(max-width:900px){.wrap:has(> nav){padding-left:16px!important;padding-right:16px!important;}nav{padding:10px 0!important;margin-bottom:18px!important;gap:8px!important;flex-wrap:wrap!important;}nav .nav-links{width:100%!important;flex-wrap:nowrap!important;overflow:hidden!important;gap:16px!important;padding-bottom:2px!important;}nav .nav-links a{flex-shrink:0!important;white-space:nowrap!important;}nav .nav-links .nav-dd{display:inline-flex!important;align-items:center!important;flex-shrink:0!important;}nav .nav-links .nav-dd-menu{display:none!important;}}</style>
 </head>
@@ -241,7 +245,7 @@ footer{background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);border-radius
 const OFFICIAL={1:'Team 1 - Green Hoopers',2:'Team 2 - Pareng Bay',3:'Team 3 - White Kingsmen',4:'Team 4 - Blue Lions',5:'Team 5 - Orange Street',6:'Team 6 - Red Rebels',7:'Team 7 - Team Aurum',8:'Team 8 - Greyhounds',9:'Team 9 - Kumpadres',10:'Team 10 - SAESL - Purple',11:'Team 11 - The Champs'};
 const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').trim();
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function teamName(id,fallback){if(id&&OFFICIAL[id])return OFFICIAL[id];return fallback||(id?('Team '+id):'TBD');}
+function teamName(id,fallback){if(id&&OFFICIAL[id])return dispTeam(OFFICIAL[id]);return dispTeam(fallback||(id?('Team '+id):'TBD'));}
 function teamLink(id,label){if(!id)return esc(label||'TBD');return '<a class="team-link" href="players.html?team='+id+'">'+logoBadge(id)+'<span>'+esc(label||teamName(id))+'</span></a>';}
 function parseTeamIds(g){
   let a=g.teamA,b=g.teamB;
@@ -286,8 +290,8 @@ function shortDate(iso){
 
 function logoBadge(id){
   if(!id) return '<span class="mcell-badge">TBD</span>';
-  const name=teamName(id);
-  const src=TEAM_LOGOS[id]||TEAM_LOGOS[name]||('img/teams/team-'+id+'.jpg');
+  const full=OFFICIAL[id]||teamName(id);
+  const src=TEAM_LOGOS[id]||TEAM_LOGOS[full]||TEAM_LOGOS[teamName(id)]||('img/teams/team-'+id+'.jpg');
   return '<img src="'+esc(src)+'" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\'" loading="lazy" decoding="async"><span class="mcell-badge" style="display:none">T'+id+'</span>';
 }
 
@@ -322,12 +326,12 @@ function renderMatrix(){
 
   let h='<table class="matrix"><thead><tr><th class="corner"><div class="corner-split"><span class="aw">Away</span><span class="hm">Home</span></div></th>';
   ids.forEach(awayId=>{
-    h+='<th>'+esc(teamName(awayId))+'</th>';
+    h+='<th><span class="mhd-team">'+logoBadge(awayId)+'<span>'+esc(teamName(awayId))+'</span></span></th>';
   });
   h+='</tr></thead><tbody>';
 
   ids.forEach(homeId=>{
-    h+='<tr><th>'+esc(teamName(homeId))+'</th>';
+    h+='<tr><th><span class="mhd-team">'+logoBadge(homeId)+'<span>'+esc(teamName(homeId))+'</span></span></th>';
     ids.forEach(awayId=>{
       if(homeId===awayId){
         h+='<td class="diag"></td>';
@@ -700,6 +704,6 @@ Promise.all([
   document.getElementById('table-wrap').innerHTML='<p class="note" style="padding:20px">Could not load schedule.json.</p>';
 });
 </script>
-<script src="js/app-shell.js?v=59" defer></script>
+<script src="js/app-shell.js?v=67" defer></script>
 </body>
 </html>
