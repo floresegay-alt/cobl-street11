@@ -84,7 +84,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.72';
+  const APP_VERSION = 'v1.0.73';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -1466,7 +1466,7 @@
   }, true);
 })();
 
-/* ===== OPTION 3: ZERO-CRASH GLASS THEME (ALL PAGES + NAV PILL — v1.0.62) ===== */
+/* ===== OPTION D: SMOKED DARK GLASS THEME (ALL PAGES + NAV PILL — v1.0.73) ===== */
 (function initUniversalWaterGlassV60(){
   const STYLE_ID = 'cobl-universal-water-glass-v60';
   function inject(){
@@ -1481,26 +1481,26 @@
         background: transparent !important;
       }
 
-      /* Option 3: Zero-Crash Glass across ALL cards, panels, tables & nav pill (no GPU blur!) */
+      /* Option D: Smoked Dark Glass matching Bottom Nav Pill (rgba(30,31,34,0.78) + blur 18px) */
       .pcard, .card, .tcard, .team-card, .team-tile, .mcard, .acard,
       .impact-card, .cmp-panel, .panel, .mcell-card, .week-group, .cal-day,
       .board, .bp-card, .note, .empty, .dcard, .h2h-box, .top3-row,
       .table-wrap, .sec-card, .news-card, .gal-pre-card, .game-card,
       .recap-card, .standings-wrap, .modal-card, .prof-head, .tiebreaker-box, #tiebreakers, #coblBottomTabs {
-        background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(16,22,44,0.34) 55%, rgba(8,12,28,0.46) 100%) !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        border: 1px solid rgba(255,255,255,0.26) !important;
-        border-top-color: rgba(255,255,255,0.46) !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), 0 8px 22px rgba(0,0,0,0.24) !important;
+        background: rgba(30,31,34,0.78) !important;
+        backdrop-filter: blur(18px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+        border: 1px solid rgba(255,255,255,0.18) !important;
+        border-top-color: rgba(255,255,255,0.28) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 28px rgba(0,0,0,0.38) !important;
         color: #f8fbff !important;
       }
 
       /* Leader Hero Cards (gold MVP & blue Rookie tint, zero blur) */
       .leader-card {
-        background: linear-gradient(145deg, rgba(255,214,10,0.18) 0%, rgba(16,28,72,0.36) 55%, rgba(6,12,32,0.48) 100%) !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
+        background: linear-gradient(145deg, rgba(255,214,10,0.16) 0%, rgba(30,31,34,0.82) 55%, rgba(20,21,24,0.88) 100%) !important;
+        backdrop-filter: blur(18px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
         border: 1px solid rgba(255,214,10,0.48) !important;
         box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 10px 24px rgba(0,0,0,0.26) !important;
       }
@@ -1511,9 +1511,9 @@
 
       /* Zero-Crash Glass search bars, inputs & pills */
       input[type="search"], input[type="text"], select, .search-input, .prof-filter-select {
-        background: rgba(16,22,44,0.34) !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
+        background: rgba(30,31,34,0.74) !important;
+        backdrop-filter: blur(16px) saturate(150%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
         border: 1px solid rgba(255,255,255,0.26) !important;
         border-top-color: rgba(255,255,255,0.46) !important;
         color: #ffffff !important;
@@ -1522,9 +1522,9 @@
       input::placeholder { color: rgba(230,238,255,0.74) !important; }
 
       .filter-btn, .tab-btn, .dtab, .spill, .cal-pill, .league-pill, .bp-chip, .kpi-box, .prof-kpi, .lstat, .bp-player-row {
-        background: linear-gradient(155deg, rgba(255,255,255,0.14) 0%, rgba(16,22,44,0.32) 100%) !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
+        background: rgba(30,31,34,0.74) !important;
+        backdrop-filter: blur(16px) saturate(150%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
         border: 1px solid rgba(255,255,255,0.24) !important;
         border-top-color: rgba(255,255,255,0.42) !important;
         color: #f8fbff !important;
@@ -1549,7 +1549,7 @@
         color: rgba(235,242,255,0.88) !important;
       }
 
-      /* Bigger, clearer team names across all pages (v1.0.72) */
+      /* Bigger, clearer team names across all pages (v1.0.73) */
       .team-label { font-size: 15.5px !important; font-weight: 800 !important; line-height: 1.22 !important; }
       .team-name { font-size: 16px !important; font-weight: 800 !important; line-height: 1.22 !important; }
       .b-team-name { font-size: 25px !important; }
