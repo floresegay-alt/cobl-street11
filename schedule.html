@@ -165,8 +165,53 @@ footer{background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);border-radius
 /* Clean logo + official team name in Schedule matrix headers (v1.0.67) */
 .mhd-team{display:inline-flex;align-items:center;gap:6px;justify-content:center;line-height:1.2}
 .mhd-team img,.mhd-team .mcell-badge{width:18px;height:18px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid rgba(255,255,255,0.28);flex-shrink:0;font-size:8px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+
+  /* Monthly view uses the exact matchCardHtml card style */
+  .cal-cell .mcell-card { margin-top: 6px; padding: 7px 9px; border-radius: 11px; text-decoration: none; }
+  .cal-cell .mcell-card .mcell-dt { font-size: 9.5px; margin-bottom: 5px; }
+  .cal-cell .mcell-card .mcell-row { font-size: 11px; gap: 6px; margin: 2px 0; }
+  .cal-cell .mcell-card .mcell-nm { color: #f8fbff !important; font-weight: 700; }
+  .cal-cell .mcell-card .mcell-sc { color: #ffd60a !important; font-weight: 800; }
+  .cal-cell { min-width: 148px; }
 </style>
 <style id="cobl-prepaint-nav">body:not(:has(#coblScoreStrip)){padding-top:calc(63px + env(safe-area-inset-top,0px))!important;}@media(max-width:640px){body:not(:has(#coblScoreStrip)){padding-top:calc(59px + env(safe-area-inset-top,0px))!important;}}@media(max-width:900px){.wrap:has(> nav){padding-left:16px!important;padding-right:16px!important;}nav{padding:10px 0!important;margin-bottom:18px!important;gap:8px!important;flex-wrap:wrap!important;}nav .nav-links{width:100%!important;flex-wrap:nowrap!important;overflow:hidden!important;gap:16px!important;padding-bottom:2px!important;}nav .nav-links a{flex-shrink:0!important;white-space:nowrap!important;}nav .nav-links .nav-dd{display:inline-flex!important;align-items:center!important;flex-shrink:0!important;}nav .nav-links .nav-dd-menu{display:none!important;}}</style>
+<style id="cobl-schedule-time-fix-v68">
+  /* High-contrast readable game times (4:30 PM, 6:00 PM) over blue glass cards */
+  .mcell-dt, .team-card .when, .cal-day, .list-tbl td {
+    color: #f8fbff !important;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.82) !important;
+  }
+  .mcell-dt b, .cal-pill b, .team-card .when b {
+    color: #ffd60a !important;
+    font-weight: 800 !important;
+    text-shadow: 0 1px 5px rgba(0,0,0,0.88) !important;
+  }
+  .mcell-dt {
+    color: #ffffff !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em;
+  }
+  .mcell-nm {
+    color: #eef4ff !important;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.78) !important;
+  }
+  .mcell-sc {
+    color: #ffd60a !important;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.82) !important;
+  }
+  .cal-pill {
+    background: rgba(10,18,44,0.58) !important;
+    border: 1px solid rgba(255,214,10,0.45) !important;
+    color: #ffffff !important;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.85) !important;
+  }
+  .team-card .when {
+    color: #ffd60a !important;
+    font-weight: 700 !important;
+    font-size: 11.5px !important;
+  }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -422,10 +467,7 @@ function renderMonthly(){
     const list=byDate[iso]||[];
     const items=list.map(g=>{
       const ids=parseTeamIds(g);
-      const hasScore=g.scoreA!=null&&g.scoreB!=null;
-      const href=hasScore?'results.html':'players.html?team='+(ids.a||1);
-      const sc=hasScore?(' ('+g.scoreA+'–'+g.scoreB+')'):'';
-      return '<a class="cal-pill" href="'+href+'"><b>'+esc(g.time||'')+'</b><br>'+esc(teamName(ids.a,g.nameA).replace(/^Team \d+ - /,''))+' vs '+esc(teamName(ids.b,g.nameB).replace(/^Team \d+ - /,''))+sc+'</a>';
+      return matchCardHtml(g, ids);
     }).join('');
     h+='<div class="cal-cell"><div class="cal-day">'+day+'</div>'+items+'</div>';
   }
@@ -704,6 +746,6 @@ Promise.all([
   document.getElementById('table-wrap').innerHTML='<p class="note" style="padding:20px">Could not load schedule.json.</p>';
 });
 </script>
-<script src="js/app-shell.js?v=67" defer></script>
+<script src="js/app-shell.js?v=68" defer></script>
 </body>
 </html>
