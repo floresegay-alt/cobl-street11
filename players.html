@@ -321,6 +321,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').replace(/^SAESL\s*[-–—]\s*Purple$/i, 'SAESL').replace(/^Orange$/i, 'Orange Street').trim();</script>
 <style id="cobl-prepaint-nav">body:not(:has(#coblScoreStrip)){padding-top:calc(63px + env(safe-area-inset-top,0px))!important;}@media(max-width:640px){body:not(:has(#coblScoreStrip)){padding-top:calc(59px + env(safe-area-inset-top,0px))!important;}}@media(max-width:900px){.wrap:has(> nav){padding-left:16px!important;padding-right:16px!important;}nav{padding:10px 0!important;margin-bottom:18px!important;gap:8px!important;flex-wrap:wrap!important;}nav .nav-links{width:100%!important;flex-wrap:nowrap!important;overflow:hidden!important;gap:16px!important;padding-bottom:2px!important;}nav .nav-links a{flex-shrink:0!important;white-space:nowrap!important;}nav .nav-links .nav-dd{display:inline-flex!important;align-items:center!important;flex-shrink:0!important;}nav .nav-links .nav-dd-menu{display:none!important;}}</style>
+  <link rel="preload" as="image" href="img/shared/bg-players.jpg?v=45" fetchpriority="high">
 <style id="cobl-players-prepaint-v68">
   /* Zero-flash pre-paint rules so players.html never flashes old layout/bg on first open */
   html, body { background: #05091a !important; color: #f4f6ff !important; }
@@ -1564,7 +1565,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     });
   </script>
   <script src="js/tracker.js" defer></script>
-  <script src="js/app-shell.js?v=68" defer></script>
+  <script src="js/app-shell.js?v=70" defer></script>
   <script src="js/live-config.js" defer></script>
 
 <script>
