@@ -1,0 +1,104 @@
+/* COBL x Street 11 — Authoritative Zero-Crash Glass Theme (v1.0.72)
+ * Single source of truth loaded in <head> on every page -> ZERO old-theme flash (FOUC).
+ */
+
+/* Fix iOS Safari/WebKit stacking so fixed body::after backgrounds NEVER hide behind html bg */
+html {
+  background-color: #05091a;
+}
+body {
+  background: transparent !important;
+  isolation: isolate;
+}
+
+/* Keep page wrappers & inner rows transparent so HD backgrounds shine right through */
+.wrap, main, .page-wrap, tbody, tr, td, .pcard .body, .pcard .meta, .pcard-body,
+.tm-body, .tb-modal-body, .prof-body, .prof-kpis-strip, .prof-matches-body {
+  background: transparent !important;
+}
+
+/* Zero-Crash Glass across ALL cards, panels, tables, action buttons & bottom nav pill (no GPU blur OOM!) */
+.pcard, .card, .tcard, .team-card, .team-tile, .mcard, .acard,
+.impact-card, .cmp-panel, .panel, .mcell-card, .week-group, .cal-day,
+.board, .bp-card, .note, .empty, .dcard, .h2h-box, .top3-row,
+.table-wrap, .sec-card, .news-card, .gal-pre-card, .game-card,
+.recap-card, .standings-wrap, .modal-card, .prof-head, .tiebreaker-box, #tiebreakers,
+#coblBottomTabs {
+  background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(16,22,44,0.34) 55%, rgba(8,12,28,0.46) 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(255,255,255,0.26) !important;
+  border-top-color: rgba(255,255,255,0.46) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), 0 8px 22px rgba(0,0,0,0.24) !important;
+  color: #f8fbff !important;
+}
+
+/* Leader Hero Cards (gold MVP & blue Rookie tint) */
+.leader-card {
+  background: linear-gradient(145deg, rgba(255,214,10,0.18) 0%, rgba(16,28,72,0.36) 55%, rgba(6,12,32,0.48) 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(255,214,10,0.48) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 10px 24px rgba(0,0,0,0.26) !important;
+}
+.leader-card.rookie {
+  background: linear-gradient(145deg, rgba(96,165,250,0.20) 0%, rgba(16,28,72,0.36) 55%, rgba(6,12,32,0.48) 100%) !important;
+  border-color: rgba(96,165,250,0.50) !important;
+}
+
+/* Zero-Crash Glass search bars, inputs & dropdowns */
+input[type="search"], input[type="text"], select, .search-input, .search-box, .prof-filter-select {
+  background: rgba(16,22,44,0.34) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(255,255,255,0.26) !important;
+  border-top-color: rgba(255,255,255,0.46) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.26) !important;
+}
+input::placeholder { color: rgba(230,238,255,0.74) !important; }
+
+/* Zero-Crash Glass pills, filter buttons & players action buttons */
+.filter-btn, .tab-btn, .dtab, .spill, .cal-pill, .league-pill, .bp-chip,
+.kpi-box, .prof-kpi, .lstat, .bp-player-row, .prof-action-btn, .btn-group .btn, .action-bar button, .action-bar a {
+  background: linear-gradient(155deg, rgba(255,255,255,0.14) 0%, rgba(16,22,44,0.32) 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(255,255,255,0.24) !important;
+  border-top-color: rgba(255,255,255,0.42) !important;
+  color: #f8fbff !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.26) !important;
+}
+.filter-btn.active, .tab-btn.active, .dtab.active, .spill.active, .btn-group .btn.active {
+  background: linear-gradient(145deg, rgba(27,63,216,0.76), rgba(37,99,235,0.62)) !important;
+  border-color: rgba(255,255,255,0.48) !important;
+  color: #fff !important;
+}
+
+.table-wrap thead th, .brow.hd {
+  background: rgba(255,255,255,0.10) !important;
+  color: #ffd60a !important;
+}
+.table-wrap tbody tr:hover, .brow:not(.hd):hover {
+  background: rgba(255,255,255,0.09) !important;
+}
+
+/* Crisp legibility over vivid HD backgrounds */
+.pcard *, .card *, .tcard *, .team-tile *, .panel *, .board *, .bp-card *,
+.mcard *, .table-wrap th, .table-wrap td, .tiebreaker-box * {
+  text-shadow: 0 1px 4px rgba(0,0,0,0.58);
+}
+.pcard .pos, .pcard .team, .pcard small, .team-rec, .bp-pteam, .pl-tm {
+  color: rgba(235,242,255,0.88) !important;
+}
+
+/* Clear, readable team names across all pages */
+.team-label { font-size: 15.5px !important; font-weight: 800 !important; line-height: 1.22 !important; }
+.team-name { font-size: 16px !important; font-weight: 800 !important; line-height: 1.22 !important; }
+.b-team-name { font-size: 25px !important; }
+.pcard .team, .pl-tm, .bp-pteam { font-size: 13px !important; }
+@media (max-width: 700px) {
+  .team-label { font-size: 14.5px !important; }
+  .team-name { font-size: 15px !important; }
+  .b-team-name { font-size: 20px !important; }
+}
