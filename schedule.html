@@ -289,7 +289,7 @@ footer{background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);border-radius
 <script src="js/app.js"></script>
 <script>
 const OFFICIAL={1:'Team 1 - Green Hoopers',2:'Team 2 - Pareng Bay',3:'Team 3 - White Kingsmen',4:'Team 4 - Blue Lions',5:'Team 5 - Orange Street',6:'Team 6 - Red Rebels',7:'Team 7 - Team Aurum',8:'Team 8 - Greyhounds',9:'Team 9 - Kumpadres',10:'Team 10 - SAESL - Purple',11:'Team 11 - The Champs'};
-const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').trim();
+const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'SAESL').replace(/^Orange$/i, 'Orange Street').replace(/^Green$/i, 'Green Hoopers').trim();
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function teamName(id,fallback){if(id&&OFFICIAL[id])return dispTeam(OFFICIAL[id]);return dispTeam(fallback||(id?('Team '+id):'TBD'));}
 function teamLink(id,label){if(!id)return esc(label||'TBD');return '<a class="team-link" href="players.html?team='+id+'">'+logoBadge(id)+'<span>'+esc(label||teamName(id))+'</span></a>';}
