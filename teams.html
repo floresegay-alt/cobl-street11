@@ -599,6 +599,11 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);
   border-radius:10px;padding:9px 11px;margin-bottom:7px;font-size:12px;
 }
+
+.pp-krow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;margin-bottom:7px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12px}
+.pp-krow.potg{border-color:rgba(255,214,10,0.48);background:rgba(255,214,10,0.09)}
+.pp-kleft{color:#f4f6ff;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-kright{color:#ffd60a;font-weight:800;white-space:nowrap;flex-shrink:0;font-size:11.5px}
 .pp-gcard.potg{border-color:rgba(255,214,10,0.55);background:rgba(255,214,10,0.10)}
 .pp-gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;color:#fff}
 .pp-gline{font-size:11px;color:#cbd5e1;margin-top:3px}
@@ -727,7 +732,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       .sort((a,b) => (parseInt(a.number||999,10) - parseInt(b.number||999,10)));
 
     titleEl.textContent = dispTeam(teamStr);
-    subEl.textContent = list.length + ' player' + (list.length===1?'':'s') + ' · Tap any player for stats & Best Performances &amp; Accolades';
+    subEl.textContent = list.length + ' player' + (list.length===1?'':'s') + ' · Tap any player for stats & Best Performances & Accolades';
 
     if (!list.length) {
       bodyEl.innerHTML = '<div class="tr-empty">No roster entries found for this team yet.</div>';
@@ -866,26 +871,26 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
         '<div class="pp-k"><b>' + s.potgGames.length + '</b><span>POTG</span></div>' +
       '</div>';
 
-    html += '<div class="pp-sec-title">🏆 Best Player of the Game History</div>';
+    html += '<div class="pp-sec-title">KEY PERFORMANCES</div>';
     if (!s.potgGames.length) {
-      html += '<div class="pp-gcard"><div class="pp-gline">No Best Player of the Game awards yet this season.</div></div>';
+      html += '<div class="pp-gcard"><div class="pp-gline">No key performances logged yet this season.</div></div>';
     } else {
       s.potgGames.forEach(g => {
-        html += '<div class="pp-gcard potg">' +
-          '<div class="pp-gtop"><span>' + esc(g.label + (g.date ? ' · ' + g.date : '')) + '</span><span>🏆 ' + f1(g.eff) + ' EFF</span></div>' +
-          '<div class="pp-gline">' + g.pts + ' PTS · ' + g.reb + ' REB · ' + g.ast + ' AST · ' + g.stl + ' STL' + (g.blk ? ' · ' + g.blk + ' BLK' : '') + (g.score ? ' · Final ' + esc(g.score) : '') + '</div>' +
+        html += '<div class="pp-krow potg">' +
+          '<span class="pp-kleft">#' + esc(p.number ?? '-') + ' ' + esc(p.name) + ' · ' + esc(g.label) + ' · POTG</span>' +
+          '<span class="pp-kright">' + g.pts + ' PTS · ' + f1(g.eff) + ' EFF</span>' +
         '</div>';
       });
     }
 
-    html += '<div class="pp-sec-title">Games Played Log (' + s.gp + ')</div>';
+    html += '<div class="pp-sec-title">📋 RECENT GAMES</div>';
     if (!s.log.length) {
       html += '<div class="pp-gcard"><div class="pp-gline">No completed games logged yet for Season 3.</div></div>';
     } else {
       s.log.forEach(g => {
-        html += '<div class="pp-gcard' + (g.wonPotg ? ' potg' : '') + '">' +
-          '<div class="pp-gtop"><span>' + esc(g.label + (g.date ? ' · ' + g.date : '')) + (g.wonPotg ? ' 🏆' : '') + '</span><span>' + f1(g.eff) + ' EFF</span></div>' +
-          '<div class="pp-gline">' + g.pts + ' PTS · ' + g.reb + ' REB · ' + g.ast + ' AST · ' + g.stl + ' STL' + (g.blk ? ' · ' + g.blk + ' BLK' : '') + '</div>' +
+        html += '<div class="pp-krow' + (g.wonPotg ? ' potg' : '') + '">' +
+          '<span class="pp-kleft">' + esc(g.label + (g.date ? ' · ' + g.date : '')) + '</span>' +
+          '<span class="pp-kright">' + g.pts + ' PTS - ' + g.reb + ' REB - ' + f1(g.eff) + ' EFF</span>' +
         '</div>';
       });
     }
