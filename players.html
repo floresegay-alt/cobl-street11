@@ -325,6 +325,70 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 .acc-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:10px;background:rgba(255,214,10,.10);border:1px solid rgba(255,214,10,.30);font-size:12.5px;font-weight:600}
 .acc-item .acc-season{font-size:10.5px;font-weight:800;color:#ffd60a;text-transform:uppercase;white-space:nowrap}
 @media (max-width:480px){.sh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== OPTION C: UNIFIED GLASS PILL BAR (v1.0.67 — saves ~170px on mobile!) ===== */
+#playerAuthBar.cobl-pill-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  width: 100% !important;
+  padding: 5px 6px !important;
+  margin: 0 0 12px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(155deg, rgba(255,255,255,0.14) 0%, rgba(16,22,44,0.34) 55%, rgba(8,12,28,0.44) 100%) !important;
+  backdrop-filter: blur(18px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(170%) !important;
+  border: 1px solid rgba(255,255,255,0.28) !important;
+  border-top-color: rgba(255,255,255,0.46) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.30), 0 8px 24px rgba(0,0,0,0.30) !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+#playerAuthBar.cobl-pill-bar::-webkit-scrollbar { display: none; }
+#playerAuthBar.cobl-pill-bar > button,
+#playerAuthBar.cobl-pill-bar > a {
+  flex: 1 1 0 !important;
+  min-width: 62px !important;
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  padding: 7px 6px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: rgba(240,245,255,0.88) !important;
+  font-family: Poppins, system-ui, sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  line-height: 1.05 !important;
+  letter-spacing: 0.02em !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.5) !important;
+  transition: background 0.16s ease, color 0.16s ease !important;
+}
+#playerAuthBar.cobl-pill-bar > button .cpb-ico,
+#playerAuthBar.cobl-pill-bar > a .cpb-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 20px;
+}
+#playerAuthBar.cobl-pill-bar > button.active {
+  background: linear-gradient(145deg, #2563eb, #1d4ed8) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(37,99,235,0.5), inset 0 1px 0 rgba(255,255,255,0.35) !important;
+}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#06116b">
@@ -404,9 +468,15 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   <p class="sub">Season statistics update automatically as games are uploaded. Click any player to open their full shooting &amp; match profile.</p>
 
   
-  <div id="playerAuthBar" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:20px;border-bottom:1px solid var(--line);padding-bottom:12px;">
-    <button type="button" class="filter-btn active" id="viewRosterBtn">League Roster</button>
-    <button type="button" class="filter-btn" id="viewStatsBtn">Player Stats</button>
+  <div id="playerAuthBar" class="cobl-pill-bar" role="tablist" aria-label="Players quick actions">
+    <button type="button" class="cpb-btn active" id="viewRosterBtn" aria-label="League Roster">
+      <span class="cpb-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+      <span class="cpb-lbl">Roster</span>
+    </button>
+    <button type="button" class="cpb-btn" id="viewStatsBtn" aria-label="Player Stats">
+      <span class="cpb-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></span>
+      <span class="cpb-lbl">Stats</span>
+    </button>
   </div>
 
   <div class="top-controls">
@@ -1786,6 +1856,37 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     }
   });
   mo.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
+<script>
+/* Enhance dynamically injected #playerAuthBar buttons into Option C icon+word glass pills */
+(function(){
+  const bar = document.getElementById('playerAuthBar');
+  if (!bar) return;
+  const ICONS = {
+    draft: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>',
+    profile: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+    admin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    csv: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+  };
+  function decorate(){
+    bar.querySelectorAll('button, a').forEach(el => {
+      if (el.dataset.cpbDone || el.id === 'viewRosterBtn' || el.id === 'viewStatsBtn') return;
+      const t = (el.textContent || '').trim().toLowerCase();
+      let key = '', lbl = '';
+      if (t.includes('draft') || t.includes('register')) { key = 'draft'; lbl = 'Draft'; }
+      else if (t.includes('profile') || t.includes('sign in') || t.includes('edit')) { key = 'profile'; lbl = 'Profile'; }
+      else if (t.includes('admin') || t.includes('approval')) { key = 'admin'; lbl = 'Admin'; }
+      else if (t.includes('csv') || t.includes('download')) { key = 'csv'; lbl = 'CSV'; }
+      if (!key) return;
+      el.dataset.cpbDone = '1';
+      el.setAttribute('aria-label', el.textContent.trim());
+      el.innerHTML = `<span class="cpb-ico">${ICONS[key]}</span><span class="cpb-lbl">${lbl}</span>`;
+    });
+  }
+  decorate();
+  new MutationObserver(decorate).observe(bar, { childList: true });
 })();
 </script>
 </body>
