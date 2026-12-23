@@ -86,7 +86,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.79';
+  const APP_VERSION = 'v1.0.80';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -1569,4 +1569,168 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
   else inject();
+})();
+
+/* ===== SHARED NAVIGATION HELPER (v1.0.80) =====
+ * One consistent origin-aware navigation layer across Teams, Team Card,
+ * Standings, Schedule, and Player Profile.
+ * Flows:
+ *   Teams     -> Team Card -> Player Profile -> (Back) Teams
+ *   Teams     -> Team Card -> (Back / X) Teams
+ *   Standings -> Player Profile -> (Back) Standings (preserves sort/filter/scroll)
+ *   Schedule  -> Team Card -> (Back / X) Schedule
+ *   Direct link / refresh with no origin -> Teams
+ */
+(function initCOBLNav(){
+  const ORIGIN_KEY = 'cobl_nav_origin_v1';
+  const STATE_PREFIX = 'cobl_nav_state_';
+  const VALID_ORIGINS = ['teams', 'standings', 'schedule'];
+  const ORIGIN_TO_FILE = {
+    teams: 'teams.html',
+    standings: 'standings.html',
+    schedule: 'schedule.html'
+  };
+  const ORIGIN_TO_TAB = {
+    schedule: 1,
+    players: 2,
+    teams: 3,
+    standings: 4
+  };
+
+  function currentPageOrigin() {
+    const f = (location.pathname.split('/').pop() || '').toLowerCase();
+    if (f === 'standings.html') return 'standings';
+    if (f === 'schedule.html') return 'schedule';
+    return 'teams';
+  }
+
+  function normOrigin(val) {
+    const v = String(val || '').toLowerCase().replace(/\.html.*$/, '').trim();
+    return VALID_ORIGINS.includes(v) ? v : '';
+  }
+
+  function getOrigin() {
+    try {
+      const qs = new URLSearchParams(location.search);
+      const fromQs = normOrigin(qs.get('from') || qs.get('back'));
+      if (fromQs) return fromQs;
+      const stored = normOrigin(sessionStorage.getItem(ORIGIN_KEY));
+      if (stored) return stored;
+    } catch {}
+    return 'teams';
+  }
+
+  function savePageState(origin) {
+    try {
+      const key = STATE_PREFIX + origin;
+      const sortEl = document.querySelector('select[id*="sort" i], select[class*="sort" i]');
+      const searchEl = document.querySelector('input[type="search"], input[id*="search" i]');
+      const state = {
+        scrollY: window.scrollY || document.documentElement.scrollTop || 0,
+        sort: sortEl ? sortEl.value : '',
+        search: searchEl ? searchEl.value : '',
+        ts: Date.now()
+      };
+      sessionStorage.setItem(key, JSON.stringify(state));
+    } catch {}
+  }
+
+  function restorePageState(origin) {
+    try {
+      const raw = sessionStorage.getItem(STATE_PREFIX + origin);
+      if (!raw) return;
+      const st = JSON.parse(raw);
+      if (!st || Date.now() - (st.ts || 0) > 1000 * 60 * 30) return;
+      if (st.sort) {
+        const sortEl = document.querySelector('select[id*="sort" i], select[class*="sort" i]');
+        if (sortEl && sortEl.value !== st.sort) {
+          sortEl.value = st.sort;
+          sortEl.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+      if (st.search) {
+        const searchEl = document.querySelector('input[type="search"], input[id*="search" i]');
+        if (searchEl && searchEl.value !== st.search) {
+          searchEl.value = st.search;
+          searchEl.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+      if (st.scrollY > 0) {
+        setTimeout(() => window.scrollTo(0, st.scrollY), 120);
+      }
+    } catch {}
+  }
+
+  function openTeam(teamId, origin) {
+    const src = normOrigin(origin) || currentPageOrigin();
+    savePageState(src);
+    try { sessionStorage.setItem(ORIGIN_KEY, src); } catch {}
+    const cleanTeam = String(teamId || '').trim();
+    if (window.self !== window.top) {
+      window.parent.postMessage({
+        type: 'cobl:open-team-in-standings',
+        team: cleanTeam,
+        origin: src,
+        fromTeams: src === 'teams'
+      }, '*');
+      return;
+    }
+    location.href = 'standings.html?team=' + encodeURIComponent(cleanTeam) + '&openCard=1&from=' + encodeURIComponent(src);
+  }
+
+  function openPlayer(playerId, origin) {
+    const src = normOrigin(origin) || currentPageOrigin();
+    savePageState(src);
+    try { sessionStorage.setItem(ORIGIN_KEY, src); } catch {}
+    const pid = String(playerId || '').trim();
+    if (window.self !== window.top) {
+      window.parent.postMessage({
+        type: 'cobl:open-player',
+        player: pid,
+        origin: src
+      }, '*');
+      return;
+    }
+    location.href = 'players.html?player=' + encodeURIComponent(pid) + '&from=' + encodeURIComponent(src) + '&back=' + encodeURIComponent(ORIGIN_TO_FILE[src]);
+  }
+
+  function goBack(fallback) {
+    const target = normOrigin(getOrigin()) || normOrigin(fallback) || 'teams';
+    const file = ORIGIN_TO_FILE[target] || 'teams.html';
+    if (window.self !== window.top && ORIGIN_TO_TAB[target] !== undefined) {
+      window.parent.postMessage({
+        type: 'cobl:nav-back',
+        origin: target,
+        tab: ORIGIN_TO_TAB[target]
+      }, '*');
+      return;
+    }
+    location.href = file;
+  }
+
+  window.COBLNav = { openTeam, openPlayer, goBack, getOrigin, savePageState, restorePageState };
+
+  // Auto-restore Standings sort/filter/scroll on return
+  if (currentPageOrigin() === 'standings') {
+    window.addEventListener('load', () => restorePageState('standings'));
+  }
+
+  // Ensure Back/X buttons on Player Profile always respect origin (fallback: Teams)
+  document.addEventListener('DOMContentLoaded', () => {
+    const file = (location.pathname.split('/').pop() || '').toLowerCase();
+    if (file === 'players.html') {
+      const btnBack = document.getElementById('btnBackPrev');
+      const origin = getOrigin();
+      if (btnBack) {
+        btnBack.style.display = 'inline-flex';
+        btnBack.style.pointerEvents = 'auto';
+        btnBack.title = 'Back to ' + (origin.charAt(0).toUpperCase() + origin.slice(1));
+        btnBack.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          goBack('teams');
+        }, true);
+      }
+    }
+  });
 })();
