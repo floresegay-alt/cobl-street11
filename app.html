@@ -596,14 +596,14 @@
         </span>
         <input type="checkbox" id="coblNotifToggle" style="width:18px;height:18px;accent-color:#facc15;">
       </label>
-      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; <span id="coblFooterVer">v1.0.85</span> &middot; Persistent Shell</div>
+      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; <span id="coblFooterVer">v1.0.86</span> &middot; Persistent Shell</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = 'v1.0.85';
+  const APP_VERSION = 'v1.0.86';
   const _fv = document.getElementById('coblFooterVer'); if (_fv) _fv.textContent = APP_VERSION;
   const LS_NOTIF_KEY = 'cobl_alerts_enabled';
   const TAB_FILES = ['index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html'];
@@ -1160,7 +1160,7 @@
   setInterval(refreshStrip, 25000);
 })();
 
-  // Forward team card opens straight into Standings (pane-4) with guaranteed handshake (v1.0.85)
+  // Forward team card opens straight into Standings (pane-4) with guaranteed handshake (v1.0.86)
   let _teamOpenTimers = [];
   let _teamOpenDone = false;
   let _pendingTeamReq = null;
@@ -1268,14 +1268,14 @@
       });
     }
   });
-// Quietly warm More dropdown HTML cache so first tap opens instantaneously (v1.0.85)
+// Quietly warm More dropdown HTML cache so first tap opens instantaneously (v1.0.86)
   setTimeout(() => {
     ['results.html?embed=1', 'season.html?embed=1', 'gallery.html?embed=1'].forEach((u) => {
       try { fetch(u, { credentials: 'same-origin' }).catch(() => {}); } catch (_) {}
     });
   }, 600);
 
-  // Safety guard: ensure each tab iframe stays on its own page (prevents Standings showing Players — v1.0.85)
+  // Safety guard: ensure each tab iframe stays on its own page (prevents Standings showing Players — v1.0.86)
   document.querySelectorAll('iframe[data-src]').forEach(fr => {
     fr.addEventListener('load', () => {
       try {
@@ -1288,7 +1288,7 @@
     });
   });
 
-  // Shared Back/Close return handler (v1.0.85)
+  // Shared Back/Close return handler (v1.0.86)
   window.addEventListener('message', (ev) => {
     const d = ev.data;
     if (!d || d.type !== 'cobl:nav-back') return;

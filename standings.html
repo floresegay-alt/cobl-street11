@@ -303,6 +303,16 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style id="cobl-prepaint-nav">body:not(:has(#coblScoreStrip)){padding-top:calc(63px + env(safe-area-inset-top,0px))!important;}@media(max-width:640px){body:not(:has(#coblScoreStrip)){padding-top:calc(59px + env(safe-area-inset-top,0px))!important;}}@media(max-width:900px){.wrap:has(> nav){padding-left:16px!important;padding-right:16px!important;}nav{padding:10px 0!important;margin-bottom:18px!important;gap:8px!important;flex-wrap:wrap!important;}nav .nav-links{width:100%!important;flex-wrap:nowrap!important;overflow:hidden!important;gap:16px!important;padding-bottom:2px!important;}nav .nav-links a{flex-shrink:0!important;white-space:nowrap!important;}nav .nav-links .nav-dd{display:inline-flex!important;align-items:center!important;flex-shrink:0!important;}nav .nav-links .nav-dd-menu{display:none!important;}}</style>
 <link rel="stylesheet" href="css/theme.css?v=72">
+
+<style>
+/* Prevent APG column clipping inside Active Roster modal on narrow mobile screens (v1.0.86) */
+@media (max-width:600px){
+  .tm-body .table-wrap, #modalContent .table-wrap { overflow-x:auto !important; -webkit-overflow-scrolling:touch !important; }
+  .tm-body table th, .tm-body table td, #modalContent table th, #modalContent table td {
+    padding: 7px 4px !important; font-size: 11.5px !important;
+  }
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -848,40 +858,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
                 </div>
               </div>
             </div>
-
-            <div class="tcard">
-              <div class="roster-head-bar">
-                <div>
-                  <div class="tcard-kicker">Active Roster &bull; Sortable</div>
-                  <div class="tcard-title" style="margin-bottom:0">Player averages (tap to open)</div>
-                </div>
-                <select id="tmRosterSort" class="roster-sort-sel" aria-label="Sort team roster">
-                  <option value="ppg" ${sortKey==='ppg'?'selected':''}>Sort: PPG</option>
-                  <option value="rpg" ${sortKey==='rpg'?'selected':''}>Sort: RPG</option>
-                  <option value="apg" ${sortKey==='apg'?'selected':''}>Sort: APG</option>
-                  <option value="effAvg" ${sortKey==='effAvg'?'selected':''}>Sort: EFF</option>
-                  <option value="num" ${sortKey==='num'?'selected':''}>Sort: Jersey #</option>
-                </select>
-              </div>
-              <div class="roster-tbl-wrap">
-                <table class="roster-tbl">
-                  <thead><tr><th>Player</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>EFF</th></tr></thead>
-                  <tbody>
-                    ${rosterSorted.map(p => `<tr style="cursor:pointer" onclick="window.__coblOpenRosterPlayer('${esc(p.id || p.name || '')}', '${esc(teamName)}')">
-                      <td><span class="r-num">#${esc(p.number)}</span>${esc(p.name)}${p.rookie ? ' <small style="color:#eab308;font-weight:800">R</small>' : ''}</td>
-                      <td>${p.gp}</td>
-                      <td><b>${p.ppg.toFixed(1)}</b></td>
-                      <td>${p.rpg.toFixed(1)}</td>
-                      <td>${p.apg.toFixed(1)}</td>
-                      <td>${p.effAvg.toFixed(1)}</td>
-                    </tr>`).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
           </div>
 
-          <div class="tm-swipe-hint" id="tmSwipeHint" style="display:${activeTab==='stats'?'':'none'}">&bull; &#9702; &#9702; SWIPE: LEADERS &bull; HEATMAP &bull; ROSTER</div>
+          <div class="tm-swipe-hint" id="tmSwipeHint" style="display:${activeTab==='stats'?'':'none'}">&bull; &#9702; SWIPE: LEADERS &bull; HEATMAP</div>
 
           <div class="tm-bot-grid" id="tmBotGrid" style="display:${activeTab==='stats'?'':'none'}">
             <div class="tcard">

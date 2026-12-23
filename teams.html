@@ -106,6 +106,43 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 /* Remove inner square frame around team logos (v1.0.64) */
 .team-box{background:transparent!important;border:none!important;box-shadow:none!important;border-radius:50%!important}
 .team-box img{border-radius:50%!important}
+
+  /* Live Roster (Player Averages) moved from Standings (v1.0.67) */
+  .lr-card{
+    margin-top:24px;border-radius:18px;padding:18px;
+    background:linear-gradient(155deg,rgba(255,255,255,0.16) 0%,rgba(16,22,44,0.28) 52%,rgba(8,12,28,0.36) 100%);
+    backdrop-filter:blur(16px) saturate(170%);-webkit-backdrop-filter:blur(16px) saturate(170%);
+    border:1px solid rgba(255,255,255,0.26);border-top-color:rgba(255,255,255,0.48);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.34),0 10px 28px rgba(0,0,0,0.26);
+    color:#f8fbff;
+  }
+  .lr-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .lr-kicker{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffd60a}
+  .lr-title{font-family:Anton,Impact,sans-serif;font-size:24px;letter-spacing:.02em;text-transform:uppercase;margin:2px 0 0;line-height:1.05}
+  .lr-controls{display:flex;gap:8px;flex-wrap:wrap}
+  .lr-sel{
+    background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.26);
+    color:#fff;font:inherit;font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:10px;
+  }
+  .lr-sel option{background:#0f1633;color:#f8fbff}
+  .lr-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid rgba(255,255,255,0.14)}
+  .lr-tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:480px}
+  .lr-tbl thead th{
+    text-align:right;padding:10px 10px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+    color:#ffd60a;background:rgba(255,255,255,0.10);border-bottom:1px solid rgba(255,255,255,0.14);
+  }
+  .lr-tbl thead th:first-child{text-align:left}
+  .lr-tbl tbody tr{border-top:1px solid rgba(255,255,255,0.09);transition:background .12s ease}
+  .lr-tbl tbody tr:hover{background:rgba(255,255,255,0.10)}
+  .lr-tbl tbody td{padding:9px 10px;text-align:right;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,0.55)}
+  .lr-tbl tbody td:first-child{text-align:left}
+  .lr-plink{
+    display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:700;
+  }
+  .lr-plink:hover{color:#ffd60a}
+  .lr-num{display:inline-block;min-width:26px;font-size:11px;font-weight:800;color:#ffd60a;opacity:.9}
+  .lr-tm{display:block;font-size:10.5px;font-weight:500;color:rgba(226,236,255,0.82);margin-left:32px}
+  .lr-empty{padding:22px 14px;text-align:center;color:rgba(226,236,255,0.85);font-size:13.5px}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#06116b">
@@ -168,6 +205,31 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   <p class="sub">Season 3 participating teams. Click any team to view their standings record, roster, and team analytics.</p>
 
   <div id="teamsGrid" class="teams-grid">Loading…</div>
+
+  <section class="lr-card" id="liveRosterSection" aria-label="Live Roster Player Averages">
+    <div class="lr-head">
+      <div>
+        <div class="lr-kicker">Live Roster &bull; Sortable</div>
+        <h2 class="lr-title">Player Averages (Tap to Open Profile)</h2>
+      </div>
+      <div class="lr-controls">
+        <select id="lrTeamFilter" class="lr-sel" aria-label="Filter by team">
+          <option value="">All Teams</option>
+        </select>
+        <select id="lrSortSel" class="lr-sel" aria-label="Sort players">
+          <option value="ppg">Sort: PPG</option>
+          <option value="rpg">Sort: RPG</option>
+          <option value="apg">Sort: APG</option>
+          <option value="eff">Sort: EFF</option>
+          <option value="num">Sort: Jersey #</option>
+        </select>
+      </div>
+    </div>
+    <div class="lr-wrap">
+      <div id="liveRosterBody" class="lr-empty">Loading live player averages…</div>
+    </div>
+  </section>
+
 </div>
 
 <script src="js/livestats-adapter.js"></script>
@@ -372,5 +434,426 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   });
 })();
 </script>
+
+<script>
+/* Live Roster (Player Averages) moved from Standings -> Teams with clickable profile links (v1.0.67) */
+(function initLiveRosterOnTeams(){
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').trim();
+  const teamKey = s => (String(s || '').match(/team\s*(\d+)/i) || ['',''])[1];
+
+  const bodyEl = document.getElementById('liveRosterBody');
+  const teamSel = document.getElementById('lrTeamFilter');
+  const sortSel = document.getElementById('lrSortSel');
+  if (!bodyEl || !teamSel || !sortSel) return;
+
+  let allPlayers = [];
+
+  function render(){
+    const tf = teamSel.value;
+    const sk = sortSel.value;
+    let list = tf ? allPlayers.filter(p => p.team === tf || (teamKey(tf) && teamKey(p.team) === teamKey(tf))) : allPlayers.slice();
+    list.sort((a, b) => {
+      if (sk === 'num') return (parseInt(a.number, 10) || 999) - (parseInt(b.number, 10) || 999);
+      return (b[sk] || 0) - (a[sk] || 0) || (b.ppg || 0) - (a.ppg || 0);
+    });
+    if (!list.length) {
+      bodyEl.innerHTML = '<div class="lr-empty">No completed game averages yet. Once Season 3 games go final, player averages will appear here automatically.</div>';
+      return;
+    }
+    bodyEl.innerHTML = `<table class="lr-tbl">
+      <thead><tr><th>Player</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>EFF</th></tr></thead>
+      <tbody>${list.map(p => {
+        const href = 'players.html?player=' + encodeURIComponent(p.id || p.name || '') + '&back=teams.html';
+        return `<tr style="cursor:pointer" onclick="location.href='${href}'">
+          <td>
+            <a class="lr-plink" href="${href}" onclick="event.stopPropagation()">
+              <span class="lr-num">#${esc(p.number || '-')}</span>
+              <span>${esc(p.name)}${p.rookie ? ' <small style="color:#ffd60a;font-weight:800">R</small>' : ''}</span>
+            </a>
+            <span class="lr-tm">${esc(dispTeam(p.team))}</span>
+          </td>
+          <td>${p.gp}</td>
+          <td><b>${p.ppg.toFixed(1)}</b></td>
+          <td>${p.rpg.toFixed(1)}</td>
+          <td>${p.apg.toFixed(1)}</td>
+          <td>${p.eff.toFixed(1)}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+  }
+
+  function populateTeams(){
+    const teams = [...new Set(allPlayers.map(p => p.team).filter(Boolean))].sort((a, b) => (parseInt(teamKey(a), 10) || 99) - (parseInt(teamKey(b), 10) || 99));
+    teamSel.innerHTML = '<option value="">All Teams</option>' + teams.map(t => `<option value="${esc(t)}">${esc(dispTeam(t))}</option>`).join('');
+  }
+
+  teamSel.addEventListener('change', render);
+  sortSel.addEventListener('change', render);
+
+  fetch('season-stats.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      const games = (data && Array.isArray(data.games)) ? data.games : [];
+      const agg = {};
+      for (const g of games) {
+        const rows = Array.isArray(g.rows) ? g.rows : [];
+        for (const r of rows) {
+          const k = (r.team || '') + '|' + (r.num || r.number || '') + '|' + (r.name || '');
+          const a = agg[k] || (agg[k] = { id: r.id || r.name || '', name: r.name || 'Unknown', number: r.num || r.number || '', team: r.team || '', rookie: !!(r.rookie || r.isRookie), gp: 0, pts: 0, reb: 0, ast: 0, effSum: 0 });
+          a.gp++;
+          a.pts += +r.pts || 0;
+          a.reb += +r.reb || 0;
+          a.ast += +r.ast || 0;
+          a.effSum += (+r.eff || 0);
+        }
+      }
+      allPlayers = Object.values(agg).map(a => ({
+        ...a,
+        ppg: a.gp ? a.pts / a.gp : 0,
+        rpg: a.gp ? a.reb / a.gp : 0,
+        apg: a.gp ? a.ast / a.gp : 0,
+        eff: a.gp ? a.effSum / a.gp : 0
+      }));
+      populateTeams();
+      render();
+    })
+    .catch(() => render());
+})();
+</script>
+
+<style>
+/* ===== LIVE TEAM ROSTER & PLAYER POTG MODAL (v1.0.86) ===== */
+#trModal{
+  display:none;position:fixed;inset:0;z-index:10090;
+  background:rgba(5,9,26,0.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  align-items:center;justify-content:center;padding:12px;box-sizing:border-box;
+}
+#trModal.show{display:flex}
+.tr-box{
+  width:100%;max-width:560px;max-height:88vh;display:flex;flex-direction:column;
+  background:linear-gradient(155deg,rgba(255,255,255,0.12) 0%,rgba(12,20,46,0.92) 55%,rgba(6,12,30,0.96) 100%);
+  border:1px solid rgba(255,255,255,0.28);border-radius:18px;overflow:hidden;
+  box-shadow:0 22px 60px rgba(0,0,0,0.65);color:#f4f6ff;
+}
+.tr-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.14);
+  background:rgba(255,255,255,0.06);
+}
+.tr-head h3{margin:0;font-family:Anton,Impact,sans-serif;font-size:21px;letter-spacing:.03em;color:#ffd60a;text-transform:uppercase}
+.tr-sub{font-size:11.5px;color:#cbd5e1;margin-top:1px}
+.tr-close{
+  border:1px solid rgba(255,255,255,0.26);background:rgba(255,255,255,0.10);color:#fff;
+  width:34px;height:34px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer;flex-shrink:0;
+}
+.tr-body{padding:12px 14px 18px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.tr-tabs{display:flex;gap:6px;margin-bottom:12px}
+.tr-tab{
+  flex:1;border:1px solid rgba(255,255,255,0.20);background:rgba(255,255,255,0.08);
+  color:#cbd5e1;font:inherit;font-size:12px;font-weight:700;padding:7px 10px;border-radius:999px;cursor:pointer;
+}
+.tr-tab.active{background:#ffd60a;color:#0b1330;border-color:#ffd60a}
+.tr-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tr-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tr-tbl th{
+  font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#ffd60a;
+  padding:7px 5px;border-bottom:1px solid rgba(255,255,255,0.16);text-align:right;white-space:nowrap;
+}
+.tr-tbl th:first-child,.tr-tbl td:first-child{text-align:left}
+.tr-tbl td{padding:9px 5px;border-bottom:1px solid rgba(255,255,255,0.08);vertical-align:middle}
+.tr-row{cursor:pointer;transition:background .12s ease}
+.tr-row:hover,.tr-row:active{background:rgba(255,255,255,0.10)}
+.tr-num{color:#ffd60a;font-weight:800;margin-right:6px;font-size:12px;min-width:26px;display:inline-block}
+.tr-pname{font-weight:700;color:#fff}
+.tr-potg-pill{
+  display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;
+  font-size:9.5px;font-weight:800;background:rgba(255,214,10,0.20);color:#ffd60a;border:1px solid rgba(255,214,10,0.45);
+}
+/* Player Quick-Profile inside modal */
+.pp-back{
+  border:1px solid rgba(255,255,255,0.24);background:rgba(255,255,255,0.08);color:#fff;
+  font:inherit;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;margin-bottom:12px;
+}
+.pp-hero{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.pp-av{
+  width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:top center;
+  border:2.5px solid #ffd60a;background:#1e293b;flex-shrink:0;
+}
+.pp-av-fb{
+  width:64px;height:64px;border-radius:50%;border:2.5px solid #ffd60a;background:#1e293b;color:#ffd60a;
+  display:none;align-items:center;justify-content:center;font-family:Anton,Impact,sans-serif;font-size:20px;flex-shrink:0;
+}
+.pp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
+.pp-k{
+  background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.16);
+  border-radius:10px;padding:8px 5px;text-align:center;
+}
+.pp-k b{display:block;font-family:Anton,Impact,sans-serif;font-size:18px;color:#ffd60a;line-height:1.05}
+.pp-k span{font-size:9.5px;color:#cbd5e1;font-weight:700;text-transform:uppercase}
+.pp-sec-title{
+  font-family:Anton,Impact,sans-serif;font-size:15px;letter-spacing:.04em;color:#ffd60a;
+  text-transform:uppercase;margin:12px 0 8px;
+}
+.pp-gcard{
+  background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);
+  border-radius:10px;padding:9px 11px;margin-bottom:7px;font-size:12px;
+}
+.pp-gcard.potg{border-color:rgba(255,214,10,0.55);background:rgba(255,214,10,0.10)}
+.pp-gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;color:#fff}
+.pp-gline{font-size:11px;color:#cbd5e1;margin-top:3px}
+.pp-full-link{
+  display:inline-block;margin-top:10px;color:#ffd60a;font-size:12px;font-weight:700;text-decoration:none;
+}
+.tr-empty{text-align:center;color:#94a3b8;font-size:13px;padding:22px 10px}
+</style>
+
+<div id="trModal" role="dialog" aria-modal="true" aria-label="Team Live Roster">
+  <div class="tr-box">
+    <div class="tr-head">
+      <div>
+        <h3 id="trTitle">Team Roster</h3>
+        <div class="tr-sub" id="trSub">Live roster · Tap any player for stats &amp; Best Player history</div>
+      </div>
+      <button type="button" class="tr-close" id="trCloseBtn" aria-label="Close">✕</button>
+    </div>
+    <div class="tr-body" id="trBody">
+      <div class="tr-empty">Loading live roster…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Live Team Roster + Clickable Player Stats, Games Played & POTG History (v1.0.86) */
+(function initLiveTeamRosterModal(){
+  const modal = document.getElementById('trModal');
+  const titleEl = document.getElementById('trTitle');
+  const subEl = document.getElementById('trSub');
+  const bodyEl = document.getElementById('trBody');
+  const closeBtn = document.getElementById('trCloseBtn');
+  if (!modal || !bodyEl) return;
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const norm = s => String(s || '').trim().toLowerCase().replace(/^0+(?=\d)/, '');
+  const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').trim();
+  const teamNumOf = s => { const m = String(s || '').match(/team\s*(\d+)/i) || String(s || '').match(/^(\d+)$/); return m ? m[1] : ''; };
+
+  let cachedPlayers = null;
+  let cachedGames = null;
+
+  async function loadData(){
+    if (!cachedPlayers) {
+      try {
+        const r = await fetch('data/players.json?t=' + Date.now(), { cache: 'no-store' });
+        cachedPlayers = r.ok ? await r.json() : {};
+      } catch { cachedPlayers = {}; }
+    }
+    if (!cachedGames) {
+      try {
+        const r = await fetch('season-stats.json?t=' + Date.now(), { cache: 'no-store' });
+        const j = r.ok ? await r.json() : null;
+        cachedGames = (j && Array.isArray(j.games)) ? j.games : [];
+      } catch { cachedGames = []; }
+    }
+    return { players: cachedPlayers, games: cachedGames };
+  }
+
+  function calcEff(r){
+    if (r.eff !== undefined && r.eff !== null && r.eff !== '' && Number.isFinite(+r.eff)) return +r.eff;
+    const pts=+r.pts||0, reb=+r.reb||0, ast=+r.ast||0, stl=+r.stl||0, blk=+r.blk||0;
+    const missFg=Math.max(0,(+r.fga||0)-(+r.fgm||0)), missFt=Math.max(0,(+r.fta||0)-(+r.ftm||0));
+    return pts+reb+ast+stl+blk-missFg-missFt-(+r.to||+r.tov||0);
+  }
+
+  function isSamePlayer(row, p){
+    const rNum = norm(row.num || row.number || row.jersey);
+    const pNum = norm(p.number || p.jersey);
+    const rTeam = teamNumOf(row.teamNum || row.team);
+    const pTeam = teamNumOf(p.team);
+    if (rTeam && pTeam && rTeam === pTeam && rNum && pNum && rNum === pNum) return true;
+    const rn = norm(row.name), pn = norm(p.name);
+    return rn && pn && rn === pn && (!rTeam || !pTeam || rTeam === pTeam);
+  }
+
+  function getGamePotg(g){
+    if (g.bestPlayer && g.bestPlayer.name) return g.bestPlayer;
+    if (g.potg && g.potg.name) return g.potg;
+    const rows = Array.isArray(g.rows) ? g.rows : [];
+    if (!rows.length) return null;
+    return rows.slice().sort((a,b) => calcEff(b)-calcEff(a) || (+b.pts||0)-(+a.pts||0))[0];
+  }
+
+  function buildPlayerSummary(p, games){
+    const log = [];
+    const potgGames = [];
+    let pts=0, reb=0, ast=0, stl=0, blk=0, eff=0;
+    games.forEach((g, idx) => {
+      const rows = Array.isArray(g.rows) ? g.rows : [];
+      const row = rows.find(r => isSamePlayer(r, p));
+      if (!row) return;
+      const gEff = calcEff(row);
+      const potg = getGamePotg(g);
+      const wonPotg = Boolean(potg && isSamePlayer(potg, p));
+      const item = {
+        label: g.label || g.title || ('Game ' + (idx + 1)),
+        date: g.date || '',
+        score: (g.homeScore !== undefined && g.awayScore !== undefined) ? (g.homeScore + '–' + g.awayScore) : '',
+        pts:+row.pts||0, reb:+row.reb||0, ast:+row.ast||0, stl:+row.stl||0, blk:+row.blk||0, eff:gEff,
+        wonPotg
+      };
+      log.push(item);
+      if (wonPotg) potgGames.push(item);
+      pts += item.pts; reb += item.reb; ast += item.ast; stl += item.stl; blk += item.blk; eff += gEff;
+    });
+    const gp = log.length;
+    return {
+      gp,
+      ppg: gp ? pts/gp : 0,
+      rpg: gp ? reb/gp : 0,
+      apg: gp ? ast/gp : 0,
+      spg: gp ? stl/gp : 0,
+      bpg: gp ? blk/gp : 0,
+      eff: gp ? eff/gp : 0,
+      log: log.slice().reverse(),
+      potgGames: potgGames.slice().reverse()
+    };
+  }
+
+  function renderTeamRoster(teamStr, playersObj, games){
+    const tNum = teamNumOf(teamStr);
+    const list = Object.entries(playersObj || {})
+      .map(([id, p]) => ({ id, ...p }))
+      .filter(p => teamNumOf(p.team) === tNum)
+      .sort((a,b) => (parseInt(a.number||999,10) - parseInt(b.number||999,10)));
+
+    titleEl.textContent = dispTeam(teamStr);
+    subEl.textContent = list.length + ' player' + (list.length===1?'':'s') + ' · Tap any player for stats & Best Player history';
+
+    if (!list.length) {
+      bodyEl.innerHTML = '<div class="tr-empty">No roster entries found for this team yet.</div>';
+      return;
+    }
+
+    const enriched = list.map(p => ({ p, s: buildPlayerSummary(p, games) }));
+    const f1 = n => Number(n || 0).toFixed(1);
+
+    let html = '<div class="tr-tabs">' +
+      '<button type="button" class="tr-tab active" data-tr-tab="roster">Live Roster</button>' +
+      '<button type="button" class="tr-tab" data-tr-tab="card">Full Team Card</button>' +
+    '</div>' +
+    '<div class="tr-table-wrap"><table class="tr-tbl"><thead><tr>' +
+      '<th>Player</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th>' +
+    '</tr></thead><tbody>';
+
+    enriched.forEach(({p, s}, idx) => {
+      const potgBadge = s.potgGames.length
+        ? '<span class="tr-potg-pill">🏆 ' + s.potgGames.length + '× POTG</span>'
+        : '';
+      html += '<tr class="tr-row" data-pidx="' + idx + '">' +
+        '<td><span class="tr-num">#' + esc(p.number ?? '-') + '</span><span class="tr-pname">' + esc(p.name) + '</span>' + potgBadge + '</td>' +
+        '<td style="text-align:right">' + s.gp + '</td>' +
+        '<td style="text-align:right">' + f1(s.ppg) + '</td>' +
+        '<td style="text-align:right">' + f1(s.rpg) + '</td>' +
+        '<td style="text-align:right">' + f1(s.apg) + '</td>' +
+      '</tr>';
+    });
+    html += '</tbody></table></div>';
+    bodyEl.innerHTML = html;
+
+    bodyEl.querySelector('[data-tr-tab="card"]')?.addEventListener('click', () => {
+      modal.classList.remove('show');
+      window.location.href = 'standings.html?team=' + encodeURIComponent('Team ' + tNum) + '&openCard=1&from=teams';
+    });
+
+    bodyEl.querySelectorAll('.tr-row').forEach(row => {
+      row.addEventListener('click', () => {
+        const { p, s } = enriched[parseInt(row.dataset.pidx, 10)];
+        renderPlayerDetail(teamStr, p, s, playersObj, games);
+      });
+    });
+  }
+
+  function renderPlayerDetail(teamStr, p, s, playersObj, games){
+    const tNum = teamNumOf(teamStr);
+    const f1 = n => Number(n || 0).toFixed(1);
+    const photoSrc = p.photo || (tNum && p.number ? ('img/players/' + tNum + '-' + p.number + '.jpg') : '');
+    const fullHref = 'players.html?player=' + encodeURIComponent(p.id || '') + '&back=teams.html';
+
+    let html = '<button type="button" class="pp-back" id="ppBackBtn">← Back to ' + esc(dispTeam(teamStr)) + '</button>' +
+      '<div class="pp-hero">' +
+        (photoSrc
+          ? '<img class="pp-av" src="' + esc(photoSrc) + '" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">' +
+            '<div class="pp-av-fb">#' + esc(p.number ?? '') + '</div>'
+          : '<div class="pp-av-fb" style="display:flex">#' + esc(p.number ?? '') + '</div>') +
+        '<div>' +
+          '<div style="font-family:Anton,Impact,sans-serif;font-size:22px;letter-spacing:.02em;line-height:1.05">' + esc(p.name) + '</div>' +
+          '<div style="font-size:12px;color:#cbd5e1;margin-top:2px">' + esc(dispTeam(teamStr)) + (p.position ? ' · ' + esc(p.position) : '') + (p.number ? ' · #' + esc(p.number) : '') + '</div>' +
+          (s.potgGames.length ? '<div style="margin-top:4px"><span class="tr-potg-pill">🏆 ' + s.potgGames.length + '× Best Player of the Game</span></div>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="pp-stats">' +
+        '<div class="pp-k"><b>' + s.gp + '</b><span>GP</span></div>' +
+        '<div class="pp-k"><b>' + f1(s.ppg) + '</b><span>PPG</span></div>' +
+        '<div class="pp-k"><b>' + f1(s.rpg) + '</b><span>RPG</span></div>' +
+        '<div class="pp-k"><b>' + f1(s.apg) + '</b><span>APG</span></div>' +
+        '<div class="pp-k"><b>' + f1(s.spg) + '</b><span>SPG</span></div>' +
+        '<div class="pp-k"><b>' + f1(s.bpg) + '</b><span>BPG</span></div>' +
+        '<div class="pp-k"><b>' + f1(s.eff) + '</b><span>EFF/G</span></div>' +
+        '<div class="pp-k"><b>' + s.potgGames.length + '</b><span>POTG</span></div>' +
+      '</div>';
+
+    html += '<div class="pp-sec-title">🏆 Best Player of the Game History</div>';
+    if (!s.potgGames.length) {
+      html += '<div class="pp-gcard"><div class="pp-gline">No Best Player of the Game awards yet this season.</div></div>';
+    } else {
+      s.potgGames.forEach(g => {
+        html += '<div class="pp-gcard potg">' +
+          '<div class="pp-gtop"><span>' + esc(g.label + (g.date ? ' · ' + g.date : '')) + '</span><span>🏆 ' + f1(g.eff) + ' EFF</span></div>' +
+          '<div class="pp-gline">' + g.pts + ' PTS · ' + g.reb + ' REB · ' + g.ast + ' AST · ' + g.stl + ' STL' + (g.blk ? ' · ' + g.blk + ' BLK' : '') + (g.score ? ' · Final ' + esc(g.score) : '') + '</div>' +
+        '</div>';
+      });
+    }
+
+    html += '<div class="pp-sec-title">Games Played Log (' + s.gp + ')</div>';
+    if (!s.log.length) {
+      html += '<div class="pp-gcard"><div class="pp-gline">No completed games logged yet for Season 3.</div></div>';
+    } else {
+      s.log.forEach(g => {
+        html += '<div class="pp-gcard' + (g.wonPotg ? ' potg' : '') + '">' +
+          '<div class="pp-gtop"><span>' + esc(g.label + (g.date ? ' · ' + g.date : '')) + (g.wonPotg ? ' 🏆' : '') + '</span><span>' + f1(g.eff) + ' EFF</span></div>' +
+          '<div class="pp-gline">' + g.pts + ' PTS · ' + g.reb + ' REB · ' + g.ast + ' AST · ' + g.stl + ' STL' + (g.blk ? ' · ' + g.blk + ' BLK' : '') + '</div>' +
+        '</div>';
+      });
+    }
+
+    html += '<a class="pp-full-link" href="' + esc(fullHref) + '">Open Full Player Profile →</a>';
+    bodyEl.innerHTML = html;
+
+    document.getElementById('ppBackBtn')?.addEventListener('click', () => renderTeamRoster(teamStr, playersObj, games));
+  }
+
+  async function openTeam(teamStr){
+    titleEl.textContent = dispTeam(teamStr);
+    subEl.textContent = 'Loading live roster…';
+    bodyEl.innerHTML = '<div class="tr-empty">Loading live roster &amp; game stats…</div>';
+    modal.classList.add('show');
+    const { players, games } = await loadData();
+    renderTeamRoster(teamStr, players, games);
+  }
+
+  closeBtn?.addEventListener('click', () => modal.classList.remove('show'));
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('show'); });
+
+  // Intercept team tile clicks on teams.html to open live roster modal
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[data-team-tile]');
+    if (!a) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    openTeam(a.getAttribute('data-team-tile') || '');
+  }, true);
+})();
+</script>
+
 </body>
 </html>
