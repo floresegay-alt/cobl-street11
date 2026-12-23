@@ -86,7 +86,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.80';
+  const APP_VERSION = 'v1.0.81';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -1571,7 +1571,7 @@
   else inject();
 })();
 
-/* ===== SHARED NAVIGATION HELPER (v1.0.80) =====
+/* ===== SHARED NAVIGATION HELPER (v1.0.81) =====
  * One consistent origin-aware navigation layer across Teams, Team Card,
  * Standings, Schedule, and Player Profile.
  * Flows:
