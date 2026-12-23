@@ -389,6 +389,12 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   color: #ffffff !important;
   box-shadow: 0 4px 14px rgba(37,99,235,0.5), inset 0 1px 0 rgba(255,255,255,0.35) !important;
 }
+
+/* Option C · Lock & Pencil compact single-line bar (v1.0.68) */
+#playerAuthBar.cobl-pill-bar{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:stretch!important}
+#playerAuthBar.cobl-pill-bar::-webkit-scrollbar{display:none}
+#playerAuthBar.cobl-pill-bar > button, #playerAuthBar.cobl-pill-bar > a{flex:1 1 0!important;min-width:54px!important;white-space:nowrap!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:8px 4px!important;border-radius:14px!important}
+#playerAuthBar.cobl-pill-bar .cpb-lbl{font-size:10.5px!important;font-weight:700!important;line-height:1.1!important}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#06116b">
@@ -1867,7 +1873,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   const ICONS = {
     draft: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>',
     profile: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
-    admin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    admin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
     csv: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
   };
   function decorate(){
