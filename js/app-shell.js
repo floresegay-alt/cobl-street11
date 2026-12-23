@@ -86,7 +86,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.84';
+  const APP_VERSION = 'v1.0.85';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -101,9 +101,26 @@
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
         swRegRef = reg;
+        if (reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch {} }
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              try { nw.postMessage({ type: 'SKIP_WAITING' }); } catch {}
+            }
+          });
+        });
         reg.update().catch(() => {});
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') reg.update().catch(() => {});
+          if (document.visibilityState === 'visible') {
+            if (reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch {} }
+            reg.update().catch(() => {});
+          }
+        });
+        window.addEventListener('pageshow', () => {
+          if (reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch {} }
+          reg.update().catch(() => {});
         });
       }).catch(() => {});
     });
@@ -1468,7 +1485,7 @@
   }, true);
 })();
 
-/* ===== OPTION D: SMOKED DARK GLASS THEME — ZERO-LAG GPU OPTIMIZED (v1.0.84) ===== */
+/* ===== OPTION D: SMOKED DARK GLASS THEME — ZERO-LAG GPU OPTIMIZED (v1.0.85) ===== */
 (function initUniversalWaterGlassV60(){
   const STYLE_ID = 'cobl-universal-water-glass-v60';
   function inject(){
@@ -1551,7 +1568,7 @@
         color: rgba(235,242,255,0.88) !important;
       }
 
-      /* Bigger, clearer team names across all pages (v1.0.84) */
+      /* Bigger, clearer team names across all pages (v1.0.85) */
       .team-label { font-size: 15.5px !important; font-weight: 800 !important; line-height: 1.22 !important; }
       .team-name { font-size: 16px !important; font-weight: 800 !important; line-height: 1.22 !important; }
       .b-team-name { font-size: 25px !important; }
@@ -1571,7 +1588,7 @@
   else inject();
 })();
 
-/* ===== SHARED NAVIGATION HELPER (v1.0.84) =====
+/* ===== SHARED NAVIGATION HELPER (v1.0.85) =====
  * One consistent origin-aware navigation layer across Teams, Team Card,
  * Standings, Schedule, and Player Profile.
  * Flows:
