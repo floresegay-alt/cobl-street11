@@ -514,6 +514,54 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   letter-spacing: 0.01em !important;
   white-space: nowrap !important;
 }
+
+/* Exact pill bar order & glowing blue active circle matching image_c1ab58.png (v1.0.92) */
+.cobl-pill-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 2px !important;
+  padding: 5px 8px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(16,22,40,0.72) 55%, rgba(8,12,26,0.82) 100%) !important;
+  backdrop-filter: blur(18px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+  border: 1px solid rgba(255,255,255,0.22) !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.24) !important;
+}
+#viewRosterBtn { order: 1 !important; }
+#viewStatsBtn  { order: 2 !important; }
+.cpb-admin     { order: 3 !important; }
+.cpb-csv       { order: 4 !important; }
+.cpb-draft     { order: 5 !important; }
+.cpb-profile   { order: 6 !important; }
+.cobl-pill-bar .cpb-btn {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  min-width: 52px !important;
+  height: 52px !important;
+  padding: 4px 6px !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: rgba(248,251,255,0.92) !important;
+  cursor: pointer !important;
+  font-family: inherit !important;
+}
+.cobl-pill-bar .cpb-btn .cpb-lbl {
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.01em !important;
+}
+.cobl-pill-bar .cpb-btn.active {
+  background: radial-gradient(circle at 35% 25%, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 22px rgba(37,99,235,0.68), inset 0 1px 0 rgba(255,255,255,0.45) !important;
+}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#06116b">
@@ -2000,14 +2048,15 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       if (el.dataset.cpbDone || el.id === 'viewRosterBtn' || el.id === 'viewStatsBtn') return;
       const t = (el.textContent || '').trim().toLowerCase();
       let key = '', lbl = '';
-      if (t.includes('draft') || t.includes('register')) { key = 'draft'; lbl = 'Draft'; }
-      else if (t.includes('profile') || t.includes('sign in') || t.includes('edit')) { key = 'profile'; lbl = 'Edit'; }
-      else if (t.includes('admin') || t.includes('approval')) { key = 'admin'; lbl = 'Admin'; }
+      if (t.includes('admin') || t.includes('approval')) { key = 'admin'; lbl = 'Admin'; }
       else if (t.includes('csv') || t.includes('download')) { key = 'csv'; lbl = 'CSV'; }
+      else if (t.includes('draft') || t.includes('register')) { key = 'draft'; lbl = 'Draft'; }
+      else if (t.includes('profile') || t.includes('sign in') || t.includes('edit')) { key = 'profile'; lbl = 'Edit'; }
       if (!key) return;
       el.dataset.cpbDone = '1';
       el.removeAttribute('style');
-      el.className = 'cpb-btn';
+      el.className = 'cpb-btn cpb-' + key;
+      el.dataset.cpbKey = key;
       el.setAttribute('aria-label', el.textContent.trim());
       el.innerHTML = `<span class="cpb-ico">${ICONS[key]}</span><span class="cpb-lbl">${lbl}</span>`;
     });
