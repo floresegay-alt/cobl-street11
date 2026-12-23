@@ -175,7 +175,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 <script>
 (async function(){
   const grid = document.getElementById('teamsGrid');
-  const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'SAESL').replace(/^Orange$/i, 'Orange Street').replace(/^Green$/i, 'Green Hoopers').trim();
+  const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'Aero Bulls').replace(/^Orange$/i, 'Orange Street').replace(/^Green$/i, 'Green Hoopers').trim();
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const DEFAULT_TEAMS = [
     "Team 1 - Green Hoopers",
@@ -187,7 +187,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     "Team 7 - Team Aurum",
     "Team 8 - Greyhounds",
     "Team 9 - Kumpadres",
-    "Team 10 - SAESL - Purple",
+    "Team 10 - Aero Bulls - Purple",
     "Team 11 - The Champs"
   ];
   const teamColors = {

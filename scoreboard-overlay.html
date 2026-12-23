@@ -2482,7 +2482,7 @@
         { id: 7, name: 'Team 7 - Team Aurum', short: 'Team Aurum', color: '#eab308' },
         { id: 8, name: 'Team 8 - Greyhounds', short: 'Greyhounds', color: '#64748b' },
         { id: 9, name: 'Team 9 - Kumpadres', short: 'Kumpadres', color: '#0d9488' },
-        { id: 10, name: 'Team 10 - SAESL - Purple', short: 'SAESL - Purple', color: '#9333ea' },
+        { id: 10, name: 'Team 10 - Aero Bulls - Purple', short: 'Aero Bulls - Purple', color: '#9333ea' },
         { id: 11, name: 'Team 11 - The Champs', short: 'The Champs', color: '#991b1b' }
       ];
 
@@ -2976,7 +2976,7 @@
           if (found) chosen = found;
         }
         const teamRaw = chosen.team || g.home || '';
-        const teamDisp = shortTeamName(teamRaw).replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'SAESL');
+        const teamDisp = shortTeamName(teamRaw).replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'Aero Bulls');
         const photoUrl = resolvePlayerPhotoUrl(chosen, teamRaw);
         const potgSide = canonicalTeamKey(teamRaw) === canonicalTeamKey(g.home) ? 'home' : 'away';
         const logoCands = getTeamLogoCandidates(g, potgSide, teamRaw);
@@ -3048,7 +3048,7 @@
 
         const renderSide = (pl, side, fallbackTeam) => {
           const teamRaw = (pl && pl.team) ? pl.team : fallbackTeam;
-          const teamDisp = shortTeamName(teamRaw).replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'SAESL');
+          const teamDisp = shortTeamName(teamRaw).replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'Aero Bulls');
           const logoCands = getTeamLogoCandidates(g, side, teamRaw);
           const teamLogoUrl = logoCands.length ? logoCands[0] : '';
           if (!pl) {
@@ -3103,8 +3103,8 @@
             </div>`;
         };
 
-        const hDisp = shortTeamName(g.home).replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'SAESL');
-        const aDisp = shortTeamName(g.away).replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'SAESL');
+        const hDisp = shortTeamName(g.home).replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'Aero Bulls');
+        const aDisp = shortTeamName(g.away).replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'Aero Bulls');
         const scoreCtx = `HALFTIME • ${hDisp} ${g.homeScore ?? 0} – ${g.awayScore ?? 0} ${aDisp}`;
         el.innerHTML = `
           <div class="httop-header">

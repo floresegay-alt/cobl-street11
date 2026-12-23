@@ -225,7 +225,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:#05091a var(
 <script>
 (async function(){
   const root = document.getElementById('app');
-  const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'SAESL').replace(/^Orange$/i, 'Orange Street').replace(/^Green$/i, 'Green Hoopers').trim();
+  const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'Aero Bulls').replace(/^Orange$/i, 'Orange Street').replace(/^Green$/i, 'Green Hoopers').trim();
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   let games = [], players = {};
