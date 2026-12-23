@@ -867,7 +867,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
                 <table class="roster-tbl">
                   <thead><tr><th>Player</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>EFF</th></tr></thead>
                   <tbody>
-                    ${rosterSorted.map(p => `<tr onclick="window.location.href='${p.id ? 'players.html?player=' + encodeURIComponent(p.id) + '&back=' + encodeURIComponent('standings.html?team=' + encodeURIComponent(teamName)) : 'players.html'}'">
+                    ${rosterSorted.map(p => `<tr style="cursor:pointer" onclick="window.__coblOpenRosterPlayer('${esc(p.id || '')}', '${esc(teamName)}')">
                       <td><span class="r-num">#${esc(p.number)}</span>${esc(p.name)}${p.rookie ? ' <small style="color:#eab308;font-weight:800">R</small>' : ''}</td>
                       <td>${p.gp}</td>
                       <td><b>${p.ppg.toFixed(1)}</b></td>
@@ -1194,6 +1194,29 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   };
 
   let _queuedTeamTimer = null;
+  
+  // Open player profile cleanly from Active Roster (returns to Teams or Standings on close — v1.0.82)
+  window.__coblOpenedFrom = (new URLSearchParams(window.location.search).get('from') === 'teams') ? 'teams.html' : 'standings.html';
+  window.__coblOpenRosterPlayer = function(playerId, teamName) {
+    if (!playerId) return;
+    const fromPage = window.__coblOpenedFrom || 'standings.html';
+    const backTarget = (fromPage === 'teams.html')
+      ? 'teams.html'
+      : ('standings.html?team=' + encodeURIComponent(teamName || ''));
+    if (window.self !== window.top) {
+      try {
+        window.parent.postMessage({
+          type: 'cobl:open-player-in-players',
+          player: String(playerId),
+          fromPage: fromPage,
+          fromTeam: String(teamName || '')
+        }, '*');
+        return;
+      } catch (err) {}
+    }
+    window.location.href = 'players.html?player=' + encodeURIComponent(playerId) + '&back=' + encodeURIComponent(backTarget);
+  };
+
   function openTeamFromParam(rawTeam, fromTeams, _attempt) {
     if (!rawTeam) return false;
     const tries = _attempt || 0;
@@ -1265,6 +1288,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
 
   window.addEventListener('message', (e) => {
     if (e.data && e.data.type === 'cobl:open-team' && e.data.team) {
+      window.__coblOpenedFrom = (e.data.from === 'teams') ? 'teams.html' : (e.data.from === 'standings' ? 'standings.html' : (window.__coblOpenedFrom || 'standings.html'));
       window.__coblReturnToTeams = Boolean(e.data.fromTeams);
       openTeamFromParam(e.data.team, e.data.fromTeams !== false);
     }

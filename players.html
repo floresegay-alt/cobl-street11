@@ -1258,14 +1258,33 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     }
   }
 
+  // Return helper for both standalone web and persistent app.html shell (v1.0.82)
+  function returnFromPlayerModal() {
+    const ret = window.__coblPlayerReturn;
+    if (ret && window.self !== window.top) {
+      window.__coblPlayerReturn = null;
+      document.getElementById('modal').classList.remove('show');
+      try {
+        window.parent.postMessage({
+          type: 'cobl:return-from-player',
+          page: ret.page || 'standings.html',
+          team: ret.team || ''
+        }, '*');
+        return true;
+      } catch (err) {}
+    }
+    if (isFromStandings || isFromTeams) {
+      window.location.href = backParam;
+      return true;
+    }
+    document.getElementById('modal').classList.remove('show');
+    return false;
+  }
+
   // Close (x) button returns to Standings / Teams when opened from there, else just closes modal
   if (btnClose) {
     btnClose.addEventListener('click', () => {
-      if (isFromStandings || isFromTeams) {
-        window.location.href = backParam;
-      } else {
-        document.getElementById('modal').classList.remove('show');
-      }
+      returnFromPlayerModal();
     });
   }
 
@@ -1567,6 +1586,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     const d = ev.data;
     if (!d || d.type !== 'cobl:open-player' || !d.player) return;
     const pid = String(d.player);
+    window.__coblPlayerReturn = { page: d.fromPage || 'standings.html', team: d.fromTeam || '' };
     let tries = 0;
     const tryOpen = () => {
       if (typeof showStats === 'function' && typeof players !== 'undefined' && players[pid]) {
