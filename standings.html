@@ -745,7 +745,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
         new URLSearchParams(window.location.search).get('from') === 'teams'
       );
       const _backBtnHTML = _showBackToTeams
-        ? `<button type="button" class="tm-back-btn" aria-label="Back to Teams" onclick="window.closeTeamModal ? window.closeTeamModal() : (location.href='teams.html')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Back to Teams</span></button>`
+        ? `<button type="button" class="tm-back-btn" aria-label="Back to Teams" onclick="window.goBackToTeams()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg><span>Back to Teams</span></button>`
         : '';
 
       document.getElementById('modalContent').innerHTML = `
@@ -867,7 +867,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
                 <table class="roster-tbl">
                   <thead><tr><th>Player</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>EFF</th></tr></thead>
                   <tbody>
-                    ${rosterSorted.map(p => `<tr style="cursor:pointer" onclick="window.__coblOpenRosterPlayer('${esc(p.id || '')}', '${esc(teamName)}')">
+                    ${rosterSorted.map(p => `<tr style="cursor:pointer" onclick="window.__coblOpenRosterPlayer('${esc(p.id || p.name || '')}', '${esc(teamName)}')">
                       <td><span class="r-num">#${esc(p.number)}</span>${esc(p.name)}${p.rookie ? ' <small style="color:#eab308;font-weight:800">R</small>' : ''}</td>
                       <td>${p.gp}</td>
                       <td><b>${p.ppg.toFixed(1)}</b></td>
@@ -1174,6 +1174,19 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
     }
   });
   window.__coblCloseEscBound = true;
+  window.goBackToTeams = function() {
+    document.getElementById('modal')?.classList.remove('show');
+    document.getElementById('modalContent')?.classList.remove('tb-narrow');
+    window.__coblReturnToTeams = false;
+    window.__coblOpenedFromTeams = false;
+    window.__coblForceReturnToTeams = false;
+    if (window.self !== window.top) {
+      window.parent.postMessage({ type: 'cobl:return-to-teams' }, '*');
+      window.parent.postMessage({ type: 'cobl:close-team-return' }, '*');
+    } else {
+      window.location.href = 'teams.html';
+    }
+  };
   window.closeTeamModal = function() {
     document.getElementById('modal').classList.remove('show');
     document.getElementById('modalContent')?.classList.remove('tb-narrow');
@@ -1199,7 +1212,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   window.__coblOpenedFrom = (new URLSearchParams(window.location.search).get('from') === 'teams') ? 'teams.html' : 'standings.html';
   window.__coblOpenRosterPlayer = function(playerId, teamName) {
     if (!playerId) return;
-    const fromPage = window.__coblOpenedFrom || 'standings.html';
+    const fromPage = (window.__coblOpenedFromTeams || window.__coblOpenedFrom === 'teams.html') ? 'teams.html' : 'standings.html';
     const backTarget = (fromPage === 'teams.html')
       ? 'teams.html'
       : ('standings.html?team=' + encodeURIComponent(teamName || ''));
