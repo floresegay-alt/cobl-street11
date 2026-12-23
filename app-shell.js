@@ -11,7 +11,7 @@
 
   const isEmbedShell = (() => {
     try {
-      return new URLSearchParams(location.search).get('embed') === '1' && window.self !== window.top;
+      return window.self !== window.top || new URLSearchParams(location.search).get('embed') === '1';
     } catch (_) {
       return false;
     }
@@ -20,15 +20,18 @@
     document.documentElement.classList.add('cobl-embedded');
     const embStyle = document.createElement('style');
     embStyle.textContent = `
+      html.cobl-embedded,
+      html.cobl-embedded body { color-scheme: dark !important; background-color: #070b1f !important; }
       html.cobl-embedded body { padding-top: 0px !important; padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
       html.cobl-embedded #coblScoreStrip,
       html.cobl-embedded #coblBottomTabs,
       html.cobl-embedded #coblFloatingInstall { display: none !important; }
-      @media (max-width: 900px) {
-        html.cobl-embedded nav { display: none !important; }
-        html.cobl-embedded body > .wrap,
-        html.cobl-embedded body > section.wrap { margin-top: 8px !important; padding-top: 10px !important; }
-      }
+      html.cobl-embedded nav,
+      html.cobl-embedded #coblScoreStrip,
+      html.cobl-embedded #coblBottomTabs,
+      html.cobl-embedded #coblFloatingInstall { display: none !important; }
+      html.cobl-embedded body > .wrap,
+      html.cobl-embedded body > section.wrap { margin-top: 8px !important; padding-top: 10px !important; }
     `;
     (document.head || document.documentElement).appendChild(embStyle);
 
@@ -54,7 +57,7 @@
         const u = new URL(href, location.href);
         if (u.origin !== location.origin) return;
         const file = (u.pathname.split('/').pop() || 'index.html').toLowerCase();
-        if (['', 'index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html', 'results.html', 'season.html', 'gallery.html', 'mvp.html', 'boxscore.html'].includes(file)) {
+        if (['', 'index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html', 'results.html', 'season.html', 'gallery.html', 'boxscore.html'].includes(file)) {
           e.preventDefault();
           window.parent.postMessage({ type: 'cobl-nav', file, href: u.href }, location.origin);
         }
@@ -83,7 +86,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.32';
+  const APP_VERSION = 'v1.0.76';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -385,12 +388,13 @@
       height: 56px !important;
       margin: 0 auto !important;
       z-index: 9990 !important;
-      background: rgba(30, 31, 34, 0.78) !important;
-      backdrop-filter: blur(18px) saturate(160%) !important;
-      -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
-      border: 1px solid rgba(255,255,255,0.18) !important;
+      background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(16,22,44,0.34) 55%, rgba(8,12,28,0.46) 100%) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid rgba(255,255,255,0.26) !important;
+      border-top-color: rgba(255,255,255,0.46) !important;
       border-radius: 999px !important;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.46), inset 0 1px 0 rgba(255,255,255,0.20) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), 0 8px 22px rgba(0,0,0,0.24) !important;
       padding: 5px 6px !important;
       gap: 4px !important;
       justify-content: space-between !important;
@@ -412,9 +416,9 @@
     }
     body.cobl-page-leaving #coblBottomTabs,
     body.cobl-page-entering #coblBottomTabs {
-      background: rgba(30, 31, 34, 0.90) !important;
-      backdrop-filter: blur(18px) saturate(160%) !important;
-      -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+      background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(16,22,44,0.42) 55%, rgba(8,12,28,0.54) 100%) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
       transition: none !important;
     }
     #coblBottomTabs.cobl-nav-hidden {
@@ -907,7 +911,6 @@
     'standings.html': 4,
     'season.html': 5,
     'gallery.html': 6,
-    'mvp.html': 7,
     'boxscore.html': 8
   };
 
@@ -1163,7 +1166,7 @@
       '11': { bg: '#0f766e', fg: '#fff' }
     };
     const ACTUAL_TEAM_NAMES = {
-      '1': 'Green',
+      '1': 'Green Hoopers',
       '2': 'Pareng Bay',
       '3': 'White Kingsmen',
       '4': 'Blue Lions',
@@ -1416,4 +1419,154 @@
     initScoreboardStrip();
   }
 
+})();
+
+/* Centralized Teams Dropdown (single source of truth across all 8 pages — v1.0.59) */
+(function initSharedTeamsDropdown(){
+  function fill(){
+    const dd = document.getElementById('teamsDropdownCard');
+    if (!dd || dd.dataset.filled) return;
+    dd.dataset.filled = '1';
+    const TEAMS = [
+      [1,'Team 1 - Green Hoopers','#22c55e','#fff'],
+      [2,'Team 2 - Pareng Bay','#111111','#fff'],
+      [3,'Team 3 - White Kingsmen','#ffffff','#0b1330'],
+      [4,'Team 4 - Blue Lions','#1b3fd8','#fff'],
+      [5,'Team 5 - Orange Street','#f97316','#fff'],
+      [6,'Team 6 - Red','#ef4444','#fff'],
+      [7,'Team 7 - Team Aurum','#eab308','#0b1330'],
+      [8,'Team 8 - Gray','#9ca3af','#fff'],
+      [9,'Team 9 - Kumpadres','#14b8a6','#fff'],
+      [10,'Team 10 - SEASL - Purple','#a855f7','#fff'],
+      [11,'Team 11 - Maroon','#800000','#fff']
+    ];
+    dd.innerHTML = TEAMS.map(([id,name,bg,fg]) =>
+      `<a class="nav-dd-item" href="standings.html?team=${encodeURIComponent(name)}">` +
+        `<img src="img/teams/team-${id}.jpg" alt="" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">` +
+        `<span class="nav-dd-badge" style="display:none;background:${bg};color:${fg};${bg==='#ffffff'?'border:1px solid #cbd5e1':''}">T${id}</span>` +
+        `<span>${String(name||'').replace(/^Team\s+\d+\s*[-–—]\s*/i,'').trim()}</span>` +
+      `</a>`
+    ).join('');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fill);
+  else fill();
+})();
+
+/* Forward team card clicks inside app.html straight to Standings Team Card modal (v1.0.59) */
+(function initTeamCardLinkBridge(){
+  if (window.self === window.top) return;
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[data-team-tile]');
+    if (!a) return;
+    const href = a.getAttribute('href') || '';
+    const m = href.match(/[?&]team=([^&]+)/);
+    if (!m) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const team = decodeURIComponent(m[1]);
+    window.parent.postMessage({ type: 'cobl:open-team-in-standings', team, fromTeams: true }, '*');
+  }, true);
+})();
+
+/* ===== OPTION D: SMOKED DARK GLASS THEME — ZERO-LAG GPU OPTIMIZED (v1.0.76) ===== */
+(function initUniversalWaterGlassV60(){
+  const STYLE_ID = 'cobl-universal-water-glass-v60';
+  function inject(){
+    document.querySelectorAll('style[id^="cobl-universal-"]').forEach(el => {
+      if (el.id !== STYLE_ID) el.remove();
+    });
+    if (document.getElementById(STYLE_ID)) return;
+    const css = `
+      /* Keep page wrappers & inner rows transparent so HD backgrounds shine through */
+      .wrap, main, .page-wrap, tbody, tr, td, .pcard .body, .pcard .meta, .pcard-body,
+      .tm-body, .tb-modal-body, .prof-body, .prof-kpis-strip, .prof-matches-body {
+        background: transparent !important;
+      }
+
+      /* Option D: Smoked Dark Glass matching Bottom Nav Pill (rgba(30,31,34,0.80), zero GPU blur lag) */
+      .pcard, .card, .tcard, .team-card, .team-tile, .mcard, .acard,
+      .impact-card, .cmp-panel, .panel, .mcell-card, .week-group, .cal-day,
+      .board, .bp-card, .note, .empty, .dcard, .h2h-box, .top3-row,
+      .table-wrap, .sec-card, .news-card, .gal-pre-card, .game-card,
+      .recap-card, .standings-wrap, .modal-card, .prof-head, .tiebreaker-box, #tiebreakers, #coblBottomTabs {
+        background: rgba(30,31,34,0.80) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: 1px solid rgba(255,255,255,0.20) !important;
+        border-top-color: rgba(255,255,255,0.32) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 8px 22px rgba(0,0,0,0.34) !important;
+        color: #f8fbff !important;
+      }
+
+      /* Leader Hero Cards (gold MVP & blue Rookie tint, zero blur) */
+      .leader-card {
+        background: linear-gradient(145deg, rgba(255,214,10,0.16) 0%, rgba(30,31,34,0.84) 55%, rgba(20,21,24,0.90) 100%) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: 1px solid rgba(255,214,10,0.48) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.30), 0 10px 24px rgba(0,0,0,0.26) !important;
+      }
+      .leader-card.rookie {
+        background: linear-gradient(145deg, rgba(96,165,250,0.22) 0%, rgba(16,28,72,0.58) 55%, rgba(6,12,32,0.68) 100%) !important;
+        border-color: rgba(96,165,250,0.50) !important;
+      }
+
+      /* Zero-Lag Smoked Glass search bars, inputs & pills */
+      input[type="search"], input[type="text"], select, .search-input, .prof-filter-select {
+        background: rgba(30,31,34,0.78) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: 1px solid rgba(255,255,255,0.24) !important;
+        border-top-color: rgba(255,255,255,0.42) !important;
+        color: #ffffff !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.22) !important;
+      }
+      input::placeholder { color: rgba(230,238,255,0.74) !important; }
+
+      .filter-btn, .tab-btn, .dtab, .spill, .cal-pill, .league-pill, .bp-chip, .kpi-box, .prof-kpi, .lstat, .bp-player-row {
+        background: rgba(30,31,34,0.78) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: 1px solid rgba(255,255,255,0.22) !important;
+        border-top-color: rgba(255,255,255,0.38) !important;
+        color: #f8fbff !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.22) !important;
+      }
+      .filter-btn.active, .tab-btn.active, .dtab.active, .spill.active {
+        background: linear-gradient(145deg, rgba(27,63,216,0.74), rgba(37,99,235,0.60)) !important;
+        border-color: rgba(255,255,255,0.48) !important;
+        color: #fff !important;
+      }
+      .table-wrap thead th, .brow.hd {
+        background: rgba(255,255,255,0.10) !important;
+        color: #ffd60a !important;
+      }
+      .table-wrap tbody tr:hover, .brow:not(.hd):hover {
+        background: rgba(255,255,255,0.09) !important;
+      }
+      .pcard *, .card *, .tcard *, .team-tile *, .panel *, .board *, .bp-card *, .mcard *, .table-wrap th, .table-wrap td, .tiebreaker-box * {
+        text-shadow: 0 1px 4px rgba(0,0,0,0.58);
+      }
+      .pcard .pos, .pcard .team, .pcard small, .team-rec, .bp-pteam, .pl-tm {
+        color: rgba(235,242,255,0.88) !important;
+      }
+
+      /* Bigger, clearer team names across all pages (v1.0.73) */
+      .team-label { font-size: 15.5px !important; font-weight: 800 !important; line-height: 1.22 !important; }
+      .team-name { font-size: 16px !important; font-weight: 800 !important; line-height: 1.22 !important; }
+      .b-team-name { font-size: 25px !important; }
+      .pcard .team, .pl-tm, .bp-pteam { font-size: 13px !important; }
+      @media (max-width: 700px) {
+        .team-label { font-size: 14.5px !important; }
+        .team-name { font-size: 15px !important; }
+        .b-team-name { font-size: 20px !important; }
+      }
+    `;
+    const style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = css;
+    (document.head || document.documentElement).appendChild(style);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
+  else inject();
 })();
