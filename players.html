@@ -456,6 +456,64 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   color: #ffffff !important;
   box-shadow: 0 4px 14px rgba(37,99,235,0.55) !important;
 }
+
+/* ===== EXACT OPTION C - LOCK & PENCIL PILL (v1.0.90) ===== */
+#playerAuthBar.cobl-pill-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 2px !important;
+  padding: 5px 6px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(16,22,44,0.34) 55%, rgba(8,12,28,0.44) 100%) !important;
+  backdrop-filter: blur(18px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(175%) !important;
+  border: 1px solid rgba(255,255,255,0.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), 0 10px 26px rgba(0,0,0,0.32) !important;
+  width: 100% !important;
+  overflow: hidden !important;
+}
+#playerAuthBar .cpb-btn,
+#playerAuthBar button,
+#playerAuthBar a {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  padding: 7px 2px !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: rgba(244,247,255,0.92) !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  width: auto !important;
+  height: auto !important;
+}
+#playerAuthBar .cpb-btn.active {
+  background: linear-gradient(145deg, #2563eb, #1d4ed8) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(37,99,235,0.48) !important;
+}
+#playerAuthBar .cpb-ico {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+}
+#playerAuthBar .cpb-lbl {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.01em !important;
+  white-space: nowrap !important;
+}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#06116b">
@@ -1943,11 +2001,13 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       const t = (el.textContent || '').trim().toLowerCase();
       let key = '', lbl = '';
       if (t.includes('draft') || t.includes('register')) { key = 'draft'; lbl = 'Draft'; }
-      else if (t.includes('profile') || t.includes('sign in') || t.includes('edit')) { key = 'profile'; lbl = 'Profile'; }
+      else if (t.includes('profile') || t.includes('sign in') || t.includes('edit')) { key = 'profile'; lbl = 'Edit'; }
       else if (t.includes('admin') || t.includes('approval')) { key = 'admin'; lbl = 'Admin'; }
       else if (t.includes('csv') || t.includes('download')) { key = 'csv'; lbl = 'CSV'; }
       if (!key) return;
       el.dataset.cpbDone = '1';
+      el.removeAttribute('style');
+      el.className = 'cpb-btn';
       el.setAttribute('aria-label', el.textContent.trim());
       el.innerHTML = `<span class="cpb-ico">${ICONS[key]}</span><span class="cpb-lbl">${lbl}</span>`;
     });
