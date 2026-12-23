@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>COBL × Street 11 Basketball</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#070b1f">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a1f8f">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -32,7 +31,6 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    color-scheme: dark;
     background: var(--bg);
     font-family: Poppins, system-ui, -apple-system, sans-serif;
   }
@@ -235,11 +233,11 @@
     touch-action: manipulation;
   }
   #coblMoreBtn {
-    background: rgba(30,31,34,0.82) !important;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border: 1px solid rgba(255,255,255,0.30) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.26);
+    background: linear-gradient(145deg, rgba(255,255,255,0.20), rgba(255,255,255,0.08)) !important;
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.34) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.36);
   }
   #coblMoreMenu a {
     border-radius: 11px;
@@ -251,13 +249,13 @@
     top: calc(100% + 6px);
     right: 0;
     min-width: 182px;
-    background: rgba(22,24,29,0.94);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border: 1px solid rgba(255,255,255,0.24);
-    border-top-color: rgba(255,255,255,0.42);
+    background: linear-gradient(155deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.10) 55%, rgba(12,20,44,0.24) 100%);
+    backdrop-filter: blur(22px) saturate(190%);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    border: 1px solid rgba(255,255,255,0.34);
+    border-top-color: rgba(255,255,255,0.58);
     border-radius: 16px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 16px 38px rgba(0,0,0,0.52);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.40), 0 16px 38px rgba(0,0,0,0.42);
     padding: 6px;
     display: none;
     flex-direction: column;
@@ -303,21 +301,13 @@
     border-color: #ffd60a;
   }
   #coblMorePane iframe {
-    position: relative;
-    z-index: 2;
     width: 100%;
     flex: 1 1 auto;
     min-height: 0;
     height: 100%;
     border: 0;
     display: block;
-    background: #070b1f;
-    color-scheme: dark;
-    opacity: 0;
-    transition: opacity 0.14s ease-out;
-  }
-  #coblMorePane iframe.is-ready {
-    opacity: 1;
+    background: var(--bg);
   }
   #coblMoreMenu a {
     display: flex;
@@ -338,7 +328,7 @@
     #coblSlimAppBar { display: none; }
   }
 
-  /* 2. Instant Zero-Lag Stacked Viewport (No 500% Track, No White Flash) */
+  /* 2. Facebook-Style Side-by-Side Sliding Viewport */
   #coblViewport {
     position: relative;
     flex: 1 1 auto;
@@ -348,68 +338,26 @@
     background: var(--bg);
   }
   #coblTrack {
-    position: relative;
-    width: 100%;
+    display: flex;
+    width: 500%;
     height: 100%;
-    background: var(--bg);
+    transform: translate3d(0%, 0, 0);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
   }
   .cobl-pane {
-    position: absolute;
-    inset: 0;
-    width: 100%;
+    position: relative;
+    width: 20%;
     height: 100%;
+    flex: 0 0 20%;
     background: var(--bg);
-    visibility: hidden;
-    opacity: 0;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .cobl-pane.active {
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
-    z-index: 2;
-  }
-  .cobl-pane::after,
-  #coblMorePane.loading::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 28px;
-    height: 28px;
-    margin: -14px 0 0 -14px;
-    border: 2.5px solid rgba(255,255,255,0.16);
-    border-top-color: var(--yellow);
-    border-radius: 50%;
-    animation: cobl-spin 0.65s linear infinite;
-    pointer-events: none;
-    z-index: 1;
-    opacity: 1;
-    transition: opacity 0.12s ease;
-  }
-  .cobl-pane.is-loaded::after {
-    opacity: 0;
-    animation: none;
-    display: none;
-  }
-  @keyframes cobl-spin {
-    to { transform: rotate(360deg); }
   }
   .cobl-pane iframe {
-    position: relative;
-    z-index: 2;
     width: 100%;
     height: 100%;
     border: 0;
     display: block;
-    background: #070b1f;
-    color-scheme: dark;
-    opacity: 0;
-    transition: opacity 0.14s ease-out;
-  }
-  .cobl-pane iframe.is-ready {
-    opacity: 1;
+    background: transparent;
   }
 
   /* 3. Persistent Waterlike Glass Bottom Navigation Pill (Zero Flicker, Smooth Scroll Auto-Hide) */
@@ -549,7 +497,7 @@
   <!-- Sliding Viewport Holding Real COBL Pages -->
   <div id="coblViewport">
     <div id="coblTrack">
-      <div class="cobl-pane active"><iframe id="pane-0" title="Home" data-src="index.html?embed=1"></iframe></div>
+      <div class="cobl-pane"><iframe id="pane-0" title="Home" data-src="index.html?embed=1"></iframe></div>
       <div class="cobl-pane"><iframe id="pane-1" title="Schedule" data-src="schedule.html?embed=1"></iframe></div>
       <div class="cobl-pane"><iframe id="pane-2" title="Players" data-src="players.html?embed=1"></iframe></div>
       <div class="cobl-pane"><iframe id="pane-3" title="Teams" data-src="teams.html?embed=1"></iframe></div>
@@ -596,14 +544,14 @@
         </span>
         <input type="checkbox" id="coblNotifToggle" style="width:18px;height:18px;accent-color:#facc15;">
       </label>
-      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; <span id="coblFooterVer">v1.0.77</span> &middot; Persistent Shell</div>
+      <div style="font-size:11px;color:#94a3b8;text-align:center;">COBL × Street 11 Basketball &middot; <span id="coblFooterVer">v1.0.66</span> &middot; Persistent Shell</div>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const APP_VERSION = 'v1.0.77';
+  const APP_VERSION = 'v1.0.66';
   const _fv = document.getElementById('coblFooterVer'); if (_fv) _fv.textContent = APP_VERSION;
   const LS_NOTIF_KEY = 'cobl_alerts_enabled';
   const TAB_FILES = ['index.html', 'schedule.html', 'players.html', 'teams.html', 'standings.html'];
@@ -693,16 +641,6 @@
           morePane.appendChild(activeFrame);
         }
         activeFrame.dataset.moreKey = cleanFile;
-        activeFrame.classList.remove('is-ready');
-        const markMoreReady = () => {
-          activeFrame.classList.add('is-ready');
-          if (morePane) morePane.classList.remove('loading');
-        };
-        activeFrame.addEventListener('load', () => {
-          requestAnimationFrame(markMoreReady);
-        }, { once: true });
-        setTimeout(markMoreReady, 2200);
-        if (morePane) morePane.classList.add('loading');
         activeFrame.setAttribute('src', targetUrl);
         pool[cleanFile] = activeFrame;
       } else if (targetUrl.includes('#') && activeFrame.getAttribute('src') !== targetUrl) {
@@ -711,9 +649,6 @@
       morePane.querySelectorAll('iframe').forEach((fr) => {
         fr.style.display = (fr === activeFrame) ? 'block' : 'none';
       });
-      if (morePane && activeFrame.classList.contains('is-ready')) {
-        morePane.classList.remove('loading');
-      }
     }
     activeMore = cleanFile;
     lastMoreScroll = 0;
@@ -810,30 +745,12 @@
   let activeIdx = 0;
   let keepVisibleUntil = Date.now() + 1800;
 
-  function markPaneReady(iframe) {
-    if (!iframe) return;
-    iframe.classList.add('is-ready');
-    if (iframe.parentElement) iframe.parentElement.classList.add('is-loaded');
-  }
-
   function ensureLoaded(idx) {
     const iframe = panes[idx];
     if (!iframe) return;
     const ds = iframe.getAttribute('data-src');
     if (ds && !iframe.getAttribute('src')) {
-      iframe.classList.remove('is-ready');
-      if (iframe.parentElement) iframe.parentElement.classList.remove('is-loaded');
-      iframe.addEventListener('load', () => {
-        requestAnimationFrame(() => markPaneReady(iframe));
-      }, { once: true });
-      setTimeout(() => markPaneReady(iframe), 2200);
       iframe.setAttribute('src', ds);
-    } else if (iframe.getAttribute('src') && !iframe.classList.contains('is-ready')) {
-      try {
-        if (iframe.contentDocument && iframe.contentDocument.readyState === 'complete') {
-          markPaneReady(iframe);
-        }
-      } catch (_) {}
     }
   }
 
@@ -848,11 +765,7 @@
     closeMorePane();
     ensureLoaded(idx);
     activeIdx = idx;
-    panes.forEach((fr, i) => {
-      if (fr && fr.parentElement) {
-        fr.parentElement.classList.toggle('active', i === idx);
-      }
-    });
+    track.style.transform = `translate3d(-${idx * 20}%, 0, 0)`;
     tabBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.tab) === idx));
     if (slimTitleEl && TAB_TITLES[idx]) slimTitleEl.textContent = TAB_TITLES[idx];
     closeMoreMenu();
@@ -965,7 +878,7 @@
     '11': { bg: '#0f766e', fg: '#fff' }
   };
   const ACTUAL_TEAM_NAMES = {
-    '1': 'Green Hoopers', '2': 'Pareng Bay', '3': 'White Kingsmen', '4': 'Blue Lions',
+    '1': 'Green', '2': 'Pareng Bay', '3': 'White Kingsmen', '4': 'Blue Lions',
     '5': 'Orange Street', '6': 'Red Rebels', '7': 'Team Aurum', '8': 'Greyhounds',
     '9': 'Kumpadres', '10': 'SAESL', '11': 'The Champs'
   };
@@ -1160,31 +1073,6 @@
   window.addEventListener('message', (ev) => {
     const d = ev.data;
     if (!d) return;
-    let _pendingPlayerReq = null, _playerOpenTimers = [];
-
-    if (d.type === 'cobl:player-opened') {
-      _pendingPlayerReq = null;
-      _playerOpenTimers.forEach(clearTimeout);
-      _playerOpenTimers = [];
-      return;
-    }
-    if (d.type === 'cobl:open-player-in-players' && d.player) {
-      _playerOpenTimers.forEach(clearTimeout);
-      _playerOpenTimers = [];
-      _pendingPlayerReq = d.player;
-      if (typeof switchTab === 'function') switchTab(2, true);
-      else if (typeof goToTab === 'function') goToTab(2);
-      const sendP = () => {
-        if (!_pendingPlayerReq) return;
-        const p2 = document.getElementById('pane-2');
-        if (p2 && p2.contentWindow) {
-          p2.contentWindow.postMessage({ type: 'cobl:open-player', player: _pendingPlayerReq }, '*');
-        }
-      };
-      [60, 220, 500, 900, 1400, 2100].forEach(ms => _playerOpenTimers.push(setTimeout(sendP, ms)));
-      return;
-    }
-
     if (d.type === 'cobl:team-opened') {
       _teamOpenDone = true;
       _pendingTeamReq = null;

@@ -5,7 +5,7 @@
  *     Network-first so online users get fresh stats immediately and offline users
  *     still see the last cached report, standings, and schedule.
  */
-const CACHE_VERSION = 'cobl-s11-v1.0.77';
+const CACHE_VERSION = 'cobl-s11-v1.0.66';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
 const IMG_CACHE = 'cobl-s11-img-v8';
@@ -23,9 +23,8 @@ const SHELL_ASSETS = [
   './gallery.html',
   './boxscore.html',
   './manifest.webmanifest',
-  './css/theme.css',
   './js/live-config.js',
-  './js/app-shell.js?v=77',
+  './js/app-shell.js?v=59',
   './js/tracker.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -81,7 +80,7 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   // Network-first for app.html and app-shell.js so UI updates show on the very first open (v1.0.57)
-  if (req.method === 'GET' && /(\.html|\/js\/app-shell\.js|\/css\/theme\.css)$/.test(new URL(req.url).pathname)) {
+  if (req.method === 'GET' && /\/(app\.html|js\/app-shell\.js)$/.test(new URL(req.url).pathname)) {
     event.respondWith(
       fetch(req, { cache: 'no-store' })
         .then((res) => {
