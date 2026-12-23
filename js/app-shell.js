@@ -1175,7 +1175,7 @@
       '7': 'Team Aurum',
       '8': 'Greyhounds',
       '9': 'Kumpadres',
-      '10': 'SAESL',
+      '10': 'Aero Bulls',
       '11': 'The Champs'
     };
 
@@ -1199,7 +1199,7 @@
       return '';
     };
     const shortTeamName = (raw, explicitNum) => {
-      let name = String(raw || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'SAESL').trim();
+      let name = String(raw || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'Aero Bulls').trim();
       const cfg = window.__coblSiteConfig;
       if (cfg && cfg.teamNames) {
         const mapped = cfg.teamNames[raw] || cfg.teamNames[name];
@@ -1437,7 +1437,7 @@
       [7,'Team 7 - Team Aurum','#eab308','#0b1330'],
       [8,'Team 8 - Gray','#9ca3af','#fff'],
       [9,'Team 9 - Kumpadres','#14b8a6','#fff'],
-      [10,'Team 10 - SEASL - Purple','#a855f7','#fff'],
+      [10,'Team 10 - Aero Bulls - Purple','#a855f7','#fff'],
       [11,'Team 11 - Maroon','#800000','#fff']
     ];
     dd.innerHTML = TEAMS.map(([id,name,bg,fg]) =>
