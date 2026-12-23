@@ -1505,7 +1505,7 @@
       .impact-card, .cmp-panel, .panel, .mcell-card, .week-group, .cal-day,
       .board, .bp-card, .note, .empty, .dcard, .h2h-box, .top3-row,
       .table-wrap, .sec-card, .news-card, .gal-pre-card, .game-card,
-      .recap-card, .standings-wrap, .modal-card, .prof-head, .tiebreaker-box, #tiebreakers, #coblBottomTabs {
+      .recap-card, .standings-wrap, .modal-card, .prof-head, .tiebreaker-box, #tiebreakers {
         background: rgba(30,31,34,0.80) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
