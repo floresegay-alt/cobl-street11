@@ -464,7 +464,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     bodyEl.innerHTML = `<table class="lr-tbl">
       <thead><tr><th>Player</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>EFF</th></tr></thead>
       <tbody>${list.map(p => {
-        const href = 'players.html?player=' + encodeURIComponent(p.id || p.name || '') + '&back=teams.html';
+        const href = 'players.html?player=' + encodeURIComponent(p.id || '') + '&name=' + encodeURIComponent(p.name || '') + '&team=' + encodeURIComponent(teamStr) + '&num=' + encodeURIComponent(p.number ?? '') + '&back=teams.html';
         return `<tr style="cursor:pointer" onclick="location.href='${href}'">
           <td>
             <a class="lr-plink" href="${href}" onclick="event.stopPropagation()">
@@ -770,6 +770,65 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       }
     });
 
+    // Build Team Stats (all games) + Top Players card inside Team modal (v1.0.67)
+    try {
+      const tNumC = teamNumOf(teamStr);
+      const tGames = (Array.isArray(games) ? games : []).filter(g => {
+        const ht = String(g.homeTeam || '').toLowerCase();
+        const at = String(g.awayTeam || '').toLowerCase();
+        const want = String(teamStr || '').toLowerCase();
+        return ht === want || at === want || (tNumC && ((ht.match(/team\s*(\d+)/i)||[])[1] === tNumC || (at.match(/team\s*(\d+)/i)||[])[1] === tNumC));
+      });
+      let gp = tGames.length, ptsFor = 0, ptsAg = 0, totReb = 0, totAst = 0, totStl = 0, totBlk = 0, totEff = 0, wins = 0, losses = 0;
+      for (const g of tGames) {
+        const isHome = (String(g.homeTeam||'').toLowerCase().includes(tNumC ? 'team '+tNumC : String(teamStr||'').toLowerCase()));
+        const hs = Number(g.homeScore ?? g.scoreHome ?? 0), as = Number(g.awayScore ?? g.scoreAway ?? 0);
+        if (hs || as) {
+          ptsFor += isHome ? hs : as;
+          ptsAg  += isHome ? as : hs;
+          if ((isHome && hs > as) || (!isHome && as > hs)) wins++;
+          else if (hs !== as) losses++;
+        }
+        const rows = Array.isArray(g.rows) ? g.rows : [];
+        rows.forEach(r => {
+          const rT = String(r.team || '').toLowerCase();
+          if (tNumC && ((rT.match(/team\s*(\d+)/i)||[])[1] === tNumC || rT === String(teamStr||'').toLowerCase())) {
+            totReb += +r.reb || 0; totAst += +r.ast || 0; totStl += +r.stl || 0; totBlk += +r.blk || 0; totEff += +r.eff || 0;
+          }
+        });
+      }
+      const f1t = n => (gp ? (n / gp).toFixed(1) : '0.0');
+      const ranked = enriched.slice().sort((a, b) => (b.s.eff - a.s.eff) || (b.s.ppg - a.s.ppg));
+      const top3 = ranked.slice(0, 3);
+      const topScorer = enriched.slice().sort((a, b) => b.s.ppg - a.s.ppg)[0];
+      const topReb    = enriched.slice().sort((a, b) => b.s.rpg - a.s.rpg)[0];
+      const topAst    = enriched.slice().sort((a, b) => b.s.apg - a.s.apg)[0];
+      let tsHtml = '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:14px;padding:12px;margin-bottom:14px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+          '<span style="font-family:Anton,Impact,sans-serif;font-size:15px;letter-spacing:.04em;color:#ffd60a;text-transform:uppercase">Team Stats (All Games)</span>' +
+          '<span style="font-size:11px;font-weight:700;color:#cbd5e1">' + gp + ' GP · ' + wins + 'W-' + losses + 'L</span>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-bottom:10px">' +
+          '<div class="pp-k"><b>' + f1t(ptsFor) + '</b><span>PTS/G</span></div>' +
+          '<div class="pp-k"><b>' + f1t(ptsAg) + '</b><span>OPP/G</span></div>' +
+          '<div class="pp-k"><b>' + f1t(totReb) + '</b><span>REB/G</span></div>' +
+          '<div class="pp-k"><b>' + f1t(totAst) + '</b><span>AST/G</span></div>' +
+          '<div class="pp-k"><b>' + f1t(totStl) + '</b><span>STL/G</span></div>' +
+          '<div class="pp-k"><b>' + f1t(totBlk) + '</b><span>BLK/G</span></div>' +
+          '<div class="pp-k"><b>' + f1t(totEff) + '</b><span>EFF/G</span></div>' +
+          '<div class="pp-k"><b>' + (gp ? ((ptsFor - ptsAg)/gp > 0 ? '+' : '') + ((ptsFor - ptsAg)/gp).toFixed(1) : '0.0') + '</b><span>DIFF</span></div>' +
+        '</div>' +
+        '<div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffd60a;margin-bottom:6px">Top Players</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px;text-align:center">' +
+          (topScorer ? '<div class="pp-k" style="padding:6px 4px"><b style="font-size:11px;color:#fff">' + esc(topScorer.p.name.split(' ').slice(-1)[0]) + '</b><span>PPG: ' + Number(topScorer.s.ppg||0).toFixed(1) + '</span></div>' : '') +
+          (topReb ? '<div class="pp-k" style="padding:6px 4px"><b style="font-size:11px;color:#fff">' + esc(topReb.p.name.split(' ').slice(-1)[0]) + '</b><span>RPG: ' + Number(topReb.s.rpg||0).toFixed(1) + '</span></div>' : '') +
+          (topAst ? '<div class="pp-k" style="padding:6px 4px"><b style="font-size:11px;color:#fff">' + esc(topAst.p.name.split(' ').slice(-1)[0]) + '</b><span>APG: ' + Number(topAst.s.apg||0).toFixed(1) + '</span></div>' : '') +
+        '</div>' +
+        (top3.length ? '<div style="font-size:11px;color:#cbd5e1">' + top3.map((x, idx) => '#' + (idx+1) + ' <b style="color:#fff">' + esc(x.p.name) + '</b> (' + Number(x.s.eff||0).toFixed(1) + ' EFF)').join(' · ') + '</div>' : '') +
+      '</div>';
+      bodyEl.insertAdjacentHTML('afterbegin', tsHtml);
+    } catch (err) { /* ignore team stats render error */ }
+
     bodyEl.querySelectorAll('.tr-row').forEach(row => {
       row.addEventListener('click', () => {
         const { p, s } = enriched[parseInt(row.dataset.pidx, 10)];
@@ -782,7 +841,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     const tNum = teamNumOf(teamStr);
     const f1 = n => Number(n || 0).toFixed(1);
     const photoSrc = p.photo || (tNum && p.number ? ('img/players/' + tNum + '-' + p.number + '.jpg') : '');
-    const fullHref = 'players.html?player=' + encodeURIComponent(p.id || '') + '&back=teams.html';
+    const fullHref = 'players.html?player=' + encodeURIComponent(p.id || '') + '&name=' + encodeURIComponent(p.name || '') + '&team=' + encodeURIComponent(teamStr) + '&num=' + encodeURIComponent(p.number ?? '') + '&back=teams.html';
 
     let html = '<button type="button" class="pp-back" id="ppBackBtn">← Back to ' + esc(dispTeam(teamStr)) + '</button>' +
       '<div class="pp-hero">' +

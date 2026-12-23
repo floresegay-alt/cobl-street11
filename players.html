@@ -1579,7 +1579,24 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
   });
 
   const playerParam = urlParams.get('player');
-  if (playerParam && players[playerParam]) showStats(playerParam);
+  const nameParam = (urlParams.get('name') || '').trim().toLowerCase();
+  const numParam = (urlParams.get('num') || '').trim().replace(/^0+(?=\d)/, '');
+  const tParamRaw = (urlParams.get('team') || '').trim().toLowerCase();
+  const tParamNum = (tParamRaw.match(/\d+/) || [''])[0];
+  let matchedPid = (playerParam && players[playerParam]) ? playerParam : '';
+  if (!matchedPid && (nameParam || numParam || playerParam)) {
+    const pLow = (playerParam || '').trim().toLowerCase();
+    for (const [pid, obj] of Object.entries(players || {})) {
+      if (!obj) continue;
+      const oName = String(obj.name || '').trim().toLowerCase();
+      const oNum = String(obj.number ?? '').trim().replace(/^0+(?=\d)/, '');
+      const oTNum = (String(obj.team || '').match(/\d+/) || [''])[0];
+      if (pLow && (pid.toLowerCase() === pLow || oName === pLow)) { matchedPid = pid; break; }
+      if (nameParam && oName === nameParam && (!tParamNum || oTNum === tParamNum)) { matchedPid = pid; break; }
+      if (tParamNum && numParam && oTNum === tParamNum && oNum === numParam) { matchedPid = pid; break; }
+    }
+  }
+  if (matchedPid && players[matchedPid]) showStats(matchedPid);
 
   // Open Player Card modal when forwarded from Team Card inside app.html (v1.0.67)
   window.addEventListener('message', (ev) => {
