@@ -523,7 +523,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 </script>
 
 <style>
-/* ===== LIVE TEAM ROSTER & PLAYER POTG MODAL (v1.0.86) ===== */
+/* ===== LIVE TEAM ROSTER & PLAYER POTG MODAL (v1.0.87) ===== */
 #trModal{
   display:none;position:fixed;inset:0;z-index:10090;
   background:rgba(5,9,26,0.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
@@ -613,7 +613,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     <div class="tr-head">
       <div>
         <h3 id="trTitle">Team Roster</h3>
-        <div class="tr-sub" id="trSub">Live roster · Tap any player for stats &amp; Best Player history</div>
+        <div class="tr-sub" id="trSub">Live roster · Tap any player for stats &amp; Best Performances &amp; Accolades</div>
       </div>
       <button type="button" class="tr-close" id="trCloseBtn" aria-label="Close">✕</button>
     </div>
@@ -624,7 +624,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 </div>
 
 <script>
-/* Live Team Roster + Clickable Player Stats, Games Played & POTG History (v1.0.86) */
+/* Live Team Roster + Clickable Player Stats, Games Played & POTG History (v1.0.87) */
 (function initLiveTeamRosterModal(){
   const modal = document.getElementById('trModal');
   const titleEl = document.getElementById('trTitle');
@@ -727,7 +727,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       .sort((a,b) => (parseInt(a.number||999,10) - parseInt(b.number||999,10)));
 
     titleEl.textContent = dispTeam(teamStr);
-    subEl.textContent = list.length + ' player' + (list.length===1?'':'s') + ' · Tap any player for stats & Best Player history';
+    subEl.textContent = list.length + ' player' + (list.length===1?'':'s') + ' · Tap any player for stats & Best Performances &amp; Accolades';
 
     if (!list.length) {
       bodyEl.innerHTML = '<div class="tr-empty">No roster entries found for this team yet.</div>';
@@ -739,7 +739,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 
     let html = '<div class="tr-tabs">' +
       '<button type="button" class="tr-tab active" data-tr-tab="roster">Live Roster</button>' +
-      '<button type="button" class="tr-tab" data-tr-tab="card">Team Stats</button>' +
+      
     '</div>' +
     '<div class="tr-table-wrap"><table class="tr-tbl"><thead><tr>' +
       '<th>Player</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th>' +
