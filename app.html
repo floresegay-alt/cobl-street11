@@ -1172,16 +1172,45 @@
       _playerOpenTimers.forEach(clearTimeout);
       _playerOpenTimers = [];
       _pendingPlayerReq = d.player;
+      const _retPage = d.fromPage || 'standings.html';
+      const _retTeam = d.fromTeam || '';
       if (typeof switchTab === 'function') switchTab(2, true);
       else if (typeof goToTab === 'function') goToTab(2);
       const sendP = () => {
         if (!_pendingPlayerReq) return;
         const p2 = document.getElementById('pane-2');
         if (p2 && p2.contentWindow) {
-          p2.contentWindow.postMessage({ type: 'cobl:open-player', player: _pendingPlayerReq }, '*');
+          p2.contentWindow.postMessage({
+            type: 'cobl:open-player',
+            player: _pendingPlayerReq,
+            fromPage: _retPage,
+            fromTeam: _retTeam
+          }, '*');
         }
       };
       [60, 220, 500, 900, 1400, 2100].forEach(ms => _playerOpenTimers.push(setTimeout(sendP, ms)));
+      return;
+    }
+    if (d.type === 'cobl:return-from-player') {
+      _playerOpenTimers.forEach(clearTimeout);
+      _playerOpenTimers = [];
+      _pendingPlayerReq = null;
+      const pg = String(d.page || 'standings.html').toLowerCase();
+      if (pg.includes('teams.html')) {
+        if (typeof switchTab === 'function') switchTab(3, false);
+        else if (typeof goToTab === 'function') goToTab(3);
+      } else if (pg.includes('standings.html')) {
+        if (typeof switchTab === 'function') switchTab(4, false);
+        else if (typeof goToTab === 'function') goToTab(4);
+        if (d.team) {
+          setTimeout(() => {
+            const p4 = document.getElementById('pane-4');
+            if (p4 && p4.contentWindow) {
+              p4.contentWindow.postMessage({ type: 'cobl:open-team', team: d.team, fromTeams: false }, '*');
+            }
+          }, 120);
+        }
+      }
       return;
     }
 
