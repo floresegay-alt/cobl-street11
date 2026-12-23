@@ -313,7 +313,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 .cmp-win{color:#1d4ed8;font-weight:800}
 @media (prefers-color-scheme:dark){.cmp-win{color:#facc15}}
 
-/* ===== 3x2 SEASON HIGHS & ACCOLADES (v1.0.87) ===== */
+/* ===== 3x2 SEASON HIGHS & ACCOLADES (v1.0.88) ===== */
 .sh-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px}
 .sh-title{font-family:Anton,Impact,sans-serif;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:#ffd60a;margin-bottom:10px}
 .sh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -1692,7 +1692,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 </script>
 
 <script>
-/* Best Performances (3x2 Season Highs) & Accolades & Awards injector (v1.0.87) */
+/* Best Performances (3x2 Season Highs) & Accolades & Awards injector (v1.0.88) */
 (function initSeasonHighsAndAccolades(){
   function escH(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function buildBlock(playerName, teamName){
@@ -1701,7 +1701,52 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
       ['stl','High STL'], ['blk','High BLK'], ['eff','High EFF']
     ];
     const highs = { pts:{v:0,t:'S3'}, reb:{v:0,t:'S3'}, ast:{v:0,t:'S3'}, stl:{v:0,t:'S3'}, blk:{v:0,t:'S3'}, eff:{v:0,t:'S3'} };
-    const awards = [];
+    const PLAYER_ACCOLADES = {
+      'gerard carl basnillo': [
+        { title: 'Season 1 & 2 Champion', season: 'S1 · S2', icon: '🏆' },
+        { title: 'Season 1 MVP', season: 'S1', icon: '🥇' },
+        { title: 'Season 1 Mythical 5', season: 'S1', icon: '⭐' }
+      ],
+      'egay flores': [
+        { title: 'Season 1 & 2 Champion', season: 'S1 · S2', icon: '🏆' }
+      ],
+      'jr villegas': [
+        { title: 'Season 1 & 2 Champion', season: 'S1 · S2', icon: '🏆' },
+        { title: 'Season 1 Mythical 5', season: 'S1', icon: '⭐' }
+      ],
+      'mikail': [
+        { title: 'Season 1 & 2 Champion', season: 'S1 · S2', icon: '🏆' }
+      ],
+      'jhon papa': [
+        { title: 'Season 1 & 2 Champion', season: 'S1 · S2', icon: '🏆' }
+      ],
+      'wilson wong': [
+        { title: 'Season 2 Champion', season: 'S2', icon: '🏆' }
+      ],
+      'kim aleligay': [
+        { title: 'Season 1 & 2 Champion', season: 'S1 · S2', icon: '🏆' }
+      ],
+      'louie pielago': [
+        { title: 'Season 1 & 2 Champion', season: 'S1 · S2', icon: '🏆' }
+      ],
+      'vernel clemente': [
+        { title: 'Season 1 & 2 Champion', season: 'S1 · S2', icon: '🏆' }
+      ],
+      'charles edward padilla': [
+        { title: 'Season 1 & 2 Champion', season: 'S1 · S2', icon: '🏆' }
+      ],
+      'bien calderon': [
+        { title: 'Season 1 & 2 Champion', season: 'S1 · S2', icon: '🏆' }
+      ],
+      'ron galimba': [
+        { title: 'Season 1 & 2 Champion', season: 'S1 · S2', icon: '🏆' }
+      ],
+      'joven orpilla': [
+        { title: 'Season 2 Champion', season: 'S2', icon: '🏆' }
+      ]
+    };
+    const normKey = String(playerName || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const awards = PLAYER_ACCOLADES[normKey] || [];
     // Pull from cached season-stats.json if available in window
     try {
       const ss = window.__coblSeasonStats || [];
@@ -1723,7 +1768,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
         <div class="sh-tag">${highs[k].v ? escH(highs[k].t) : 'Season 3'}</div>
       </div>`).join('');
     const awardHtml = awards.length
-      ? awards.map(a => `<div class="acc-item"><span>🏆 ${escH(a.title)}</span><span class="acc-season">${escH(a.season || 'S3')}</span></div>`).join('')
+      ? awards.map(a => `<div class="acc-item"><span>${escH(a.icon || "🏆")} ${escH(a.title)}</span><span class="acc-season">${escH(a.season || 'S3')}</span></div>`).join('')
       : `<div class="acc-item" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:rgba(230,238,255,.82)"><span>🏅 No awards logged yet (e.g., 3-Point Shootout Champion, All-Star Selection)</span><span class="acc-season">S3+</span></div>`;
     return `<div class="sh-card" id="coblSeasonHighsCard">
       <div class="sh-title">Best Performances · Season Highs</div>
