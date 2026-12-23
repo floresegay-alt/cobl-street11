@@ -292,7 +292,7 @@ const OFFICIAL={1:'Team 1 - Green Hoopers',2:'Team 2 - Pareng Bay',3:'Team 3 - W
 const dispTeam = s => String(s || '').replace(/^Team\s+\d+\s*[-–—]\s*/i, '').replace(/^S[AE]{2}SL\s*[-–—]\s*Purple$/i, 'SAESL').replace(/^Orange$/i, 'Orange Street').replace(/^Green$/i, 'Green Hoopers').trim();
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function teamName(id,fallback){if(id&&OFFICIAL[id])return dispTeam(OFFICIAL[id]);return dispTeam(fallback||(id?('Team '+id):'TBD'));}
-function teamLink(id,label){if(!id)return esc(label||'TBD');return '<a class="team-link" href="players.html?team='+id+'">'+logoBadge(id)+'<span>'+esc(label||teamName(id))+'</span></a>';}
+function teamLink(id,label){if(!id)return esc(label||'TBD');return '<a class="team-link" style="cursor:pointer" href="standings.html?team='+encodeURIComponent('Team '+id)+'&openCard=1&from=schedule">'+logoBadge(id)+'<span>'+esc(label||teamName(id))+'</span></a>';}
 function parseTeamIds(g){
   let a=g.teamA,b=g.teamB;
   if(a==null||b==null){
@@ -508,7 +508,7 @@ function renderTeamSummaries(){
     const cards=games.length
       ? '<div class="mcell-stack">'+games.map(g=>matchCardHtml(g,parseTeamIds(g))).join('')+'</div>'
       : '<p class="note" style="margin:0">No games listed</p>';
-    return '<article class="team-card"><h3><a href="players.html?team='+id+'">'+logoBadge(+id)+'<span>'+esc(name)+'</span></a></h3><div class="count">'+games.length+' game'+(games.length===1?'':'s')+'</div>'+cards+'</article>';
+    return '<article class="team-card"><h3><a style="cursor:pointer" href="standings.html?team='+encodeURIComponent('Team '+id)+'&openCard=1&from=schedule">'+logoBadge(+id)+'<span>'+esc(name)+'</span></a></h3><div class="count">'+games.length+' game'+(games.length===1?'':'s')+'</div>'+cards+'</article>';
   }).join('');
 }
 
