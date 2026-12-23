@@ -20,8 +20,6 @@
     document.documentElement.classList.add('cobl-embedded');
     const embStyle = document.createElement('style');
     embStyle.textContent = `
-      html.cobl-embedded,
-      html.cobl-embedded body { color-scheme: dark !important; background-color: #070b1f !important; }
       html.cobl-embedded body { padding-top: 0px !important; padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
       html.cobl-embedded #coblScoreStrip,
       html.cobl-embedded #coblBottomTabs,
@@ -86,7 +84,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.75';
+  const APP_VERSION = 'v1.0.66';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -1166,7 +1164,7 @@
       '11': { bg: '#0f766e', fg: '#fff' }
     };
     const ACTUAL_TEAM_NAMES = {
-      '1': 'Green Hoopers',
+      '1': 'Green',
       '2': 'Pareng Bay',
       '3': 'White Kingsmen',
       '4': 'Blue Lions',
@@ -1468,7 +1466,7 @@
   }, true);
 })();
 
-/* ===== OPTION D: SMOKED DARK GLASS THEME — ZERO-LAG GPU OPTIMIZED (v1.0.75) ===== */
+/* ===== OPTION 3: ZERO-CRASH GLASS THEME (ALL PAGES + NAV PILL — v1.0.62) ===== */
 (function initUniversalWaterGlassV60(){
   const STYLE_ID = 'cobl-universal-water-glass-v60';
   function inject(){
@@ -1483,54 +1481,54 @@
         background: transparent !important;
       }
 
-      /* Option D: Smoked Dark Glass matching Bottom Nav Pill (rgba(30,31,34,0.80), zero GPU blur lag) */
+      /* Option 3: Zero-Crash Glass across ALL cards, panels, tables & nav pill (no GPU blur!) */
       .pcard, .card, .tcard, .team-card, .team-tile, .mcard, .acard,
       .impact-card, .cmp-panel, .panel, .mcell-card, .week-group, .cal-day,
       .board, .bp-card, .note, .empty, .dcard, .h2h-box, .top3-row,
       .table-wrap, .sec-card, .news-card, .gal-pre-card, .game-card,
       .recap-card, .standings-wrap, .modal-card, .prof-head, .tiebreaker-box, #tiebreakers, #coblBottomTabs {
-        background: rgba(30,31,34,0.80) !important;
+        background: linear-gradient(155deg, rgba(255,255,255,0.16) 0%, rgba(16,22,44,0.34) 55%, rgba(8,12,28,0.46) 100%) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
-        border: 1px solid rgba(255,255,255,0.20) !important;
-        border-top-color: rgba(255,255,255,0.32) !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 8px 22px rgba(0,0,0,0.34) !important;
+        border: 1px solid rgba(255,255,255,0.26) !important;
+        border-top-color: rgba(255,255,255,0.46) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), 0 8px 22px rgba(0,0,0,0.24) !important;
         color: #f8fbff !important;
       }
 
       /* Leader Hero Cards (gold MVP & blue Rookie tint, zero blur) */
       .leader-card {
-        background: linear-gradient(145deg, rgba(255,214,10,0.16) 0%, rgba(30,31,34,0.84) 55%, rgba(20,21,24,0.90) 100%) !important;
+        background: linear-gradient(145deg, rgba(255,214,10,0.18) 0%, rgba(16,28,72,0.36) 55%, rgba(6,12,32,0.48) 100%) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
         border: 1px solid rgba(255,214,10,0.48) !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.30), 0 10px 24px rgba(0,0,0,0.26) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 10px 24px rgba(0,0,0,0.26) !important;
       }
       .leader-card.rookie {
-        background: linear-gradient(145deg, rgba(96,165,250,0.22) 0%, rgba(16,28,72,0.58) 55%, rgba(6,12,32,0.68) 100%) !important;
+        background: linear-gradient(145deg, rgba(96,165,250,0.20) 0%, rgba(16,28,72,0.36) 55%, rgba(6,12,32,0.48) 100%) !important;
         border-color: rgba(96,165,250,0.50) !important;
       }
 
-      /* Zero-Lag Smoked Glass search bars, inputs & pills */
+      /* Zero-Crash Glass search bars, inputs & pills */
       input[type="search"], input[type="text"], select, .search-input, .prof-filter-select {
-        background: rgba(30,31,34,0.78) !important;
+        background: rgba(16,22,44,0.34) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
-        border: 1px solid rgba(255,255,255,0.24) !important;
-        border-top-color: rgba(255,255,255,0.42) !important;
+        border: 1px solid rgba(255,255,255,0.26) !important;
+        border-top-color: rgba(255,255,255,0.46) !important;
         color: #ffffff !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.22) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.26) !important;
       }
       input::placeholder { color: rgba(230,238,255,0.74) !important; }
 
       .filter-btn, .tab-btn, .dtab, .spill, .cal-pill, .league-pill, .bp-chip, .kpi-box, .prof-kpi, .lstat, .bp-player-row {
-        background: rgba(30,31,34,0.78) !important;
+        background: linear-gradient(155deg, rgba(255,255,255,0.14) 0%, rgba(16,22,44,0.32) 100%) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
-        border: 1px solid rgba(255,255,255,0.22) !important;
-        border-top-color: rgba(255,255,255,0.38) !important;
+        border: 1px solid rgba(255,255,255,0.24) !important;
+        border-top-color: rgba(255,255,255,0.42) !important;
         color: #f8fbff !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.22) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.26) !important;
       }
       .filter-btn.active, .tab-btn.active, .dtab.active, .spill.active {
         background: linear-gradient(145deg, rgba(27,63,216,0.74), rgba(37,99,235,0.60)) !important;
@@ -1551,7 +1549,7 @@
         color: rgba(235,242,255,0.88) !important;
       }
 
-      /* Bigger, clearer team names across all pages (v1.0.73) */
+      /* Bigger, clearer team names across all pages (v1.0.66) */
       .team-label { font-size: 15.5px !important; font-weight: 800 !important; line-height: 1.22 !important; }
       .team-name { font-size: 16px !important; font-weight: 800 !important; line-height: 1.22 !important; }
       .b-team-name { font-size: 25px !important; }
