@@ -739,7 +739,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 
     let html = '<div class="tr-tabs">' +
       '<button type="button" class="tr-tab active" data-tr-tab="roster">Live Roster</button>' +
-      '<button type="button" class="tr-tab" data-tr-tab="card">Full Team Card</button>' +
+      '<button type="button" class="tr-tab" data-tr-tab="card">Team Stats</button>' +
     '</div>' +
     '<div class="tr-table-wrap"><table class="tr-tbl"><thead><tr>' +
       '<th>Player</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th>' +
@@ -762,7 +762,12 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 
     bodyEl.querySelector('[data-tr-tab="card"]')?.addEventListener('click', () => {
       modal.classList.remove('show');
-      window.location.href = 'standings.html?team=' + encodeURIComponent('Team ' + tNum) + '&openCard=1&from=teams';
+      const teamParam = 'Team ' + tNum;
+      if (window.self !== window.top && window.parent && window.parent.postMessage) {
+        window.parent.postMessage({ type: 'cobl:open-team-in-standings', team: teamParam, fromTeams: true }, '*');
+      } else {
+        window.location.href = 'standings.html?team=' + encodeURIComponent(teamParam) + '&openCard=1&from=teams';
+      }
     });
 
     bodyEl.querySelectorAll('.tr-row').forEach(row => {
