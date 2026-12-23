@@ -1546,6 +1546,24 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 
   const playerParam = urlParams.get('player');
   if (playerParam && players[playerParam]) showStats(playerParam);
+
+  // Open Player Card modal when forwarded from Team Card inside app.html (v1.0.67)
+  window.addEventListener('message', (ev) => {
+    const d = ev.data;
+    if (!d || d.type !== 'cobl:open-player' || !d.player) return;
+    const pid = String(d.player);
+    let tries = 0;
+    const tryOpen = () => {
+      if (typeof showStats === 'function' && typeof players !== 'undefined' && players[pid]) {
+        showStats(pid);
+        try { window.parent.postMessage({ type: 'cobl:player-opened', player: pid }, '*'); } catch {}
+        return;
+      }
+      if (tries++ < 15) setTimeout(tryOpen, 120);
+    };
+    tryOpen();
+  });
+
 })();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>

@@ -1160,6 +1160,31 @@
   window.addEventListener('message', (ev) => {
     const d = ev.data;
     if (!d) return;
+    let _pendingPlayerReq = null, _playerOpenTimers = [];
+
+    if (d.type === 'cobl:player-opened') {
+      _pendingPlayerReq = null;
+      _playerOpenTimers.forEach(clearTimeout);
+      _playerOpenTimers = [];
+      return;
+    }
+    if (d.type === 'cobl:open-player-in-players' && d.player) {
+      _playerOpenTimers.forEach(clearTimeout);
+      _playerOpenTimers = [];
+      _pendingPlayerReq = d.player;
+      if (typeof switchTab === 'function') switchTab(2, true);
+      else if (typeof goToTab === 'function') goToTab(2);
+      const sendP = () => {
+        if (!_pendingPlayerReq) return;
+        const p2 = document.getElementById('pane-2');
+        if (p2 && p2.contentWindow) {
+          p2.contentWindow.postMessage({ type: 'cobl:open-player', player: _pendingPlayerReq }, '*');
+        }
+      };
+      [60, 220, 500, 900, 1400, 2100].forEach(ms => _playerOpenTimers.push(setTimeout(sendP, ms)));
+      return;
+    }
+
     if (d.type === 'cobl:team-opened') {
       _teamOpenDone = true;
       _pendingTeamReq = null;

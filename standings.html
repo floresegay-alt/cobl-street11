@@ -1182,7 +1182,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
       new URLSearchParams(window.location.search).get('from') === 'teams';
     window.__coblReturnToTeams = false;
     window.__coblOpenedFromTeams = false;
-    if (goBack) {
+    if (goBack || window.__coblForceReturnToTeams) {
+      window.__coblForceReturnToTeams = false;
       if (window.self !== window.top) {
         window.parent.postMessage({ type: 'cobl:return-to-teams' }, '*');
         window.parent.postMessage({ type: 'cobl:close-team-return' }, '*');
@@ -1247,6 +1248,21 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--court)
   if (urlTeam) openTeamFromParam(urlTeam, _fromTeams);
 
   // Allow persistent app.html shell to open any team card even if Standings tab was already loaded
+
+  // Forward player clicks inside Team Card to Players tab Player Card modal (v1.0.67)
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href*="players.html"]');
+    if (!a) return;
+    if (window.self === window.top) return; // Desktop/standalone navigates normally
+    const href = a.getAttribute('href') || '';
+    const m = href.match(/[?&]player=([^&]+)/);
+    if (!m) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const playerId = decodeURIComponent(m[1]);
+    window.parent.postMessage({ type: 'cobl:open-player-in-players', player: playerId }, '*');
+  }, true);
+
   window.addEventListener('message', (e) => {
     if (e.data && e.data.type === 'cobl:open-team' && e.data.team) {
       window.__coblReturnToTeams = Boolean(e.data.fromTeams);
