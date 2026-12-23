@@ -1027,7 +1027,7 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 
       $('modalContent').innerHTML = `
         <button type="button" class="mback" id="btnBackPrev" aria-label="Back" title="Back to previous page">&#8592;</button>
-        <button class="mclose" onclick="document.getElementById('modal').classList.remove('show')" aria-label="Close">✕</button>
+        <button class="mclose" id="btnCloseModal" aria-label="Close">✕</button>
 
         <div class="prof-head">
           <div class="prof-top-row">
@@ -1239,18 +1239,36 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
 
       // Wire Back to previous page button (only shown when a previous page/file was visited)
       const btnBack = $('btnBackPrev');
-      if (btnBack) {
-        const backParam = urlParams.get('back');
-        const hasReferrer = Boolean(document.referrer && document.referrer !== window.location.href);
-        if (!backParam && !hasReferrer) {
-          btnBack.style.display = 'none';
-        } else {
-          btnBack.addEventListener('click', () => {
-            if (backParam) {
-              window.location.href = backParam;
-            } else if (hasReferrer) {
-              window.location.href = document.referrer;
-            }
+  const btnClose = $('btnCloseModal');
+  const backParam = urlParams.get('back') || '';
+  const backLower = backParam.toLowerCase();
+  const isFromTeams = backLower.includes('teams.html');
+  const isFromStandings = backLower.includes('standings.html');
+
+  // Back button ONLY shows when player card is opened from Teams page
+  if (btnBack) {
+    if (isFromTeams) {
+      btnBack.style.display = 'inline-flex';
+      btnBack.title = 'Back to Teams';
+      btnBack.addEventListener('click', () => {
+        window.location.href = backParam || 'teams.html';
+      });
+    } else {
+      btnBack.style.display = 'none';
+    }
+  }
+
+  // Close (x) button returns to Standings / Teams when opened from there, else just closes modal
+  if (btnClose) {
+    btnClose.addEventListener('click', () => {
+      if (isFromStandings || isFromTeams) {
+        window.location.href = backParam;
+      } else {
+        document.getElementById('modal').classList.remove('show');
+      }
+    });
+  }
+
           });
         }
       }
