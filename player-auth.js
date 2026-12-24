@@ -746,6 +746,7 @@
       };
       document.getElementById('coblRegClose').onclick = () => { regModal.style.display = 'none'; };
       document.getElementById('coblAdminBtn').onclick = () => {
+        if (!isAdmin()) return;
         document.getElementById('coblAdminMsg').style.display = 'none';
         loadPendingAdmin();
         populateTradePane();
