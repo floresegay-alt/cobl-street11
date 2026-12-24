@@ -761,7 +761,7 @@
           const tp = document.getElementById('coblTradePane');
           if (pp) pp.style.display = 'block';
           if (tp) tp.style.display = 'none';
-          if (typeof loadPending === 'function') loadPending();
+          if (typeof loadPendingAdmin === 'function') loadPendingAdmin();
           adminModal.style.display = 'flex';
         };
       }
@@ -855,6 +855,7 @@
         document.getElementById('coblPendingPane').style.display = 'block';
         document.getElementById('coblTradePane').style.display = 'none';
         document.getElementById('coblSitePane').style.display = 'none';
+        if (typeof loadPendingAdmin === 'function') loadPendingAdmin();
       };
       document.getElementById('coblTabTrade').onclick = () => {
         document.getElementById('coblPendingPane').style.display = 'none';
