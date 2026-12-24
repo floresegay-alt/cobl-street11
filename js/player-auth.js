@@ -53,7 +53,7 @@
     "Team 7 - Team Aurum",
     "Team 8 - Greyhounds",
     "Team 9 - Kumpadres",
-    "Team 10 - SAESL - Purple",
+    "Team 10 - Aero Bulls - Purple",
     "Team 11 - The Champs"
   ];
   function getTeamsList(){
@@ -467,7 +467,10 @@
         adminModal.innerHTML = `
           <div style="background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,.16);border-radius:16px;max-width:680px;width:100%;padding:22px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.5);max-height:90vh;overflow:auto;">
             <button type="button" id="coblAdminClose" style="position:absolute;top:12px;right:14px;background:transparent;border:0;color:#94a3b8;font-size:22px;cursor:pointer;">&times;</button>
-            <h3 style="margin:0 0 8px;font-size:20px;color:#facc15;">Admin: Approvals &amp; Draft / Trade</h3>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:28px;margin-bottom:8px;flex-wrap:wrap;">
+              <h3 style="margin:0;font-size:20px;color:#facc15;">Admin: Approvals &amp; Draft / Trade</h3>
+              <button type="button" id="coblAdminSignOutBtn" style="padding:5px 12px;border-radius:8px;border:1px solid rgba(239,68,68,0.5);background:rgba(239,68,68,0.14);color:#fca5a5;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">Sign Out</button>
+            </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
               <button type="button" id="coblTabPending" class="filter-btn active" style="background:#1b3fd8;color:#fff;border-color:#1b3fd8;">Pending Approvals</button>
               <button type="button" id="coblTabTrade" class="filter-btn">Draft / Trade / Delete</button>
@@ -745,13 +748,30 @@
         regModal.style.display = 'flex';
       };
       document.getElementById('coblRegClose').onclick = () => { regModal.style.display = 'none'; };
-      document.getElementById('coblAdminBtn').onclick = () => {
-        document.getElementById('coblAdminMsg').style.display = 'none';
-        loadPendingAdmin();
-        populateTradePane();
-        adminModal.style.display = 'flex';
-      };
+      const _admBtn = document.getElementById('coblAdminBtn');
+      if (_admBtn) {
+        _admBtn.disabled = true;
+        _admBtn.setAttribute('aria-disabled', 'true');
+        _admBtn.tabIndex = -1;
+        _admBtn.onclick = (e) => {
+          if (e) { e.preventDefault(); e.stopPropagation(); }
+          return false;
+        };
+      }
       document.getElementById('coblAdminClose').onclick = () => { adminModal.style.display = 'none'; };
+      const adminSignOutBtn = document.getElementById('coblAdminSignOutBtn');
+      if (adminSignOutBtn) {
+        adminSignOutBtn.onclick = async () => {
+          const ok = await showConfirmModal(
+            'Sign Out of Admin',
+            'Are you sure you want to sign out of your admin account? You will need to sign back in to manage approvals, drafts, trades, or teams.',
+            'Sign Out'
+          );
+          if (!ok) return;
+          adminModal.style.display = 'none';
+          try { await auth.signOut(); } catch (e) { console.error(e); }
+        };
+      }
       const renderSiteTeamRows = (teamsArr, teamMap) => {
         const wrap = document.getElementById('coblSiteTeamsList');
         const countEl = document.getElementById('coblTeamCount');
@@ -1036,7 +1056,7 @@
           document.getElementById('coblSignedAs').textContent = `Signed in as ${user.email || user.displayName}`;
           populatePlayers();
           document.body.classList.toggle('cobl-admin', isAdmin());
-          if (adminBtn) adminBtn.style.display = isAdmin() ? 'inline-block' : 'none';
+          if (adminBtn) { adminBtn.disabled = true; adminBtn.setAttribute('aria-disabled', 'true'); adminBtn.tabIndex = -1; adminBtn.style.display = 'none'; }
           const dlBtnOn = document.getElementById('coblDownloadCsvBtn');
           if (dlBtnOn) dlBtnOn.style.display = isAdmin() ? 'inline-block' : 'none';
           if (isAdmin()) {
