@@ -116,7 +116,7 @@
   }
 
   function isAdmin(){
-    return !!(currentUser && String(currentUser.email || '').toLowerCase() === ADMIN_EMAIL);
+    return !!(currentUser && String(currentUser.email || '').trim().toLowerCase() === ADMIN_EMAIL);
   }
 
   window.COBLPlayerAuth = {
@@ -1056,7 +1056,7 @@
           document.getElementById('coblSignedAs').textContent = `Signed in as ${user.email || user.displayName}`;
           populatePlayers();
           document.body.classList.toggle('cobl-admin', isAdmin());
-          if (adminBtn) { const _isAdm = isAdmin(); adminBtn.disabled = !_isAdm; adminBtn.setAttribute('aria-disabled', _isAdm ? 'false' : 'true'); adminBtn.tabIndex = _isAdm ? 0 : -1; adminBtn.style.display = _isAdm ? 'inline-flex' : 'none'; }
+          if (adminBtn) { const _isAdm = isAdmin(); adminBtn.disabled = !_isAdm; adminBtn.setAttribute('aria-disabled', _isAdm ? 'false' : 'true'); adminBtn.tabIndex = _isAdm ? 0 : -1; adminBtn.style.display = _isAdm ? 'inline-flex' : 'none'; adminBtn.style.pointerEvents = _isAdm ? 'auto' : 'none'; adminBtn.style.opacity = _isAdm ? '1' : '0.42'; adminBtn.style.cursor = _isAdm ? 'pointer' : 'not-allowed'; }
           const dlBtnOn = document.getElementById('coblDownloadCsvBtn');
           if (dlBtnOn) dlBtnOn.style.display = isAdmin() ? 'inline-block' : 'none';
           if (isAdmin()) {
