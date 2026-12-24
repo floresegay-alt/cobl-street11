@@ -1056,7 +1056,7 @@
           document.getElementById('coblSignedAs').textContent = `Signed in as ${user.email || user.displayName}`;
           populatePlayers();
           document.body.classList.toggle('cobl-admin', isAdmin());
-          if (adminBtn) { adminBtn.disabled = true; adminBtn.setAttribute('aria-disabled', 'true'); adminBtn.tabIndex = -1; adminBtn.style.display = 'none'; }
+          if (adminBtn) { const _isAdm = isAdmin(); adminBtn.disabled = !_isAdm; adminBtn.setAttribute('aria-disabled', _isAdm ? 'false' : 'true'); adminBtn.tabIndex = _isAdm ? 0 : -1; adminBtn.style.display = _isAdm ? 'inline-flex' : 'none'; }
           const dlBtnOn = document.getElementById('coblDownloadCsvBtn');
           if (dlBtnOn) dlBtnOn.style.display = isAdmin() ? 'inline-block' : 'none';
           if (isAdmin()) {

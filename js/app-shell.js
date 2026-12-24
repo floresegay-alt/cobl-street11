@@ -86,7 +86,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.98';
+  const APP_VERSION = 'v1.0.99';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
