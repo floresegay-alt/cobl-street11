@@ -86,7 +86,7 @@
   let deferredInstallPrompt = null;
 
   // 1. Register Service Worker silently (no app/website update popups)
-  const APP_VERSION = 'v1.0.93';
+  const APP_VERSION = 'v1.0.94';
   let swRegRef = null;
 
   if ('serviceWorker' in navigator) {
@@ -1485,7 +1485,7 @@
   }, true);
 })();
 
-/* ===== OPTION D: SMOKED DARK GLASS THEME — ZERO-LAG GPU OPTIMIZED (v1.0.93) ===== */
+/* ===== OPTION D: SMOKED DARK GLASS THEME — ZERO-LAG GPU OPTIMIZED (v1.0.94) ===== */
 (function initUniversalWaterGlassV60(){
   const STYLE_ID = 'cobl-universal-water-glass-v60';
   function inject(){
@@ -1568,7 +1568,7 @@
         color: rgba(235,242,255,0.88) !important;
       }
 
-      /* Bigger, clearer team names across all pages (v1.0.93) */
+      /* Bigger, clearer team names across all pages (v1.0.94) */
       .team-label { font-size: 15.5px !important; font-weight: 800 !important; line-height: 1.22 !important; }
       .team-name { font-size: 16px !important; font-weight: 800 !important; line-height: 1.22 !important; }
       .b-team-name { font-size: 25px !important; }
@@ -1588,7 +1588,7 @@
   else inject();
 })();
 
-/* ===== SHARED NAVIGATION HELPER (v1.0.93) =====
+/* ===== SHARED NAVIGATION HELPER (v1.0.94) =====
  * One consistent origin-aware navigation layer across Teams, Team Card,
  * Standings, Schedule, and Player Profile.
  * Flows:
