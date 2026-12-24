@@ -750,12 +750,19 @@
       document.getElementById('coblRegClose').onclick = () => { regModal.style.display = 'none'; };
       const _admBtn = document.getElementById('coblAdminBtn');
       if (_admBtn) {
-        _admBtn.disabled = true;
-        _admBtn.setAttribute('aria-disabled', 'true');
-        _admBtn.tabIndex = -1;
         _admBtn.onclick = (e) => {
-          if (e) { e.preventDefault(); e.stopPropagation(); }
-          return false;
+          if (!isAdmin()) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            return false;
+          }
+          const msg = document.getElementById('coblAdminMsg');
+          if (msg) msg.style.display = 'none';
+          const pp = document.getElementById('coblPendingPane');
+          const tp = document.getElementById('coblTradePane');
+          if (pp) pp.style.display = 'block';
+          if (tp) tp.style.display = 'none';
+          if (typeof loadPending === 'function') loadPending();
+          adminModal.style.display = 'flex';
         };
       }
       document.getElementById('coblAdminClose').onclick = () => { adminModal.style.display = 'none'; };
