@@ -2053,48 +2053,56 @@ button:disabled,.btn[disabled],select:disabled,input:disabled{background:#dfe3ee
     draft: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>',
     profile: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>'
   };
+  const LABELS = { roster: 'Roster', stats: 'Stats', admin: 'Admin', csv: 'CSV', draft: 'Draft', profile: 'Edit' };
+  const obs = new MutationObserver(() => decorate());
+  const obsOpts = { childList: true, subtree: true, characterData: true };
   let busy = false;
+  function setButtonMarkup(el, key, lbl) {
+    const curLbl = el.querySelector('.cpb-lbl');
+    const curIco = el.querySelector('.cpb-ico');
+    if (curLbl && curIco && curLbl.textContent === lbl && el.dataset.cpbKey === key) return;
+    el.dataset.cpbKey = key;
+    el.dataset.cpbDone = '1';
+    el.innerHTML = `<span class="cpb-ico">${ICONS[key]}</span><span class="cpb-lbl">${lbl}</span>`;
+  }
   function decorate(){
     if (busy) return;
     busy = true;
+    obs.disconnect();
     try {
       bar.querySelectorAll('button, a').forEach(el => {
         if (el.id === 'viewRosterBtn') {
-          el.classList.add('cpb-btn');
-          el.innerHTML = `<span class="cpb-ico">${ICONS.roster}</span><span class="cpb-lbl">Roster</span>`;
+          if (!el.classList.contains('cpb-btn')) el.classList.add('cpb-btn');
+          setButtonMarkup(el, 'roster', LABELS.roster);
           return;
         }
         if (el.id === 'viewStatsBtn') {
-          el.classList.add('cpb-btn');
-          el.innerHTML = `<span class="cpb-ico">${ICONS.stats}</span><span class="cpb-lbl">Stats</span>`;
+          if (!el.classList.contains('cpb-btn')) el.classList.add('cpb-btn');
+          setButtonMarkup(el, 'stats', LABELS.stats);
           return;
         }
         const raw = ((el.textContent || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.id || '')).toLowerCase();
         let key = el.dataset.cpbKey || '';
-        let lbl = '';
         if (!key) {
           if (raw.includes('admin') || raw.includes('approval')) key = 'admin';
           else if (raw.includes('csv') || raw.includes('download')) key = 'csv';
           else if (raw.includes('draft') || raw.includes('register')) key = 'draft';
           else if (raw.includes('profile') || raw.includes('sign in') || raw.includes('edit') || raw.includes('auth') || raw.includes('login')) key = 'profile';
         }
-        if (!key) return;
-        const labels = { admin: 'Admin', csv: 'CSV', draft: 'Draft', profile: 'Edit' };
-        lbl = labels[key];
-        if (!lbl) return;
-        el.dataset.cpbKey = key;
-        el.dataset.cpbDone = '1';
-        el.removeAttribute('style');
-        el.className = 'cpb-btn cpb-' + key;
-        if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', lbl);
-        el.innerHTML = `<span class="cpb-ico">${ICONS[key]}</span><span class="cpb-lbl">${lbl}</span>`;
+        if (!key || !LABELS[key]) return;
+        const lbl = LABELS[key];
+        const targetClass = 'cpb-btn cpb-' + key;
+        if (el.hasAttribute('style')) el.removeAttribute('style');
+        if (el.className !== targetClass) el.className = targetClass;
+        if (el.getAttribute('aria-label') !== lbl) el.setAttribute('aria-label', lbl);
+        setButtonMarkup(el, key, lbl);
       });
     } finally {
       busy = false;
+      obs.observe(bar, obsOpts);
     }
   }
   decorate();
-  new MutationObserver(decorate).observe(bar, { childList: true, subtree: true, characterData: true });
 })();
 </script>
 </body>
