@@ -2094,7 +2094,7 @@ body:not(.cobl-admin) #playerAuthBar.cobl-pill-bar > .cpb-admin {
         const raw = ((el.textContent || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.id || '')).toLowerCase();
         let key = el.dataset.cpbKey || '';
         if (!key) {
-          if (raw.includes('admin') || raw.includes('approval')) { key = 'admin'; const _admOn = document.body.classList.contains('cobl-admin'); el.disabled = !_admOn; el.setAttribute('aria-disabled', _admOn ? 'false' : 'true'); el.tabIndex = _admOn ? 0 : -1; }
+          if (raw.includes('admin') || raw.includes('approval')) { key = 'admin'; }
           else if (raw.includes('csv') || raw.includes('download')) key = 'csv';
           else if (raw.includes('draft') || raw.includes('register')) key = 'draft';
           else if (raw.includes('profile') || raw.includes('sign in') || raw.includes('edit') || raw.includes('auth') || raw.includes('login')) key = 'profile';
@@ -2102,7 +2102,15 @@ body:not(.cobl-admin) #playerAuthBar.cobl-pill-bar > .cpb-admin {
         if (!key || !LABELS[key]) return;
         const lbl = LABELS[key];
         const targetClass = 'cpb-btn cpb-' + key;
-        if (el.hasAttribute('style')) el.removeAttribute('style');
+        if (key === 'admin') {
+          const _admOn = document.body.classList.contains('cobl-admin');
+          el.disabled = !_admOn;
+          el.setAttribute('aria-disabled', _admOn ? 'false' : 'true');
+          el.tabIndex = _admOn ? 0 : -1;
+          el.style.pointerEvents = _admOn ? 'auto' : 'none';
+          el.style.opacity = _admOn ? '1' : '0.42';
+          el.style.cursor = _admOn ? 'pointer' : 'not-allowed';
+        } else if (el.hasAttribute('style')) { el.removeAttribute('style'); }
         if (el.className !== targetClass) el.className = targetClass;
         if (el.getAttribute('aria-label') !== lbl) el.setAttribute('aria-label', lbl);
         setButtonMarkup(el, key, lbl);
@@ -2112,6 +2120,7 @@ body:not(.cobl-admin) #playerAuthBar.cobl-pill-bar > .cpb-admin {
       obs.observe(bar, obsOpts);
     }
   }
+  new MutationObserver(() => decorate()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   decorate();
 })();
 </script>
