@@ -1446,5 +1446,21 @@
     "position": "",
     "photo": "",
     "rookie": false
+  },
+  "team-10-28": {
+    "team": "Team 10 - Aero Bulls",
+    "number": 28,
+    "name": "Melvin Espino",
+    "position": "Forward",
+    "photo": "",
+    "rookie": false
+  },
+  "team-10-11": {
+    "team": "Team 10 - Aero Bulls",
+    "number": 11,
+    "name": "Kim Chang Yun",
+    "position": "Small Forward",
+    "photo": "",
+    "rookie": false
   }
 }
